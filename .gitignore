@@ -8,3 +8,16 @@ __pycache__/
 *.pyc
 # written by the agent rule in CLAUDE.md: local working state, never committed in this public repo
 /PROGRESS.md
+# archives, secrets and keys: never stageable in this public repo
+*.zip
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+credentials.json
+.credentials.json
+# local setup reports and copies of personal files (contain personal paths)
+/BERICHT-*.md
+/doctor-prompt-audit.txt
+/CLAUDE.alt-*.md
