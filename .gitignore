@@ -8,6 +8,11 @@ __pycache__/
 *.pyc
 # written by the agent rule in CLAUDE.md: local working state, never committed in this public repo
 /PROGRESS.md
+# local project memory and research reports (SETUP-PLAN point 24): never published from this public repo
+/SPEC.md
+/DECISIONS.md
+/BACKLOG.md
+/docs/research/
 # archives, secrets and keys: never stageable in this public repo
 *.zip
 .env
