@@ -27,6 +27,10 @@
 !setup/**
 !life-os/
 !life-os/**
+!scripts/
+!scripts/playwright-chrome/
+!scripts/playwright-chrome/*.ps1
+!scripts/playwright-chrome/*.js
 # never, even if matched above
 profiles/
 **/*.key

@@ -177,12 +177,6 @@ components:
       - { root: VAULT, to: "{{VAULT}}" }
       - { root: DEV, to: "{{DEV}}" }
 
-  - id: claude-docs-research-standard
-    area: research
-    type: copy
-    core: true
-    source: "{HOME}/.claude/docs/research-standard.md"
-    target: "HOME/.claude/docs/research-standard.md"
 
   - id: claude-docs-agent-tooling
     area: research

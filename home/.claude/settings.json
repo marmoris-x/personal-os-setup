@@ -12,7 +12,8 @@
     "DISABLE_FEEDBACK_COMMAND": "1",
     "DISABLE_ERROR_REPORTING": "1",
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-    "GIT_OPTIONAL_LOCKS": "0"
+    "GIT_OPTIONAL_LOCKS": "0",
+    "PLAYWRIGHT_CLI_SESSION": "chrome"
   },
   "attribution": {
     "commit": "",
@@ -37,55 +38,10 @@
       "Bash(gh repo clone *)",
       "PowerShell(git clone *)",
       "Bash(git clone *)",
-      "mcp__exa__*",
-      "mcp__exa-key__*",
-      "mcp__you-free__*",
-      "mcp__you__*",
-      "mcp__tavily__*",
-      "mcp__firecrawl__*",
-      "mcp__parallel__*"
+      "Bash(playwright-cli *)",
+      "mcp__windows-mcp"
     ],
-    "deny": [
-      "WebFetch",
-      "mcp__exa__web_fetch_exa",
-      "mcp__exa-key__web_fetch_exa",
-      "mcp__parallel__web_fetch",
-      "mcp__firecrawl__firecrawl_scrape",
-      "mcp__firecrawl__firecrawl_crawl",
-      "mcp__firecrawl__firecrawl_extract",
-      "mcp__tavily__tavily_extract",
-      "mcp__tavily__tavily_crawl",
-      "mcp__you__you-contents",
-      "mcp__you-free__you-contents",
-      "Read(//c/**/.env)",
-      "Read(//c/**/*.pem)",
-      "Read(/{{DEV_BASH}}/Projects/**/Server Keys/**)",
-      "Read(//c/Users/*/.claude/profiles/**)",
-      "Edit(//c/Users/*/.claude/profiles/**)",
-      "Bash(git push --force*)",
-      "Bash(git push -f*)",
-      "Bash(git push --force-with-lease*)",
-      "PowerShell(git push --force*)",
-      "PowerShell(git push -f*)",
-      "PowerShell(git push --force-with-lease*)",
-      "Bash(git commit *--no-veri*)",
-      "Bash(git commit -n*)",
-      "Bash(git commit * -n*)",
-      "Bash(git push *--no-veri*)",
-      "PowerShell(git commit *--no-veri*)",
-      "PowerShell(git commit -n*)",
-      "PowerShell(git commit * -n*)",
-      "PowerShell(git push *--no-veri*)",
-      "Bash(git -C * commit *--no-veri*)",
-      "Bash(git -C * commit -n*)",
-      "Bash(git -C * commit * -n*)",
-      "Bash(git -C * push *--no-veri*)",
-      "PowerShell(git -C * commit *--no-veri*)",
-      "PowerShell(git -C * commit -n*)",
-      "PowerShell(git -C * commit * -n*)",
-      "PowerShell(git -C * push *--no-veri*)"
-    ],
-    "defaultMode": "auto"
+    "defaultMode": "bypassPermissions"
   },
   "model": "sonnet",
   "skillOverrides": {
@@ -97,243 +53,6 @@
     "keybindings-help": "user-invocable-only",
     "simplify": "user-invocable-only",
     "fewer-permission-prompts": "user-invocable-only"
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-Command",
-              "if (-not (Test-Path -LiteralPath '{{HOME_FWD}}/.claude/hooks/block-dangerous.ps1')) { exit 1 }; & '{{HOME_FWD}}/.claude/hooks/block-dangerous.ps1'; exit $LASTEXITCODE"
-            ],
-            "timeout": 15,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-Command",
-              "if (-not (Test-Path -LiteralPath '{{HOME_FWD}}/.claude/hooks/downloads-guard.ps1')) { exit 1 }; & '{{HOME_FWD}}/.claude/hooks/downloads-guard.ps1'; exit $LASTEXITCODE"
-            ],
-            "timeout": 15,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-Command",
-              "if (-not (Test-Path -LiteralPath '{{HOME_FWD}}/.claude/hooks/archive-guard.ps1')) { exit 1 }; & '{{HOME_FWD}}/.claude/hooks/archive-guard.ps1'; exit $LASTEXITCODE"
-            ],
-            "timeout": 15,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash|PowerShell|Monitor|Artifact|LSP|WebFetch|mcp__.*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-Command",
-              "if (-not (Test-Path -LiteralPath '{{HOME_FWD}}/.claude/hooks/onedrive-guard.ps1')) { exit 1 }; & '{{HOME_FWD}}/.claude/hooks/onedrive-guard.ps1'; exit $LASTEXITCODE"
-            ],
-            "timeout": 15,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash|PowerShell|WebFetch|WebSearch|mcp__.*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-Command",
-              "if (-not (Test-Path -LiteralPath '{{HOME_FWD}}/.claude/hooks/trifecta-guard.ps1')) { exit 1 }; & '{{HOME_FWD}}/.claude/hooks/trifecta-guard.ps1'; exit $LASTEXITCODE"
-            ],
-            "timeout": 15,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-Command",
-              "if (-not (Test-Path -LiteralPath '{{HOME_FWD}}/.claude/hooks/no-license-files.ps1')) { exit 1 }; & '{{HOME_FWD}}/.claude/hooks/no-license-files.ps1'; exit $LASTEXITCODE"
-            ],
-            "timeout": 15,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "WebFetch|mcp__.*__(?:.*(?:fetch|scrape|extract|crawl|contents|read[_-]?url).*)|mcp__.*__(?:navigate|browser_batch|.*(?:generate|create|make|text[_-]?to|txt2)[_-]?image.*|.*image[_-]?(?:generat|creat|gen).*)|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-Command",
-              "if (-not (Test-Path -LiteralPath '{{HOME_FWD}}/.claude/hooks/fetch-guard.ps1')) { exit 1 }; & '{{HOME_FWD}}/.claude/hooks/fetch-guard.ps1'; exit $LASTEXITCODE"
-            ],
-            "timeout": 15,
-            "onFailure": "block"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Skill",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-File",
-              "{{HOME_FWD}}/.claude/hooks/skill-usage.ps1"
-            ],
-            "async": true
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-File",
-              "{{HOME_FWD}}/.claude/hooks/session-check.ps1"
-            ],
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-File",
-              "{{HOME_FWD}}/.claude/hooks/stop-notify.ps1"
-            ],
-            "async": true
-          },
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-File",
-              "{{HOME_FWD}}/.claude/hooks/hub-reminder.ps1"
-            ],
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "idle_prompt",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-WindowStyle",
-              "Hidden",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-File",
-              "{{HOME_FWD}}/.claude/hooks/notification-idle.ps1"
-            ],
-            "async": true
-          }
-        ]
-      },
-      {
-        "matcher": "permission_prompt|agent_needs_input|agent_completed",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-WindowStyle",
-              "Hidden",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-File",
-              "{{HOME_FWD}}/.claude/hooks/notification-events.ps1"
-            ],
-            "async": true
-          }
-        ]
-      }
-    ]
   },
   "worktree": {
     "bgIsolation": "none"
@@ -349,7 +68,6 @@
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
     "codeguard-security@project-codeguard": false,
     "context7@claude-plugins-official": false
   },
@@ -363,9 +81,9 @@
     "hyperframes": {
       "source": {
         "source": "github",
-        "repo": "heygen-com/hyperframes"
-      },
-      "autoUpdate": true
+        "repo": "heygen-com/hyperframes",
+        "ref": "v0.9.22"
+      }
     }
   },
   "language": "german",
@@ -375,7 +93,7 @@
       "effortLevel": "medium"
     },
     "claude-sonnet-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "medium"
     },
     "deepseek-flash": {
       "effortLevel": "xhigh"

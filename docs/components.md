@@ -4,10 +4,10 @@ This file is **generated** - do not edit it by hand. The source is `setup/manife
 regenerate with `pwsh setup/tools/generate-docs.ps1`. `setup/tools/check.ps1` fails when this
 file no longer matches the manifest (`-Check`).
 
-- Manifest checksum: `eba7e12853ca7d33` (SHA256, first 16 characters)
+- Manifest checksum: `97a9a4eef1899d17` (SHA256, first 16 characters)
 - Manifest version: 1
 
-## Core (65 of 82)
+## Core (64 of 81)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
@@ -24,7 +24,6 @@ file no longer matches the manifest (`-Check`).
 | `claude-agents` | research | core | file/folder to `HOME/.claude/agents` |
 | `claude-rules` | claude | core | file/folder to `HOME/.claude/rules` |
 | `claude-skills` | claude | core | file/folder to `HOME/.claude/skills` |
-| `claude-docs-research-standard` | research | core | file/folder to `HOME/.claude/docs/research-standard.md` |
 | `claude-lessons-skeleton` | claude | core | skeleton to `HOME/.claude/docs/lessons.md` (only when nothing is there) |
 | `claude-changelog-skeleton` | claude | core | skeleton to `HOME/.claude/docs/CHANGELOG.md` (only when nothing is there) |
 | `claude-setup-scripts` | claude | core | file/folder to `HOME/.claude/setup/powershell` |

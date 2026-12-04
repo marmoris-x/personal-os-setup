@@ -132,6 +132,10 @@ $unmanagedExclusions = @(
     @{ root = 'HOME/.claude';                 pattern = '^\.last-cleanup$';            reason = 'runtime' }
     @{ root = 'HOME/.claude';                 pattern = '^\.last-update-result\.json$'; reason = 'runtime' }
     @{ root = 'HOME/.claude';                 pattern = '^\.superpowers/';            reason = 'runtime' }        # the Superpowers framework's session state
+    @{ root = 'HOME/.claude';                 pattern = '^docs/_parked/';             reason = 'parked' }         # research-v8 and other parked systems: kept for the owner, never mirrored
+    @{ root = 'HOME/.claude';                 pattern = '^geparkt-alter-schutz\.json$'; reason = 'parked' }     # parked old protection, holds project names
+    @{ root = 'HOME/.claude';                 pattern = '^[^/]+\.bak-\d';             reason = 'runtime' }        # dated backups of CLAUDE.md, settings, .claude.json
+    @{ root = 'HOME/.claude';                 pattern = '^plans/';                    reason = 'runtime' }        # plan-mode scratch files
     @{ root = 'HOME/.claude';                 pattern = '^docs/README\.md$';          reason = 'history' }
     @{ root = 'HOME/.claude';                 pattern = '^docs/(HANDOFF-|blueprint-sync-|report-|_removed/)'; reason = 'history' }
     @{ root = 'HOME/.claude';                 pattern = '^setup/(_removed|blueprint-checks|repo-template|vault)/'; reason = 'history' }  # the superseded old kit

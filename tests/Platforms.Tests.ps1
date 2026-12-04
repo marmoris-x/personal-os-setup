@@ -616,7 +616,6 @@ Describe 'the own browser folder of Crawl4AI' {
     # Playwright shares ms-playwright between all installations and deletes a browser version when
     # no client needs it any more; Crawl4AI therefore gets a folder of its own (small-fixes, Part 1).
     BeforeAll {
-        $script:fetchDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'home/.claude/skills/research/scripts'
         function Use-Env([hashtable]$set, [scriptblock]$body) {
             $old = @{}
             foreach ($k in $set.Keys) { $old[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $set[$k]) }
@@ -642,14 +641,8 @@ Describe 'the own browser folder of Crawl4AI' {
             (Get-PlatformCrawl4AiBrowsersDir) | Should -Be (Join-Path ([IO.Path]::GetTempPath()) 'elsewhere')
         }
     }
-    It 'names the same folder as crawl4ai_fetch.py on this system' -Skip:(-not (Get-Command python3, python, py -ErrorAction SilentlyContinue | Select-Object -First 1)) {
-        $py = (Get-Command python3, python, py -ErrorAction SilentlyContinue | Select-Object -First 1).Source
-        $snippet = 'import sys; sys.path.insert(0, sys.argv[1]); import crawl4ai_fetch; print(crawl4ai_fetch.browsers_path())'
-        Use-Env @{ CRAWL4AI_BROWSERS_PATH = $null } {
-            $fromPython = (& $py -I -c $snippet $script:fetchDir | Out-String).Trim()
-            $fromPython | Should -Be (Get-PlatformCrawl4AiBrowsersDir)
-        }
-    }
+    # The cross-check against crawl4ai_fetch.py was removed 2026-12-04: that script is parked with
+    # research-v8 (~/.claude/docs/_parked/research-v8) and is no longer in the mirror.
 }
 
 Describe 'Invoke-Crawl4AiBrowserSetup' {
