@@ -14,5 +14,6 @@ Claude Code stands here.
   message; never add the confirmation marker yourself.
 - Before you report a task as finished, run `pwsh setup/tools/verify-all.ps1` and paste its
   output. Its last line must be exactly `VERIFY-ALL: ALL CHECKS PASSED`.
-- Subagents: spawn them as plain subagents, never as named teammates — a named teammate loses
-  its MCP servers and its `disallowedTools`.
+- This public repo is updated from the live machine only when the owner explicitly asks to publish
+  the setup (his German trigger phrase is in the global CLAUDE.md). Then, in this order: `pwsh setup/export.ps1`, `pwsh setup/tools/drift-check.ps1`,
+  `pwsh setup/tools/check.ps1`, commit and push. Never wait for GitHub CI results.
