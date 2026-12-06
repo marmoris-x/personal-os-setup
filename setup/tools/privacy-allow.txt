@@ -1,7 +1,8 @@
 # Reviewed privacy-scan exceptions. Format: rule|path|line|reason  (all four fields are required)
 # One rule, one file, one line. Never add a whole-tree exception; fix the source instead.
-svnr-digits|home/.agents/skills/hyperframes-registry/references/contributing.md|129|Third-party (HeyGen) docs name their own internal AWS profile; not ours, vendored file stays unchanged
-svnr-digits|home/.claude/skills/hyperframes-registry/references/contributing.md|129|Third-party (HeyGen) docs name their own internal AWS profile; not ours, vendored file stays unchanged
 svnr-digits|home/.claude/skills/save-run/scripts/test-save-run.py|13|Dummy session UUID in a test fixture (11111111-2222-3333-4444-...)
 email|home/.claude/mods/modus/tests/engine-brake.check.mjs|34|Fake git identity for a throwaway test repository
 email|home/.claude/mods/modus/tests/worker-status.test.ps1|33|Fake git identity for a throwaway test repository
+# History mode has no file or line: the matched text is identified by its SHA-256 (the value itself is not stored).
+email|history|sha256:acf397c6db848ee18ac6bc3280ebe574c33200af1fd9292aab94ed4634ad1c4e|Fake git identity (reserved .invalid domain) in two modus test files
+svnr-digits|history|sha256:b401223f253fc05ba61db2d663aa8b1142e427ddbfb5f29b8d2474c37bb19d2c|Dummy session id in the save-run test fixture

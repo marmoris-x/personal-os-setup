@@ -284,6 +284,10 @@ if ($History) {
         foreach ($rule in $allRules) {
             foreach ($m in [regex]::Matches($content, $rule.regex)) {
                 if ($rule.skipIf -and ($m.Value -match $rule.skipIf)) { continue }
+                # history lines carry no file and line: a reviewed exception is matched by the
+                # SHA-256 of the matched text (rule|history|sha256:<hash> in privacy-allow.txt)
+                $sha = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($m.Value))) -replace '-', '').ToLowerInvariant()
+                if ($script:allowed.ContainsKey($rule.Name + '|history|sha256:' + $sha)) { continue }
                 $findings.Add('[' + $rule.Name + '] history:' + $commit + '  ' + (Get-Masked $m.Value))
             }
         }
