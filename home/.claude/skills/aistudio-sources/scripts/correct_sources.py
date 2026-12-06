@@ -60,7 +60,6 @@ from urllib.parse import urlsplit, urlunsplit
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(Path.home() / ".claude" / "skills" / "research" / "scripts"))
 import check_sources as cs  # noqa: E402
 import claims  # noqa: E402
 import edits  # noqa: E402

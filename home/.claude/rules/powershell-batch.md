@@ -9,7 +9,7 @@ paths:
 
 - Windows PowerShell 5.1 reads a `.ps1` file **without a BOM** in the ANSI code page, not as
   UTF-8. An umlaut or a typographic dash then either shows as garbage or breaks the parser.
-  Keep script files ASCII-only, or write them with a BOM.
+  Keep script files ASCII-only.
 - The same applies to output: `Get-Content` and `Set-Content` in 5.1 write ANSI by default.
   For text files use `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding($false)))`
   or `-Encoding utf8` deliberately, and know which one you are getting.

@@ -44,7 +44,7 @@ ImageMagick, 7-Zip, qpdf, Ghostscript or OCRmyPDF for these jobs.
 - `{{HOME}}\Downloads\Videos` and `{{HOME}}\Downloads\Music` - permanent storage.
   A file goes there only when the user says "behalten", and then only that named file.
 - `{{DEV}}\Projects\<name>\media\raw\` - irreplaceable originals of a project. Backed up by
-  Kopia, never on GitHub.
+  never on GitHub. There is no backup tool at the moment.
 
 After a tool was installed during the running session, reload PATH before calling it:
 
@@ -64,6 +64,11 @@ yt-dlp --embed-metadata --embed-thumbnail <url>
 ```
 
 The config already sets the folder, so a download lands there without a path argument.
+
+## Transcription
+
+To transcribe audio, copy it to the vault's `inbox\audio` and run `~/.claude/life-os/transcribe.ps1`
+(Groq by default; local as the fallback, or when the user says "lokal"). Never install another Whisper.
 
 ## Audio and video with ffmpeg
 
@@ -202,7 +207,7 @@ Do not create this before the user starts a media project. When that happens, cr
 
 ```text
 <project>\
-  media\raw\      originals, backed up by Kopia, never on GitHub
+  media\raw\      originals, never on GitHub
   media\work\     intermediate files, neither backed up nor on GitHub
   output\         finished files, neither backed up nor on GitHub
   cache\
@@ -215,8 +220,7 @@ media/
 output/
 ```
 
-`.kopiaignore` in the project root (it must sit inside the snapshot source; Kopia does not
-read a dot-ignore file outside it, https://github.com/kopia/kopia/issues/3737):
+`.kopiaignore` in the project root (the morning tracker still reads this file name):
 
 ```text
 media/work/

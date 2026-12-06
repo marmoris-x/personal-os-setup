@@ -1,0 +1,7 @@
+# Reviewed privacy-scan exceptions. Format: rule|path|line|reason  (all four fields are required)
+# One rule, one file, one line. Never add a whole-tree exception; fix the source instead.
+svnr-digits|home/.agents/skills/hyperframes-registry/references/contributing.md|129|Third-party (HeyGen) docs name their own internal AWS profile; not ours, vendored file stays unchanged
+svnr-digits|home/.claude/skills/hyperframes-registry/references/contributing.md|129|Third-party (HeyGen) docs name their own internal AWS profile; not ours, vendored file stays unchanged
+svnr-digits|home/.claude/skills/save-run/scripts/test-save-run.py|13|Dummy session UUID in a test fixture (11111111-2222-3333-4444-...)
+email|home/.claude/mods/modus/tests/engine-brake.check.mjs|34|Fake git identity for a throwaway test repository
+email|home/.claude/mods/modus/tests/worker-status.test.ps1|33|Fake git identity for a throwaway test repository

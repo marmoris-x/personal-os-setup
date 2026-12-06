@@ -85,10 +85,6 @@ components:
     windows: "files"
     macos: "files"
     linux: "files"
-  claude-kopiaignore:
-    windows: "files"
-    macos: "files"
-    linux: "files"
   # --- area guards ---
   claude-hooks:
     windows: "files"
@@ -139,6 +135,18 @@ components:
     windows: "files"
     macos: "files"
     linux: "files"
+  claude-deepseek-worker:
+    windows: "files"
+    macos: "unsupported: the worker uses Windows job objects, pwsh paths and Git Bash on Windows"
+    linux: "unsupported: the worker uses Windows job objects, pwsh paths and Git Bash on Windows"
+  claude-deepseek-worker-rules:
+    windows: "files"
+    macos: "unsupported: belongs to the Windows-only DeepSeek worker"
+    linux: "unsupported: belongs to the Windows-only DeepSeek worker"
+  claude-mod-modus:
+    windows: "files"
+    macos: "unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths"
+    linux: "unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths"
   claude-repair-script:
     windows: "files"
     macos: "unsupported: the script repairs a Windows Claude Code install (winget, registry, AppData)"

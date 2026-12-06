@@ -42,7 +42,13 @@ function Import-ResearchKeys {
         if ($value) { Set-Item -Path ('Env:' + $name) -Value $value }
     }
 }
-function claude-ds { Import-ResearchKeys; claude --settings "{{HOME_ENV}}\.claude\profiles\deepseek.json" @args }
+# claude-ds = interactive Claude Code on DeepSeek (profile ~/.claude/profiles/deepseek.json). The worker
+# script first strips inherited Claude/Anthropic variables (Desktop, parent sessions) and sets the DeepSeek
+# values as process variables, then restores the old ones. Extra arguments go to claude, e.g. claude-ds --resume.
+function claude-ds {
+    Import-ResearchKeys
+    & (Join-Path $HOME '.claude\scripts\deepseek-worker.ps1') -Interactive -PassThru $args
+}
 function claude-or { claude --settings "{{HOME_ENV}}\.claude\profiles\openrouter.json" @args }
 # ---- End Claude Code ----
 

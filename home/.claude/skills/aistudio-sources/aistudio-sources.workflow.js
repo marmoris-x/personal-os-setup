@@ -216,7 +216,7 @@ if (web && web.batches && web.batches.length) {
   const searched = await wave(web.batches.map((batch, index) => () =>
     agent(
       'You find web pages that can prove statements from a German answer. Task file: ' + batch +
-      '. Use Parallel first, Exa second; at most 8 calls; never repeat a query. Prefer official ' +
+      '. Use osearch (skill omnisearch); at most 8 runs; never repeat a query. Prefer official ' +
       'docs, the repository, the licence page. At most 2 candidates per group. Write one JSON ' +
       'object per line to ' + WORK + '\\fix\\web-raw-' + (index + 1) + '.jsonl and return batch, ' +
       'results, summary.',
@@ -316,8 +316,8 @@ if (editChecked && editChecked.batches && editChecked.batches.length) {
   const editSearch = await wave(editChecked.batches.map((batch, index) => () =>
     agent(
       'You find web pages that can prove statements from a German answer. Task file: ' + batch +
-      '. Each task has sid, statement, self_contained and section. Use Parallel first, Exa ' +
-      'second; at most 8 calls; never repeat a query. At most 2 candidates per statement. Write ' +
+      '. Each task has sid, statement, self_contained and section. Use osearch (skill ' +
+      'omnisearch); at most 8 runs; never repeat a query. At most 2 candidates per statement. Write ' +
       'one JSON object per line to ' + WORK + '\\fix\\edit-web-raw-' + (index + 1) + '.jsonl: ' +
       '{"sid":"S001","url":"https://...","title":"...","lang":"en","type":"primary","why":"..."}. ' +
       'Return batch, results, summary.',

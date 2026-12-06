@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path.home() / ".claude" / "skills" / "research" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import normalize, plain_markdown  # noqa: E402
 
 CITE_ANY = re.compile(r"\[\[(\d+)\]\((https?://[^)\s]+)\)\]|\[(\d+)\]\((https?://[^)\s]+)\)")

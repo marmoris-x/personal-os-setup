@@ -141,7 +141,11 @@ $unmanagedExclusions = @(
     @{ root = 'HOME/.claude';                 pattern = '^setup/(_removed|blueprint-checks|repo-template|vault)/'; reason = 'history' }  # the superseded old kit
     @{ root = 'HOME/.claude';                 pattern = '^setup/(SETUP-GUIDE\.md|installed-tools\.md|restore-tools\.ps1)$'; reason = 'history' }
     # DOCUMENTS/PowerShell
-    @{ root = 'DOCUMENTS/PowerShell';         pattern = '^Modules/';                   reason = 'runtime' }        # reinstalled programs, not the person's profile
+    @{ root = 'HOME/.claude';                 pattern = '^stats-cache\.json$';        reason = 'runtime' }        # Claude Code's usage statistics
+    @{ root = 'HOME/.claude';                 pattern = '^docs/(research|setup)/';    reason = 'personal' }       # the owner's research reports and setup plans (2026-12-06, owner decides later)
+    @{ root = 'HOME/.claude';                 pattern = '^output-styles/';            reason = 'personal' }       # the owner's chat style (2026-12-06, owner decides later)
+    @{ root = 'HOME/.claude';                 pattern = '^scripts/playwright-chrome/'; reason = 'personal' }      # the owner's browser-tab helpers (2026-12-06, owner decides later)
+    @{ root = 'DOCUMENTS/PowerShell';         pattern = '^Modules/';                  reason = 'runtime' }        # reinstalled programs, not the person's profile
     @{ root = 'DOCUMENTS/PowerShell';         pattern = '^Microsoft\.PowerShell_profile\.ps1\.bak-'; reason = 'runtime' }  # restore-tools backup before it appends the key import
     @{ root = 'DOCUMENTS/WindowsPowerShell';  pattern = '^Microsoft\.PowerShell_profile\.ps1\.bak-'; reason = 'runtime' }  # the 5.1 twin's backup
     # VAULT/.obsidian

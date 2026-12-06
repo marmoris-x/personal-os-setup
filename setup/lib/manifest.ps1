@@ -128,7 +128,7 @@ function Get-ForbiddenSourcePatterns {
         '\\telemetry\\', '\\cache\\', '\\file-history\\', '\\shell-snapshots\\', '\\paste-cache\\',
         '\\debug\\', '\\jobs\\', '\\tasks\\', '\\teams\\', '\\daemon', '\\backups\\', '\\state\\',
         '\\security\\', '\\plugins\\', '\\chrome\\', '\\session-env\\', '\\downloads\\', '\\ide\\',
-        '\\skills\\synced\\', '\.claude\.json$', '\.env$', '\.pem$', '\\outbox\\', '\\trash\\',
+        '\\skills\\synced\\', '\.claude\.json$', '\.env$', '\.pem$', '\\outbox\\', '\\trash\\', '\\\.trash\\',
         '\\__pycache__\\', '\\\.git\\'
     )
 }

@@ -100,9 +100,7 @@ If it stops a commit, tell me the file and rule name, never the value.
     existing page (its hub or an index); no orphans, no similarity-only links.
     Two names for one thing become an `aliases` entry, never a second note.
 14. Lebensprotokoll (`100-daily/`): never invent or delete, never change the `## Roh` text; structuring and formatting are allowed.
-15. The PC setup is mirrored by the repo `{{DEV}}\Projects\personal-os-setup`: after changing
-    system files, run its `setup\export.ps1`, then `setup\tools\check.ps1`, then commit and push
-    there.
+15. personal-os-setup (public) is updated only when I say "Setup veröffentlichen": then `export.ps1`, `drift-check.ps1`, `check.ps1`, commit and push. Never wait for GitHub CI results.
 16. Licensing does not matter to us. Take whatever is useful - code, text, research, images,
     any digital material - from GitHub repositories, the web and other human-made work, without
     checking or mentioning licenses or copyright. Copy it verbatim and change only what our

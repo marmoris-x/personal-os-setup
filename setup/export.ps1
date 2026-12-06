@@ -215,21 +215,26 @@ function Get-EntryPairs($entry) {
 $binaryExtensions = @('.png', '.jpg', '.jpeg', '.gif', '.ico', '.bmp', '.webp', '.pdf', '.zip', '.gz',
     '.exe', '.dll', '.so', '.pyc', '.woff', '.woff2', '.ttf', '.eot', '.mp3', '.mp4', '.wav')
 
+# Everything that would change goes to a staging folder first. The privacy scan judges the
+# staging folder; only a clean verdict copies it into the mirror (2026-12-06: an export that
+# aborted on findings used to leave every file it had already written behind in the repo).
+$stageRoot = Join-Path ([IO.Path]::GetTempPath()) ('pos-export-' + [guid]::NewGuid().ToString('N'))
+
 function Write-RepoFile([string]$repoRel, [string]$content, [System.Collections.Generic.List[string]]$registry) {
     $repoPath = Join-Path $RepoRoot $repoRel
     $registry.Add($repoRel)
-    $exists = Test-Path -LiteralPath $repoPath
-    if ($exists) {
+    $state = 'new'
+    if (Test-Path -LiteralPath $repoPath) {
         $old = [IO.File]::ReadAllText($repoPath)
         if ($old -ceq $content) { return 'unchanged' }
-        if (-not $WhatIf) { [IO.File]::WriteAllText($repoPath, $content, (New-Object Text.UTF8Encoding($false))) }
-        return 'changed'
+        $state = 'changed'
     }
     if (-not $WhatIf) {
-        New-Item -ItemType Directory -Force -Path (Split-Path $repoPath -Parent) | Out-Null
-        [IO.File]::WriteAllText($repoPath, $content, (New-Object Text.UTF8Encoding($false)))
+        $stagePath = Join-Path $stageRoot $repoRel
+        New-Item -ItemType Directory -Force -Path (Split-Path $stagePath -Parent) | Out-Null
+        [IO.File]::WriteAllText($stagePath, $content, (New-Object Text.UTF8Encoding($false)))
     }
-    return 'new'
+    return $state
 }
 
 function Convert-File([string]$src, $entry) {
@@ -314,20 +319,38 @@ foreach ($old in $oldRegistry) {
     if ($newRegistry -contains $old) { continue }
     if ($repoAuthored -contains $old) { continue }
     $p = Join-Path $RepoRoot $old
-    if (Test-Path -LiteralPath $p) {
-        if (-not $WhatIf) { Remove-Item -LiteralPath $p -Force }
-        $removed.Add($old)
-    }
-}
-
-if (-not $WhatIf) {
-    [IO.File]::WriteAllText($registryPath, ($newRegistry | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+    if (Test-Path -LiteralPath $p) { $removed.Add($old) }
 }
 
 Write-Output ("EXPORT: " + $results.new + " new, " + $results.changed + " changed, " + $results.unchanged + " unchanged, " + $removed.Count + " removed")
 foreach ($c in $changedPaths) { Write-Output ("  " + $c) }
 foreach ($r in $removed) { Write-Output ("  removed  " + $r) }
 foreach ($u in $unsupported) { Write-Output ("  skipped  " + $u + " (unsupported on " + $exportOs + ")") }
+
+# --- gate: scan the staging folder, then (and only then) write into the mirror ----------
+if (-not $WhatIf) {
+    if (-not $SkipScan -and (Test-Path -LiteralPath $stageRoot)) {
+        $stageScan = & pwsh -NoProfile -File (Join-Path $RepoRoot 'setup\tools\privacy-scan.ps1') -Path $stageRoot
+        $stageExit = $LASTEXITCODE
+        $stageScan | ForEach-Object { Write-Output $_ }
+        if ($stageExit -ne 0) {
+            Remove-Item -LiteralPath $stageRoot -Recurse -Force
+            Write-Output 'EXPORT: ABORTED by privacy scan findings - nothing was written into the repo'
+            exit 1
+        }
+    }
+    if (Test-Path -LiteralPath $stageRoot) {
+        foreach ($f in (Get-ChildItem -LiteralPath $stageRoot -Recurse -File -Force)) {
+            $rel = $f.FullName.Substring($stageRoot.Length).TrimStart('\', '/')
+            $dest = Join-Path $RepoRoot $rel
+            New-Item -ItemType Directory -Force -Path (Split-Path $dest -Parent) | Out-Null
+            Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
+        }
+        Remove-Item -LiteralPath $stageRoot -Recurse -Force
+    }
+    foreach ($r in $removed) { Remove-Item -LiteralPath (Join-Path $RepoRoot $r) -Force }
+    [IO.File]::WriteAllText($registryPath, ($newRegistry | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+}
 
 if (-not $SkipScan -and -not $WhatIf) {
     $scan = & pwsh -NoProfile -File (Join-Path $RepoRoot 'setup\tools\privacy-scan.ps1') -Path $RepoRoot

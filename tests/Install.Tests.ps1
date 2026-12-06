@@ -288,7 +288,11 @@ Describe 'install -> verify -> reinstall -> restore (test target)' {
         # 185 measured 2026-11-09: the review adds test_prepare_archive.py.
         # 186 measured 2026-11-10: the cost task adds test_workflow_prompts.py.
         # 187 measured 2026-11-10: the strictness change adds test_recheck_absolute.py.
-        $files.Count | Should -BeLessThan 188 -Because 'the intended core files were added since 2026-10-25'
+        # 202 measured 2026-12-06: the whole-folder claude-skills entry now carries the skills
+        # that were added live since 2026-11 (aistudio-batch, playwright-cli, save-run,
+        # session-rescue, browser, omnisearch, grill-me, windows-desktop, research-request,
+        # deepseek-worker). The third-party hyperframes and media-use skills stay excluded.
+        $files.Count | Should -BeLessThan 203 -Because 'the intended core files were added since 2026-10-25'
     }
 
     It '-DryRun on a fresh target exits 0, writes no tree file, keeps previews in .install-state' {

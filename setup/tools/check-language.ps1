@@ -61,6 +61,14 @@ $toleratedPhrases = @(
 # --- paths and files that are exempt, each with a reason --------------------------------------
 # Match rules run on the repo-relative path with forward slashes.
 $exemptRules = @(
+    # One entry per file (2026-12-06): each file below was judged on its own.
+    @{ pattern = '^home/\.claude/skills/aistudio-sources/scripts/(check_sources|claims|correct_sources|edits|fix_quotes|packs|resolve_sources)\.py$'; reason = 'the script reads and corrects German AI Studio answers: the German words are the data it matches and writes' },
+    @{ pattern = '^home/\.claude/skills/aistudio-sources/(aistudio-sources\.workflow\.js|references/gotchas\.md)$'; reason = 'German answer wording the workflow hands to its agents and the recorded German failure texts' },
+    @{ pattern = '^home/\.claude/skills/aistudio-batch/(scripts/(build_document|extract_template|fix_chapters)\.py|templates/header\.txt)$'; reason = 'builds the German research document: German chapter and header wording is the output' },
+    @{ pattern = '^home/\.claude/setup/tests/aistudio-sources/(testlib|test_claims|test_edit_pipeline|test_edits|test_fixquotes|test_packs|test_quotes|test_recheck_absolute|test_report)\.py$'; reason = 'test fixtures with German sample answers for the aistudio-sources scripts' },
+    @{ pattern = '^home/\.claude/mods/modus/(hooks/register\.mjs|tests/modus\.test\.ts|tests/worker-status\.test\.ps1)$'; reason = 'the modus mod prints the owner German status lines in his chat; the hook and its two tests carry that wording' },
+    @{ pattern = '^home/\.claude/scripts/deepseek-worker\.ps1$';           reason = 'prints the owner German status wording the modus mod shows (the script stays ASCII)' },
+    @{ pattern = '^home/\.claude/skills/save-run/scripts/test-save-run\.py$'; reason = 'test fixture with German sample text for the save-run script' },
     @{ pattern = '^tests/fixtures/.*';                                     reason = 'test fixture: deliberate sample content' },
     @{ pattern = '^home/\.claude/setup/tests/research/.*\.py$';             reason = 'test fixtures with German sample text for the research scripts' },
     @{ pattern = '^vault/inbox/audio/erledigt/.*';                          reason = 'a folder name inside the owner vault (his word); renaming it would restructure his vault' },

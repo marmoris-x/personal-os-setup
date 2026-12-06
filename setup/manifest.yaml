@@ -101,13 +101,6 @@ components:
     source: "{HOME}/.claude/.gitleaksignore"
     target: "HOME/.claude/.gitleaksignore"
 
-  - id: claude-kopiaignore
-    area: claude
-    type: copy
-    core: true
-    source: "{HOME}/.claude/.kopiaignore"
-    target: "HOME/.claude/.kopiaignore"
-
   - id: claude-hooks
     area: guards
     type: copy
@@ -171,7 +164,10 @@ components:
     # (ADR 0019). The three video templates are excluded for the same reason (a decimal number in
     # them reads as a 12-digit id); the /video skill fetches them from a pinned commit and checks
     # their hashes.
-    exclude: ["synced", "__pycache__", "*.pyc", "image_z_image_turbo.json", "video_wan2_2_5B_ti2v.json", "video_ltx2_3_t2v.json", "video_ltx2_3_i2v.json"]
+    # .trash is Claude Code's recycle bin for removed skills: deleted copies, not skills.
+    # hyperframes*, media-use: third-party HeyGen packages with fonts and media assets (400+ files
+    # across both skill folders), reinstallable by their own tool, not our work.
+    exclude: ["synced", ".trash", "hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use","__pycache__", "*.pyc", "image_z_image_turbo.json", "video_wan2_2_5B_ti2v.json", "video_ltx2_3_t2v.json", "video_ltx2_3_i2v.json"]
     replace:
       - { root: HOME, to: "{{HOME}}" }
       - { root: VAULT, to: "{{VAULT}}" }
@@ -232,6 +228,32 @@ components:
       - { root: DEV, to: "{{DEV}}" }
       - { var: USER_NAME, to: "{{USER_NAME}}" }
 
+  - id: claude-deepseek-worker
+    area: claude
+    type: copy
+    core: false
+    # The headless DeepSeek worker the modus mod starts, and the rules file next to it (Teil D, 2026-12-06).
+    source: "{HOME}/.claude/scripts/deepseek-worker.ps1"
+    target: "HOME/.claude/scripts/deepseek-worker.ps1"
+
+  - id: claude-deepseek-worker-rules
+    area: claude
+    type: copy
+    core: false
+    source: "{HOME}/.claude/scripts/deepseek-worker-rules.md"
+    target: "HOME/.claude/scripts/deepseek-worker-rules.md"
+
+  - id: claude-mod-modus
+    area: claude
+    type: copy
+    core: false
+    # The modus mod (model modes, DeepSeek tool): code, types and tests. The owner's measurement reports
+    # (BERICHT*.md) stay on his PC.
+    source: "{HOME}/.claude/mods"
+    target: "HOME/.claude/mods"
+    recursive: true
+    exclude: ["BERICHT*.md", "__pycache__"]
+
   - id: claude-repair-script
     area: claude
     type: copy
@@ -289,6 +311,9 @@ components:
     source: "{HOME}/.agents/skills"
     target: "HOME/.agents/skills"
     recursive: true
+    # Third-party HeyGen packages (reinstallable, 400+ files with fonts and media): same
+    # exclusion as in claude-skills.
+    exclude: ["hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use"]
     replace:
       - { root: HOME, to: "{{HOME}}" }
       - { root: VAULT, to: "{{VAULT}}" }

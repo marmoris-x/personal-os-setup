@@ -4,10 +4,10 @@ This file is **generated** - do not edit it by hand. The source is `setup/manife
 regenerate with `pwsh setup/tools/generate-docs.ps1`. `setup/tools/check.ps1` fails when this
 file no longer matches the manifest (`-Check`).
 
-- Manifest checksum: `97a9a4eef1899d17` (SHA256, first 16 characters)
+- Manifest checksum: `3d3da385750a40c0` (SHA256, first 16 characters)
 - Manifest version: 1
 
-## Core (64 of 81)
+## Core (63 of 83)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
@@ -18,7 +18,6 @@ file no longer matches the manifest (`-Check`).
 | `claude-gitattributes` | claude | core | file/folder to `HOME/.claude/.gitattributes` |
 | `claude-gitignore` | claude | core | file/folder to `HOME/.claude/.gitignore` |
 | `claude-gitleaksignore` | claude | core | file/folder to `HOME/.claude/.gitleaksignore` |
-| `claude-kopiaignore` | claude | core | file/folder to `HOME/.claude/.kopiaignore` |
 | `claude-hooks` | guards | core | file/folder to `HOME/.claude/hooks` |
 | `claude-hook-tests` | guards | core | file/folder to `HOME/.claude/setup/tests` |
 | `claude-agents` | research | core | file/folder to `HOME/.claude/agents` |
@@ -76,13 +75,16 @@ file no longer matches the manifest (`-Check`).
 | `os-backup` | backup | core | Kopia and KopiaUI from the OS package source. Connecting the repository and typing the password stays manual (decision D8) |
 | `os-onedrive` | backup | core | The OneDrive client and the document archive beside the documents folder. Windows and macOS only - there is no official OneDrive client for Linux (decision D9) |
 
-## Optional (17)
+## Optional (20)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
 | `claude-docs-agent-tooling` | research | optional | file/folder to `HOME/.claude/docs/agent-tooling.md` |
 | `claude-orientation-deepseek` | claude | optional | file/folder to `HOME/.claude/orientation/deepseek.md` |
 | `claude-docs-repositories` | research | optional | file/folder to `HOME/.claude/docs/repositories.md` |
+| `claude-deepseek-worker` | claude | optional | file/folder to `HOME/.claude/scripts/deepseek-worker.ps1` |
+| `claude-deepseek-worker-rules` | claude | optional | file/folder to `HOME/.claude/scripts/deepseek-worker-rules.md` |
+| `claude-mod-modus` | claude | optional | file/folder to `HOME/.claude/mods` |
 | `claude-repair-script` | claude | optional | file/folder to `HOME/.claude/setup/repair-claude-code.ps1` |
 | `claude-other-harnesses` | claude | optional | file/folder to `HOME/.claude/setup/other-harnesses` |
 | `agents-skills` | research | optional | file/folder to `HOME/.agents/skills` |

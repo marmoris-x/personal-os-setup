@@ -52,24 +52,28 @@ folder is the next day or gets the suffix `-2`. A new version always gets a new 
 
 ## 3. Fetch, in this order, and stop at the first that gives the whole doc
 
-1. The vendor's own agent files: `<base>/llms-full.txt`, then `<base>/llms-full.txt/1`, `/2`, ...
-   until the answer is 404, and `<base>/llms.txt` for the page index. Many docs also serve every
-   page as `<page-address>.md`. Fetch every one of them with `fetch_page.py` (Crawl4AI first for
-   HTML, direct download for the `.txt`/`.md` files), never with WebFetch, an MCP page reader or
-   a printing `curl`. It reports a failed HTTP status as a `FAILED` line: stop at the first 404.
+1. The vendor's own agent files: `<base>/llms.txt` first (the page index); `<base>/llms-full.txt`
+   (then `/llms-full.txt/1`, `/2`, ... until the answer is 404) only for a small doc, because full-text
+   files can be huge. Many docs also serve every
+   page as `<page-address>.md`. Fetch every one of them with `{{DEV}}\omnisearch\osearch.exe fetch <url>...` (several
+   URLs in one call; it tries the fetch tiers in order), never with WebFetch, an MCP page reader or
+   a printing `curl`. Redirect its output to a file. Each page is saved in the run folder it names
+   (`<run>\pages\pN.md`; `pages\index.jsonl` maps pN to the address). A failed page shows as
+   `FAILED [not_found] <url>` with `HTTP 404`: stop at the first 404.
    Count the pages in `llms.txt` and compare with the pages you got. A fetch that stops short of
    the index is not complete.
 2. The docs' GitHub repository (`gh repo view`, then `git clone --depth 1` into
    `{{DEV}}\Temp\docs-import-<name>\`; copy only the docs folder).
-3. When the index lists the pages, write their URLs into a file and run
-   `fetch_page.py --file <urls.txt>`; it batches the HTML pages through Crawl4AI. Only when there
-   is no usable index: a crawl4ai deep crawl with `max_pages` set to the known page count plus a
-   small margin, never without a limit, and it must write its files instead of printing text.
+3. When the index lists the pages, pass their URLs to `osearch fetch` (batches of
+   about 20). For a whole docs site, `osearch crawl <docs-url> --max-pages <known count + margin>` tries
+   llms.txt first, then the sitemap, into one run (default limit 50). Only when there is no usable index: a crawl4ai deep crawl with
+   `max_pages` set to the known page count plus a small margin, never without a limit, and it
+   must write its files instead of printing text.
 4. Single pages only: the Obsidian Web Clipper. It is a browser extension that the user runs,
    so use it only for pages that cannot be fetched as text (they need a login or a browser
    session) and say plainly that this step is the user's.
 
-Every page fetch goes through `fetch_page.py` or the deep crawl of step 3. Record the method.
+Every page fetch goes through `osearch fetch`/`osearch crawl` or the deep crawl of step 3. Record the method. Copy the saved pages from the run folder into the target folder; the run archive stays where it is.
 If the address is a folder such as `https://example.com/docs`, `<base>` is that address without a
 trailing slash.
 
@@ -100,7 +104,7 @@ Use absolute paths and check the file that came out, not the exit code. Work in
   folder to read for what, and add the folder to the layout table. Keep the file near 100 lines.
 - **A vault home:** write an overview page in `{{VAULT}}\400-knowledge\` (what the doc covers,
   where it is, its date, the pages worth reading first, each with its page address and its local
-  file). Every project that uses it gets its path in `additionalDirectories` in its
+  file). Every project that uses it gets its path in `permissions.additionalDirectories` in its
   `.claude/settings.json`. If no project uses it yet, write "no project uses it yet" on the
   overview page; that is where the pending pointer is recorded.
 - **A project that publishes its own folder** (a `netlify.toml` with `publish = "."`, GitHub
@@ -116,6 +120,8 @@ Use absolute paths and check the file that came out, not the exit code. Work in
   in its format: `## [YYYY-MM-DD] ingest | <vendor> documentation imported (<pages> pages)`.
 - gitleaks: `docs/vendor/` and `500-sources/docs/` are exempt already. Prove that
   `gitleaks version` answers before you commit, because the hook passes silently without it.
+
+A good answer to a question about a doc becomes a knowledge page of its own, with a link to its source.
 
 ## 6. Check, commit, report
 

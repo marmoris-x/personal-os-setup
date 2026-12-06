@@ -26,3 +26,6 @@ credentials.json
 /BERICHT-*.md
 /doctor-prompt-audit.txt
 /CLAUDE.alt-*.md
+# Claude Code runtime folders that appear when the repo is opened as a project
+/plugins/
+/projects/

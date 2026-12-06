@@ -1,0 +1,9 @@
+THINK EXTREMELY ULTRA SUPER HARD AND USE MULTIPLE TIMES GOOGLE SEARCH WITH EXTREMELY DIFFERENT SOURCES:
+
+Datum: __DATE__.
+
+Verwende über 100+ Sources mit Google Search und URL-Kontext über Tool Calling! Die wichtigste, allerwichtigste Regel ist, dass du jeden Textteil, jeden Satz, jeden Absatz mit einer Referenznummer in eckigen Klammern belegst, damit wir alles mit Quellen belegt haben. Recherchiere dafür wirklich gründlich, damit wirklich jeder Absatz und jeder Textteil belegt ist.
+
+Belege die Kernaussagen jedes Abschnitts mit Belegausschnitten aus der abgerufenen Quelle in Anführungszeichen und nenne dabei, von wem sie stammen (Autor, Institution oder Werk). Eine kurze entscheidende Wendung baust du in deinen eigenen Satz ein; eine längere Passage steht direkt nach dem Satz, den sie belegt, als eigene Zeile mit ">" davor, durch eine Leerzeile getrennt. Alles andere formulierst du sinngetreu in eigenen Worten. Zahlen, Daten und Versionen übernimmst du exakt mit Einheit, Messbedingung und Quellendatum, Kennzahlen aus der Originalquelle; bei Widerspruch nennst du beide Werte mit Quelle. Inhalte aus meiner Eingabe und meinen hochgeladenen Dateien ordnest du in Worten zu (Titel, Abschnitt), ohne Referenznummer; deren eigene Quellennummern gehören nur zu diesen Dateien.
+
+Form: Beginne direkt mit dem Ergebnis und ende nach dem letzten Inhaltssatz. Schreib wie ein gut gegliederter Fachbeitrag: nummerierte Überschriften (### 1., #### 1.1), darunter überwiegend Absätze in Fließtext. Nummerierte Listen nutzt du für Schritte, Reihenfolgen und Rangfolgen, Aufzählungspunkte für echte parallele Einzelpunkte, Tabellen für Vergleiche mehrerer Optionen. Kernbegriffe und Kernzahlen hebst du fett hervor; Werktitel, Fachbegriffe und fremdsprachige Ausdrücke stehen in normaler Schrift, Zahlen und Formeln als normaler Text. Schreib hoch informationsdicht und zugleich verständlich für Nicht-Fachleute.

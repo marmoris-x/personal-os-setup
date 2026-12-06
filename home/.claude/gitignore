@@ -2,7 +2,6 @@
 *
 !.gitignore
 !.gitleaksignore
-!.kopiaignore
 !.gitattributes
 !README.md
 !CLAUDE.md
@@ -21,6 +20,8 @@
 !profiles-template/*.json
 !orientation/
 !orientation/*.md
+!output-styles/
+!output-styles/*.md
 !docs/
 !docs/**
 !setup/
@@ -31,6 +32,10 @@
 !scripts/playwright-chrome/
 !scripts/playwright-chrome/*.ps1
 !scripts/playwright-chrome/*.js
+!scripts/deepseek-worker.ps1
+!scripts/deepseek-worker-rules.md
+!mods/
+!mods/**
 # never, even if matched above
 profiles/
 **/*.key
@@ -43,6 +48,13 @@ profiles/
 **/*.pyc
 # skills synced from claude.ai (Anthropic's own, not part of this setup)
 skills/synced/
+
+# third-party skills (HyperFrames core set, see docs/setup/third-party-skills.md) and the app's trash
+skills/media-use/
+skills/hyperframes/
+skills/hyperframes-cli/
+skills/hyperframes-registry/
+skills/.trash/
 
 # official video workflow templates: fetched by the /video script from the pinned commit and
 # kept out of every repository (a decimal number reads as a 12-digit id to the privacy scan,

@@ -5,7 +5,7 @@ This file is **generated** - do not edit it by hand. The source is `setup/platfo
 regenerate with `pwsh setup/tools/generate-docs.ps1`. Acceptance check L fails when this
 file and the map disagree.
 
-- Manifest checksum: `97a9a4eef1899d17`
+- Manifest checksum: `3d3da385750a40c0`
 
 ## What each system can do
 
@@ -34,7 +34,6 @@ written next to it. An agent that meets one of these skips the component and say
 | `claude-gitattributes` | `files` | `files` | `files` |
 | `claude-gitignore` | `files` | `files` | `files` |
 | `claude-gitleaksignore` | `files` | `files` | `files` |
-| `claude-kopiaignore` | `files` | `files` | `files` |
 | `claude-hooks` | `files` | `files` | `files` |
 | `claude-hook-tests` | `files` | `files` | `files` |
 | `claude-agents` | `files` | `files` | `files` |
@@ -46,6 +45,9 @@ written next to it. An agent that meets one of these skips the component and say
 | `claude-lessons-skeleton` | `files` | `files` | `files` |
 | `claude-changelog-skeleton` | `files` | `files` | `files` |
 | `claude-setup-scripts` | `files` | `files` | `files` |
+| `claude-deepseek-worker` | `files` | `unsupported: the worker uses Windows job objects, pwsh paths and Git Bash on Windows` | `unsupported: the worker uses Windows job objects, pwsh paths and Git Bash on Windows` |
+| `claude-deepseek-worker-rules` | `files` | `unsupported: belongs to the Windows-only DeepSeek worker` | `unsupported: belongs to the Windows-only DeepSeek worker` |
+| `claude-mod-modus` | `files` | `unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths` | `unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths` |
 | `claude-repair-script` | `files` | `unsupported: the script repairs a Windows Claude Code install (winget, registry, AppData)` | `unsupported: the script repairs a Windows Claude Code install (winget, registry, AppData)` |
 | `claude-profiles-template` | `files` | `files` | `files` |
 | `claude-life-os` | `files` | `files` | `files` |

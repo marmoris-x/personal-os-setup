@@ -1,6 +1,6 @@
 ---
 name: look
-description: Read one picture or video with the Portkey quick pool (Gemini 3.5 Flash-Lite) and answer a question about it. Manual only - the owner types /look.
+description: Read one picture or video with the Portkey quick pool and answer a question about it. Manual only - the owner types /look.
 disable-model-invocation: true
 argument-hint: "<path> [question]"
 ---

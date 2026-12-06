@@ -1,0 +1,11 @@
+{
+  "name": "local-mods",
+  "owner": { "name": "owner" },
+  "plugins": [
+    {
+      "name": "modus",
+      "source": "./modus",
+      "description": "Model modes for subagents (standard, sonnet, haiku, deepseek) plus a DeepSeek worker tool."
+    }
+  ]
+}

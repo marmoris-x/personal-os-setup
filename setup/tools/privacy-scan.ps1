@@ -182,6 +182,22 @@ function Scan-PathString([string]$relPath) {
     }
 }
 
+# Reviewed exceptions: one line per finding that was looked at and is not personal data
+# (setup/tools/privacy-allow.txt: rule|path|line|reason). An exception names ONE rule in ONE
+# file on ONE line - it never loosens a rule for the whole tree, and when the line moves the
+# finding comes back.
+$script:allowed = @{}
+$allowFile = Join-Path $PSScriptRoot 'privacy-allow.txt'
+if (Test-Path -LiteralPath $allowFile) {
+    foreach ($a in (Get-Content -LiteralPath $allowFile -Encoding UTF8)) {
+        $t = $a.Trim()
+        if ($t -eq '' -or $t.StartsWith('#')) { continue }
+        $parts = $t.Split('|')
+        if ($parts.Count -lt 4 -or -not $parts[3].Trim()) { continue }   # no reason, no exception
+        $script:allowed[($parts[0].Trim() + '|' + $parts[1].Trim() + '|' + $parts[2].Trim())] = $true
+    }
+}
+
 function Scan-FileLines([string]$fullPath, [string]$relPath) {
     $script:scannedFiles++
     Scan-PathString $relPath
@@ -194,6 +210,7 @@ function Scan-FileLines([string]$fullPath, [string]$relPath) {
         foreach ($rule in $script:allRules) {
             foreach ($m in [regex]::Matches($line, $rule.regex)) {
                 if ($rule.skipIf -and ($m.Value -match $rule.skipIf)) { continue }
+                if ($script:allowed.ContainsKey($rule.Name + '|' + ($relPath -replace '\\', '/') + '|' + $nr)) { continue }
                 $script:findings.Add('[' + $rule.Name + '] ' + $relPath + ':' + $nr + '  ' + (Get-Masked $m.Value))
             }
         }

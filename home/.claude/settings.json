@@ -1,5 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "cleanupPeriodDays": 365,
+  "syncClaudeAiPlugins": false,
   "env": {
     "CLAUDE_CODE_GIT_BASH_PATH": "C:\\Program Files\\Git\\bin\\bash.exe",
     "CLAUDE_CODE_USE_POWERSHELL_TOOL": "1",
@@ -11,7 +13,7 @@
     "DISABLE_COST_WARNINGS": "1",
     "DISABLE_FEEDBACK_COMMAND": "1",
     "DISABLE_ERROR_REPORTING": "1",
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "0",
     "GIT_OPTIONAL_LOCKS": "0",
     "PLAYWRIGHT_CLI_SESSION": "chrome"
   },
@@ -41,9 +43,15 @@
       "Bash(playwright-cli *)",
       "mcp__windows-mcp"
     ],
+    "deny": [
+      "SuggestPluginInstall",
+      "SearchPlugins",
+      "SuggestSkills"
+    ],
     "defaultMode": "bypassPermissions"
   },
   "model": "sonnet",
+  "disableClaudeAiConnectors": true,
   "skillOverrides": {
     "dataviz": "user-invocable-only",
     "claude-api": "user-invocable-only",
@@ -52,12 +60,19 @@
     "plugin-authoring": "user-invocable-only",
     "keybindings-help": "user-invocable-only",
     "simplify": "user-invocable-only",
-    "fewer-permission-prompts": "user-invocable-only"
+    "fewer-permission-prompts": "user-invocable-only",
+    "built-in-browser": "off",
+    "artifact-emulator": "off",
+    "docs": "user-invocable-only",
+    "chrome-browser": "user-invocable-only",
+    "computer-use": "user-invocable-only",
+    "anthropic-skills:deep-research": "user-invocable-only",
+    "import-memory": "user-invocable-only"
   },
   "worktree": {
     "bgIsolation": "none"
   },
-  "enableWorkflows": true,
+  "enableArtifact": false,
   "workflowSizeGuideline": "medium",
   "defaultShell": "powershell",
   "bashOutputMaxChars": 15000,
@@ -69,7 +84,8 @@
     "typescript-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
     "codeguard-security@project-codeguard": false,
-    "context7@claude-plugins-official": false
+    "context7@claude-plugins-official": false,
+    "modus@local-mods": true
   },
   "extraKnownMarketplaces": {
     "project-codeguard": {
@@ -84,19 +100,27 @@
         "repo": "heygen-com/hyperframes",
         "ref": "v0.9.22"
       }
+    },
+    "local-mods": {
+      "source": {
+        "source": "directory",
+        "path": "{{HOME_JSON}}\\.claude\\mods"
+      }
     }
   },
+  "outputStyle": "captain-de",
   "language": "german",
   "feedbackSurveyRate": 0,
+  "feedbackDrafts": "off",
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "medium"
     },
     "claude-sonnet-5-5": {
-      "effortLevel": "medium"
+      "effortLevel": "high"
     },
     "deepseek-flash": {
-      "effortLevel": "xhigh"
+      "effortLevel": "low"
     }
   },
   "autoCompactWindow": 400000,
@@ -116,5 +140,9 @@
     "**/node_modules/**",
     "**/dist/**",
     "**/.git/**"
-  ]
+  ],
+  "verbose": false,
+  "idleCompaction": false,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true
 }

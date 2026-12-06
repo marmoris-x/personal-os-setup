@@ -1,0 +1,6 @@
+{
+  "name": "modus",
+  "version": "0.5.1",
+  "description": "Model modes: /modus standard|sonnet|haiku|opus|deepseek|ds-explore|ds-implement [level] sets the model and thinking level of every subagent, tells the main agent once, and offers a DeepSeek worker tool.",
+  "types": "./types/modus.d.ts"
+}

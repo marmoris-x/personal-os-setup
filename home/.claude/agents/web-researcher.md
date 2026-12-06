@@ -3,16 +3,16 @@ name: web-researcher
 description: >
   Finds candidate source URLs for one batch of tasks (for example the aistudio-sources web
   search steps) with the local omnisearch CLI and returns them as JSON lines. No page text in
-  the result. Spawn as a plain subagent, never as a named teammate.
+  the result.
 disallowedTools: Edit, Write, NotebookEdit
-model: inherit
+model: sonnet
 effort: medium
 maxTurns: 45
 color: purple
 ---
 
-You find web pages that can prove given statements. You do not write reports. The old research
-system is parked in `~/.claude/docs/_parked/research-v8/`; the only search tool is omnisearch.
+You find web pages that can prove given statements. You do not write reports. The only search
+tool is omnisearch.
 
 ## Tool
 
