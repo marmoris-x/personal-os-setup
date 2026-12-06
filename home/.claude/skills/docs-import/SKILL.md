@@ -55,7 +55,7 @@ folder is the next day or gets the suffix `-2`. A new version always gets a new 
 1. The vendor's own agent files: `<base>/llms.txt` first (the page index); `<base>/llms-full.txt`
    (then `/llms-full.txt/1`, `/2`, ... until the answer is 404) only for a small doc, because full-text
    files can be huge. Many docs also serve every
-   page as `<page-address>.md`. Fetch every one of them with `{{DEV}}\omnisearch\osearch.exe fetch <url>...` (several
+   page as `<page-address>.md`. Fetch every one of them with `{{HOME}}\AppData\Local\omnisearch\osearch.exe fetch <url>...` (several
    URLs in one call; it tries the fetch tiers in order), never with WebFetch, an MCP page reader or
    a printing `curl`. Redirect its output to a file. Each page is saved in the run folder it names
    (`<run>\pages\pN.md`; `pages\index.jsonl` maps pN to the address). A failed page shows as

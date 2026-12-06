@@ -263,7 +263,7 @@ First check the keys; a missing key means that engine is skipped and named, not 
 fails silently:
 
 ```powershell
-& {{DEV}}\omnisearch\osearch.exe doctor
+& {{HOME}}\AppData\Local\omnisearch\osearch.exe doctor
 ```
 
 Then:

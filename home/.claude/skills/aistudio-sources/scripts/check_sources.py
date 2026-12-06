@@ -46,7 +46,7 @@ import fix_quotes as fq  # noqa: E402
 
 NEGATIONS = {"nicht", "kein", "keine", "keinen", "keiner", "ohne", "nie", "niemals"}
 
-OSEARCH = Path(r"{{DEV}}\omnisearch\osearch.exe")
+OSEARCH = Path(r"{{HOME}}\AppData\Local\omnisearch\osearch.exe")
 HEADINGS = ("## Sources", "## Quellenverzeichnis", "## Quellenprüfung", "## Source check")
 SECTION = "## Quellenprüfung"
 CITE = claims.CITE_ANY

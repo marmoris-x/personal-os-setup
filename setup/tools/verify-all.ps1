@@ -938,7 +938,9 @@ if (Test-Selected 'C') { try {
     # showed that a plain name match silently skipped docs/install-test/ (which is content, not
     # scratch). Junctions and symlinks are not followed - the walk stays inside the repository.
     # .git is not descended into at all.
-    $skipRegex = '^(tests/_tmp|tools/_scratch|install-test)(/|$)|(^|/)__pycache__(/|$)'
+    # docs/research (2026-12-06, owner decision): the owner's local research reports. They are git-ignored,
+    # never leave this PC, and discuss the old names on purpose.
+    $skipRegex = '^(tests/_tmp|tools/_scratch|install-test|docs/research)(/|$)|(^|/)__pycache__(/|$)'
     $repoFiles = New-Object System.Collections.Generic.List[string]
     $skipped = 0
     foreach ($item in @(Get-ChildItem -LiteralPath $RepoRoot -Force)) {
