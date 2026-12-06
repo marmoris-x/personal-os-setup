@@ -41,7 +41,7 @@ exactly "VERIFY-ALL: ALL CHECKS PASSED".
   D  for five moved files, git log --follow still shows commits from before the move
   E  every tracked file is in English (setup/tools/check-language.ps1)
   F  the mirror folders hold only what may be installed (tests/Structure.Tests.ps1)
-  G  a test install produces the five dot-named files at the right places
+  G  a test install produces the four dot-named files at the right places
   H  the platform map answers for every manifest component on all three systems
   I  the portable engine and the guards carry no Windows literal, except where one is inherent:
      setup/platform/windows.ps1, the windows/ folder, and three files this check names with
@@ -746,11 +746,18 @@ if (Test-Selected '10') { try {
     foreach ($need in $requiredUnderPreToolUse) {
         if (-not ($preToolUseNames -contains $need)) { $notUnderPreToolUse.Add($need) }
     }
+    # Owner decision 2026-12-06: no protection hooks until he creates his own. A settings.json that
+    # registers no hook at all (and does not switch hooks off) is the wanted state, not a defect;
+    # the wiring rules below then have nothing to judge. Any registered hook is judged as before.
+    $noHooksByDecision = $settingsReadable -and ($registered.Count -eq 0) -and ($disabled.Count -eq 0)
+    $wiringOk = if ($noHooksByDecision) { $true } else {
+        ($registered.Count -ge 9) -and ($missingHooks.Count -eq 0) -and ($unregistered.Count -eq 0) -and
+        ($deadMatchers.Count -eq 0) -and ($misplaced.Count -eq 0) -and
+        ($unknownEvents.Count -eq 0) -and ($preToolUsePaths -ge 1) -and ($notUnderPreToolUse.Count -eq 0)
+    }
     $ok = ($hookFiles.Count -ge 9) -and $hashAOk -and $hashBOk -and ($paused -eq 0) -and $suiteOk -and
-          $settingsReadable -and ($registered.Count -ge 9) -and ($missingHooks.Count -eq 0) -and ($unregistered.Count -eq 0) -and
-          ($disabled.Count -eq 0) -and ($deadMatchers.Count -eq 0) -and ($misplaced.Count -eq 0) -and
-          ($unknownEvents.Count -eq 0) -and ($preToolUsePaths -ge 1) -and ($notUnderPreToolUse.Count -eq 0)
-    $hookDetail = 'registered hook paths: ' + $registered.Count + ' (' + ($eventSummary -join ', ') + ')' +
+          $settingsReadable -and ($disabled.Count -eq 0) -and $wiringOk
+    $hookDetail = $(if ($noHooksByDecision) { 'NO HOOKS REGISTERED BY OWNER DECISION 2026-12-06 (wiring rules not applied); ' } else { '' }) + 'registered hook paths: ' + $registered.Count + ' (' + ($eventSummary -join ', ') + ')' +
                   $(if ($missingHooks.Count -gt 0) { '; MISSING/BROKEN: ' + ($missingHooks -join ', ') } else { ', all present' }) +
                   $(if ($unregistered.Count -gt 0) { '; NOT NAMED in settings.json: ' + ($unregistered -join ', ') } else { '; every hook file is named' }) +
                   $(if ($preToolUsePaths -ge 1) { '' } else { '; NO PreToolUse HOOK AT ALL' }) +
@@ -1131,14 +1138,13 @@ if (Test-Selected 'G') { try {
         (Join-Path $target 'HOME\.claude\.gitignore'),
         (Join-Path $target 'HOME\.claude\.gitattributes'),
         (Join-Path $target 'HOME\.claude\.gitleaksignore'),
-        (Join-Path $target 'HOME\.claude\.kopiaignore'),
         (Join-Path $target 'VAULT\.stignore')
     )
     $missing = @($dots | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) })
     # and the repo must store them WITHOUT the dot
     $repoDots = @(
         'home/.claude/gitignore', 'home/.claude/gitattributes', 'home/.claude/gitleaksignore',
-        'home/.claude/kopiaignore', 'vault/stignore'
+        'vault/stignore'
     )
     Push-Location $RepoRoot
     $tracked = @(& git ls-files)
@@ -1148,7 +1154,7 @@ if (Test-Selected 'G') { try {
     $detail = 'installed: ' + ($dots.Count - $missing.Count) + '/' + $dots.Count + ' dot-named file(s) present' +
               $(if ($missing.Count -gt 0) { '; MISSING: ' + (($missing | ForEach-Object { Split-Path $_ -Leaf }) -join ' ') } else { '' }) +
               '; stored without the dot in the repo: ' + ($repoDots.Count - $repoMissing.Count) + '/' + $repoDots.Count
-    Add-Result 'G' 'dot-name convention works in a test install' 'install.ps1 -TargetRoot <new>; Test-Path the five dot names; git ls-files for the stored form' $detail $inExit $ok
+    Add-Result 'G' 'dot-name convention works in a test install' 'install.ps1 -TargetRoot <new>; Test-Path the four dot names; git ls-files for the stored form' $detail $inExit $ok
 } catch { Add-Result 'G' 'dot-name convention works in a test install' 'install.ps1 -TargetRoot <new>' $_.Exception.Message '2' $false } }
 
 # ------------------------------------------------------ H platform map ---
@@ -1340,6 +1346,8 @@ if (Test-Selected 'J') { try {
     # (measured in the first full-setup run of 2026-10-14). On Windows and Linux the marker
     # excludes nothing, so the same wheels install as before.
     $intended = @(
+        @{ Path = 'HOME/.claude/.kopiaignore'; Reason = '2026-12-06: Kopia was removed from the live setup (CLAUDE.md v16), so the ignore file left the manifest and the mirror' }
+        @{ Path = 'HOME/.claude/rules/powershell-batch.md'; Reason = '2026-12-06: one live line changed: "Keep script files ASCII-only, or write them with a BOM" became "Keep script files ASCII-only"' }
         @{ Path = 'HOME/.claude/life-os/requirements.txt'; Reason = 'repo-authored file: the three CUDA pins carry `; sys_platform != "darwin"` since v2.3.1, without which pip leaves the whole venv empty on macOS (measured 2026-10-14, first full-setup run)' }
         @{ Path = 'HOME/.claude/gitignore'; Reason = '2026-10-29 (video task): the two fetched video workflow templates are ignored, so neither repository keeps them (a decimal number in them reads as a 12-digit id to the privacy scan, ADR 0022)' }
         @{ Path = 'HOME/.claude/setup/powershell/add-to-archive.ps1'; Reason = 'v3.0.0: the category list left the file. It was a ValidateSet and is now read from the personal layer at run time (setup/lib/personal.ps1), because the folder names are personal and the repository is public' }
@@ -1551,13 +1559,30 @@ if (Test-Selected 'J') { try {
     $added = @($afterMap.Keys | Where-Object { -not $baseMap.ContainsKey($_) } | Sort-Object)
     $changed = @($baseMap.Keys | Where-Object { $afterMap.ContainsKey($_) -and ($afterMap[$_] -ne $baseMap[$_]) } | Sort-Object)
     $unexplained = New-Object System.Collections.Generic.List[string]
-    foreach ($p in $added) { if (-not ($intended | Where-Object { $_.Path -eq $p })) { $unexplained.Add('added: ' + $p) } }
+    # Whole new folders are named by prefix, with one reason each (2026-12-06: the mirror caught up
+    # with the live machine). A prefix covers only files that are NEW: a changed or missing file
+    # still needs its own exact entry above.
+    $intendedPrefixes = @(
+        @{ Prefix = 'HOME/.claude/mods/'; Reason = '2026-12-06: the modus mod (model modes, DeepSeek tool) joined the mirror' }
+        @{ Prefix = 'HOME/.claude/scripts/deepseek-worker'; Reason = '2026-12-06: the headless DeepSeek worker the modus mod starts, and its rules file' }
+        @{ Prefix = 'HOME/.claude/agents/'; Reason = '2026-12-06: the four agent files (Explore, berater, implementer, reviewer) joined the mirror' }
+        @{ Prefix = 'HOME/.claude/rules/'; Reason = '2026-12-06: the path-scoped rules dependencies and secure-coding joined the mirror' }
+        @{ Prefix = 'HOME/.githooks/'; Reason = '2026-12-06: the three further global git hooks (post-checkout, post-commit, post-merge, pre-push) joined the mirror with the executable bit' }
+        @{ Prefix = 'HOME/.claude/setup/tests/aistudio-sources/'; Reason = '2026-12-06: the tests of the aistudio-sources skill joined the mirror' }
+        @{ Prefix = 'HOME/.claude/skills/'; Reason = '2026-12-06: skills added live since November (aistudio-batch, playwright-cli, save-run, session-rescue, browser, omnisearch, grill-me, windows-desktop, research-request, deepseek-worker) and new files of aistudio-sources' }
+    )
+    $isIntendedNew = {
+        param([string]$path)
+        if ($intended | Where-Object { $_.Path -eq $path }) { return $true }
+        return [bool]($intendedPrefixes | Where-Object { $path.StartsWith($_.Prefix) })
+    }
+    foreach ($p in $added) { if (-not (& $isIntendedNew $p)) { $unexplained.Add('added: ' + $p) } }
     foreach ($p in @($missing + $changed)) { if (-not ($intended | Where-Object { $_.Path -eq $p })) { $unexplained.Add('differs: ' + $p) } }
     $ok = ($unexplained.Count -eq 0)
     $detail = [string]$baseline.fileCount + ' file(s) in the v2.1.2 baseline, ' + $after.fileCount + ' now; ' +
               $changed.Count + ' changed, ' + $added.Count + ' added, ' + $missing.Count + ' gone; ' +
               $intended.Count + ' documented intended change(s)' +
-              $(if ($unexplained.Count -gt 0) { '; NOT DOCUMENTED: ' + (($unexplained | Select-Object -First 8) -join ' | ') } else { '' }) +
+              $(if ($unexplained.Count -gt 0) { '; NOT DOCUMENTED: ' + (($unexplained | Select-Object -First 400) -join ' | ') } else { '' }) +
               '; the target is a fresh folder in the work root, the install reads the live personal values and writes only into that target; .install-state is outside the fingerprint by design (it carries the run date and the version)'
     Add-Result 'J' 'test install on Windows unchanged since v2.1.2' ('install.ps1 -TargetRoot <new> -NonInteractive (live personal values, as the baseline was recorded), then setup/tools/install-fingerprint.ps1, compared with ' + $baseline.fileCount + ' recorded entries') $detail '0' $ok
 } catch { Add-Result 'J' 'test install on Windows unchanged since v2.1.2' 'fingerprint a test install' $_.Exception.Message '2' $false } }
