@@ -152,3 +152,18 @@ Describe 'verify-all check 1: headings are outline, open work is not' {
         $out | Should -Match 'unchecked boxes: [1-9]|open-work marker: [1-9]'
     }
 }
+
+Describe 'verify-all check B and the other local project files' {
+    It 'passes <_> while git ignores it' -ForEach @('SPEC.md', 'DECISIONS.md', 'BACKLOG.md') {
+        $fix = New-RootFixture "ignored-$_" "/$_`n"
+        [IO.File]::WriteAllText((Join-Path $fix $_), 'local state')
+        $r = Invoke-CheckB $fix
+        $r.Out | Should -Match 'none untracked'
+    }
+    It 'reports <_> that the .gitignore does not list' -ForEach @('SPEC.md', 'DECISIONS.md', 'BACKLOG.md') {
+        $fix = New-RootFixture "unlisted-$_" "/PROGRESS.md`n"
+        [IO.File]::WriteAllText((Join-Path $fix $_), 'local state')
+        $r = Invoke-CheckB $fix
+        $r.Out | Should -Match ('UNTRACKED ON DISK: ' + [regex]::Escape($_))
+    }
+}

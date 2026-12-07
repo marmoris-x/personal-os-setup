@@ -14,6 +14,8 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 | `setup/tools/verify-all.ps1`: check 10 accepts a live settings file without hooks, check C skips the local `docs/research/` | Owner decisions of 2026-12-06 |
 | `.gitignore`, `setup/tools/verify-all.ps1` (check B), `tests/VerifyAllRoot.Tests.ps1`: a local, git-ignored `.claude/` folder is no stray root entry; an unignored one or a tracked file under it still is | Claude Code creates the folder again at every start (three tests, one red first) |
 | Acceptance check 9: project hub notes in the vault are no deviation any more (the comparison script in the work root; note in the `verify-all.ps1` header); every other file still turns it red | Owner decision of 2026-12-07: hubs are written after every task, so the check was always red (five cases, one red first) |
+| `filelock` 4.2.1 -> 4.3.3 in `home/.claude/life-os/requirements.txt` (and the live venv) | Three Dependabot alerts, patched since 4.3.0 |
+| `setup/tools/verify-all.ps1` (check B), `tests/VerifyAllRoot.Tests.ps1`: git-ignored `SPEC.md`, `DECISIONS.md`, `BACKLOG.md` are no stray root entries | The same local project files as `PROGRESS.md` |
 | `home/.claude/life-os/crawl4ai_check.py` (new): the Crawl4AI self-test and repair use their own small helper instead of `crawl4ai_fetch.py` (two tests, red first; not yet proved by a CI run) | The full setup failed on Windows and Linux (run 47803953903) and on the live PC, because that file left the mirror when research-v8 was parked |
 
 ## Unreleased (2026-11-05)

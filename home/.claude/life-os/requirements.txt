@@ -6,6 +6,9 @@
 # (GHSA-v4x8-3wr5-3wq8 high, GHSA-9vhv-jxww-xfm5 low). filelock is a transitive
 # dependency of huggingface_hub, which uses the plain FileLock only; pip check is clean.
 #
+# filelock was bumped 4.2.1 -> 4.3.3 on 2026-12-07: three Dependabot alerts (one medium,
+# two low) on ReadWriteLock and SoftFileLock, patched since 4.3.0; pip check is clean.
+#
 # certifi was bumped 2026.7.22 -> 2026.10.18 on 2026-11-03: GHSA-6q48-6c7w-9gw2 (critical),
 # bundled emSign root CAs with compromised intermediate CA keys.
 #
@@ -20,7 +23,7 @@ click==8.5.0
 colorama==0.4.6
 ctranslate2==4.8.2
 faster-whisper==1.2.1
-filelock==4.2.1
+filelock==4.3.3
 flatbuffers==25.12.19
 fsspec==2026.9.0
 h11==0.16.0

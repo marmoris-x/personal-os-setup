@@ -901,7 +901,8 @@ if (Test-Selected 'B') { try {
     # .claude (2026-12-07, owner order): Claude Code creates the folder again whenever the repo is opened as a
     # project and keeps per-machine settings there. Same rule as PROGRESS.md: allowed only while the repo's own
     # .gitignore lists it; a tracked file under it still shows as UNEXPECTED.
-    $allowedLocal = @('PROGRESS.md', '.claude')
+    # SPEC.md, DECISIONS.md, BACKLOG.md (2026-12-07): the other local project files, same rule.
+    $allowedLocal = @('PROGRESS.md', 'SPEC.md', 'DECISIONS.md', 'BACKLOG.md', '.claude')
     $localOk = @()
     # The repo's own .gitignore must list it: a per-clone .git/info/exclude would hide the file on this PC only.
     $ignoreFile = Join-Path $RepoRoot '.gitignore'
