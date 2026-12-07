@@ -13,6 +13,7 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 | `setup/tools/privacy-scan.ps1`: reviewed history exceptions are matched by the SHA-256 of the text | An exception must not repeat the text it excuses |
 | `setup/tools/verify-all.ps1`: check 10 accepts a live settings file without hooks, check C skips the local `docs/research/` | Owner decisions of 2026-12-06 |
 | `.gitignore`, `setup/tools/verify-all.ps1` (check B), `tests/VerifyAllRoot.Tests.ps1`: a local, git-ignored `.claude/` folder is no stray root entry; an unignored one or a tracked file under it still is | Claude Code creates the folder again at every start (three tests, one red first) |
+| Acceptance check 9: project hub notes in the vault are no deviation any more (the comparison script in the work root; note in the `verify-all.ps1` header); every other file still turns it red | Owner decision of 2026-12-07: hubs are written after every task, so the check was always red (five cases, one red first) |
 
 ## Unreleased (2026-11-05)
 

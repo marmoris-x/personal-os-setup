@@ -21,7 +21,8 @@ exactly "VERIFY-ALL: ALL CHECKS PASSED".
      documentation (*.md, docs/, CHANGELOG.md) and success. A documentation-only commit on top
      needs no run of its own - the matrix runs the same code either way (AGENTS.md, "CI")
   8  export writes nothing new; git status is empty
-  9  before/after fingerprint: only the logged live changes, nothing unexpected
+  9  before/after fingerprint: only the logged live changes, nothing unexpected. Project hub
+     notes in the vault are exempt (owner decision 2026-12-07: they are written after every task)
  10  every hook command the live settings.json names exists, every hook file is named there,
      no settings file switches the hooks off (disableAllHooks), every PreToolUse matcher names a
      tool that exists, every event name is a known one, a matcher naming tools sits under
