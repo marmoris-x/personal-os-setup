@@ -14,6 +14,7 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 | `setup/tools/verify-all.ps1`: check 10 accepts a live settings file without hooks, check C skips the local `docs/research/` | Owner decisions of 2026-12-06 |
 | `.gitignore`, `setup/tools/verify-all.ps1` (check B), `tests/VerifyAllRoot.Tests.ps1`: a local, git-ignored `.claude/` folder is no stray root entry; an unignored one or a tracked file under it still is | Claude Code creates the folder again at every start (three tests, one red first) |
 | Acceptance check 9: project hub notes in the vault are no deviation any more (the comparison script in the work root; note in the `verify-all.ps1` header); every other file still turns it red | Owner decision of 2026-12-07: hubs are written after every task, so the check was always red (five cases, one red first) |
+| Known defect, not fixed: the full setup in CI fails on Windows and Linux because the Crawl4AI self-test still looks for `crawl4ai_fetch.py`, which left the mirror when research-v8 was parked | Found by the manual CI run after publishing (run 47803953903); the owner decides whether Crawl4AI is removed or restored |
 
 ## Unreleased (2026-11-05)
 
