@@ -27,5 +27,7 @@ credentials.json
 /doctor-prompt-audit.txt
 /CLAUDE.alt-*.md
 # Claude Code runtime folders that appear when the repo is opened as a project
+# .claude: created again at every start, holds per-machine settings; check B allows it only while listed here
+/.claude
 /plugins/
 /projects/

@@ -5,6 +5,15 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 `setup/export.ps1` route in this repo. The current version is the newest git tag; there is no
 `VERSION` file any more.
 
+## Unreleased (2026-12-07)
+
+| What | Why |
+|---|---|
+| Mirror refresh from the live machine: modus mod, DeepSeek worker, agents, rules, git hooks and the new skills; `setup/export.ps1` stages into a temp folder and copies only after 0 privacy findings | Publish ordered by the owner |
+| `setup/tools/privacy-scan.ps1`: reviewed history exceptions are matched by the SHA-256 of the text | An exception must not repeat the text it excuses |
+| `setup/tools/verify-all.ps1`: check 10 accepts a live settings file without hooks, check C skips the local `docs/research/` | Owner decisions of 2026-12-06 |
+| `.gitignore`, `setup/tools/verify-all.ps1` (check B), `tests/VerifyAllRoot.Tests.ps1`: a local, git-ignored `.claude/` folder is no stray root entry; an unignored one or a tracked file under it still is | Claude Code creates the folder again at every start (three tests, one red first) |
+
 ## Unreleased (2026-11-05)
 
 | What | Why |

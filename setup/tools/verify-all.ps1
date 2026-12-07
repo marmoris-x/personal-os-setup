@@ -897,7 +897,10 @@ if (Test-Selected 'B') { try {
     # PROGRESS.md is local working state (the agent rule in CLAUDE.md writes it; .gitignore lists it): it is no
     # stray file while git ignores it. Anything else untracked stays a finding, and a tracked PROGRESS.md is one
     # too (it is not in $expectedFiles, so it shows as UNEXPECTED above).
-    $allowedLocal = @('PROGRESS.md')
+    # .claude (2026-12-07, owner order): Claude Code creates the folder again whenever the repo is opened as a
+    # project and keeps per-machine settings there. Same rule as PROGRESS.md: allowed only while the repo's own
+    # .gitignore lists it; a tracked file under it still shows as UNEXPECTED.
+    $allowedLocal = @('PROGRESS.md', '.claude')
     $localOk = @()
     # The repo's own .gitignore must list it: a per-clone .git/info/exclude would hide the file on this PC only.
     $ignoreFile = Join-Path $RepoRoot '.gitignore'

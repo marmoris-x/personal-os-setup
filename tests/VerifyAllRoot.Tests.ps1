@@ -81,6 +81,29 @@ Describe 'verify-all check B and the local PROGRESS.md' {
         $r.Out | Should -Match 'UNTRACKED ON DISK: notes.txt'
         $r.Out | Should -Match 'B\s+root holds exactly the documented entries\s+FAIL'
     }
+    It 'passes a local .claude folder that git ignores' {
+        $fix = New-RootFixture 'claude-ignored' "/PROGRESS.md`n/.claude`n"
+        New-Item -ItemType Directory -Force -Path (Join-Path $fix '.claude') | Out-Null
+        [IO.File]::WriteAllText((Join-Path $fix '.claude/settings.local.json'), '{}')
+        $r = Invoke-CheckB $fix
+        $r.Out | Should -Match 'none untracked'
+        $r.Out | Should -Not -Match 'UNTRACKED ON DISK|UNEXPECTED|MISSING:'
+    }
+    It 'fails a .claude folder that git does not ignore' {
+        $fix = New-RootFixture 'claude-not-ignored' "/PROGRESS.md`n"
+        New-Item -ItemType Directory -Force -Path (Join-Path $fix '.claude') | Out-Null
+        $r = Invoke-CheckB $fix
+        $r.Out | Should -Match 'UNTRACKED ON DISK: .claude'
+    }
+    It 'fails a tracked file under .claude' {
+        $fix = New-RootFixture 'claude-tracked' "/PROGRESS.md`n/.claude`n"
+        New-Item -ItemType Directory -Force -Path (Join-Path $fix '.claude') | Out-Null
+        [IO.File]::WriteAllText((Join-Path $fix '.claude/settings.json'), '{}')
+        & git -C $fix add -f .claude/settings.json 2>&1 | Out-Null
+        & git -C $fix -c user.name=t -c user.email=$script:GitMail commit -q -m tracked 2>&1 | Out-Null
+        $r = Invoke-CheckB $fix
+        $r.Out | Should -Match 'UNEXPECTED: .claude'
+    }
     It 'fails a tracked PROGRESS.md' {
         $fix = New-RootFixture 'tracked' "/PROGRESS.md`n"
         [IO.File]::WriteAllText((Join-Path $fix 'PROGRESS.md'), 'tracked state')
