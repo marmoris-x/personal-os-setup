@@ -3,7 +3,7 @@
 #   crawl4ai-repair=fail: <reason>
 #
 # What it does, in order:
-#   1. asks crawl4ai_fetch.py for Crawl4AI's own browser folder (--print-browsers-path), so the folder
+#   1. asks crawl4ai_check.py for Crawl4AI's own browser folder (--print-browsers-path), so the folder
 #      rule lives in one place
 #   2. runs crawl4ai-setup with PLAYWRIGHT_BROWSERS_PATH set to that folder, for this one process only
 #      (a bare crawl4ai-setup would fill Playwright's shared ms-playwright folder, which another
@@ -37,7 +37,7 @@ function Write-Result([bool]$ok, [string]$reason) {
 }
 
 function Find-Crawl4AiPython {
-    # The same places as crawl4ai-selftest.ps1 and save_pages.find_crawl4ai_python: the uv tool venv.
+    # The same places as crawl4ai-selftest.ps1: the uv tool venv.
     $roots = @()
     if ($env:UV_TOOL_DIR) { $roots += $env:UV_TOOL_DIR }
     if ($env:XDG_DATA_HOME) { $roots += (Join-Path $env:XDG_DATA_HOME 'uv/tools') }
@@ -68,9 +68,9 @@ try {
     if (-not $VenvPython -or -not (Test-Path -LiteralPath $VenvPython -PathType Leaf)) {
         Write-Result $false 'the Crawl4AI venv python was not found (uv tool install crawl4ai)'
     }
-    if (-not $FetchScript) { $FetchScript = Join-Path $HOME '.claude/skills/research/scripts/crawl4ai_fetch.py' }
+    if (-not $FetchScript) { $FetchScript = Join-Path $PSScriptRoot 'crawl4ai_check.py' }
     if (-not (Test-Path -LiteralPath $FetchScript -PathType Leaf)) {
-        Write-Result $false ('crawl4ai_fetch.py was not found at ' + $FetchScript)
+        Write-Result $false ('the helper crawl4ai_check.py was not found at ' + $FetchScript)
     }
     if (-not $SelfTestScript) { $SelfTestScript = Join-Path $PSScriptRoot 'crawl4ai-selftest.ps1' }
     if (-not (Test-Path -LiteralPath $SelfTestScript -PathType Leaf)) {
@@ -110,7 +110,7 @@ try {
         } catch { $dir = '' }
         $dir = $dir.Trim()
         if (-not $dir -or -not [IO.Path]::IsPathRooted($dir)) {
-            Write-Result $false 'crawl4ai_fetch.py did not name a browser folder'
+            Write-Result $false 'crawl4ai_check.py did not name a browser folder'
         }
 
         # 2. crawl4ai-setup, with the variable for this process (the child inherits it)

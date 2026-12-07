@@ -292,7 +292,8 @@ Describe 'install -> verify -> reinstall -> restore (test target)' {
         # that were added live since 2026-11 (aistudio-batch, playwright-cli, save-run,
         # session-rescue, browser, omnisearch, grill-me, windows-desktop, research-request,
         # deepseek-worker). The third-party hyperframes and media-use skills stay excluded.
-        $files.Count | Should -BeLessThan 203 -Because 'the intended core files were added since 2026-10-25'
+        # 203 measured 2026-12-07: the Crawl4AI helper crawl4ai_check.py, one core file.
+        $files.Count | Should -BeLessThan 204 -Because 'the intended core files were added since 2026-10-25'
     }
 
     It '-DryRun on a fresh target exits 0, writes no tree file, keeps previews in .install-state' {

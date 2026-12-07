@@ -531,7 +531,13 @@ Describe 'crawl4ai-selftest.ps1' -Skip:$script:notWindows {
         $stub = New-Crawl4AiStub (Join-Path $script:Work 'st-nofetch') 'ok'
         $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -VenvPython $stub.Python -FetchScript (Join-Path $script:Work 'gone.py') 2>&1
         $LASTEXITCODE | Should -Be 1
-        (@($out) -join ' ') | Should -Match '^crawl4ai=fail: .*crawl4ai_fetch\.py.*not found'
+        (@($out) -join ' ') | Should -Match '^crawl4ai=fail: .*crawl4ai_check\.py.*not found'
+    }
+    It 'uses its own helper next to the script, no file of the parked research system' {
+        $stub = New-Crawl4AiStub (Join-Path $script:Work 'st-default') 'ok'
+        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -VenvPython $stub.Python 2>&1
+        (@($out) -join ' ') | Should -Be 'crawl4ai=ok'
+        Join-Path $script:Src 'crawl4ai_check.py' | Should -Exist
     }
     It 'stops a helper that runs past the limit and says so' {
         $r = Invoke-SelfTest 'slow' 3
@@ -571,6 +577,13 @@ Describe 'crawl4ai-repair.ps1' -Skip:$script:notWindows {
         $r = Invoke-Repair 'umlaut' 'utf8'
         $r.Text | Should -Be 'crawl4ai-repair=ok'
         [IO.File]::ReadAllText((Join-Path $r.Dir 'seen-utf8.txt'), [Text.Encoding]::UTF8) | Should -Be ('C:\Users\J' + [char]0xFC + 'rgen\own')
+    }
+    It 'finds its own helper when no -FetchScript is given' {
+        $dir = Join-Path $script:Work 'rp-default'
+        $py = New-Crawl4AiStub $dir 'repairable'
+        $setup = New-Crawl4AiSetupStub $dir 'ok'
+        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:Repair -SetupExe $setup -VenvPython $py.Python -SelfTestScript $script:SelfTestScript 2>&1
+        (@($out) -join ' ') | Should -Be 'crawl4ai-repair=ok'
     }
     It 'fails with the setup error and exit 1 when the setup fails' {
         $r = Invoke-Repair 'repairable' 'fail'

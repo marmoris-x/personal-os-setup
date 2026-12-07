@@ -209,7 +209,7 @@ function Get-PlatformCrawl4AiBrowsersDir {
     # shared folder, ms-playwright, and deletes a browser version when no installation needs it
     # any more, so a second Playwright on the PC can take away the browser Crawl4AI needs
     # (https://playwright.dev/docs/browsers). The same answer lives in browsers_path() of
-    # crawl4ai_fetch.py; tests/Platforms.Tests.ps1 compares the two. CRAWL4AI_BROWSERS_PATH
+    # crawl4ai_check.py; tests/Platforms.Tests.ps1 compares the two. CRAWL4AI_BROWSERS_PATH
     # replaces it in both.
     [CmdletBinding()]
     param([string]$Os = (Get-PlatformId))

@@ -4,7 +4,7 @@ This file is **generated** - do not edit it by hand. The source is `setup/manife
 regenerate with `pwsh setup/tools/generate-docs.ps1`. `setup/tools/check.ps1` fails when this
 file no longer matches the manifest (`-Check`).
 
-- Manifest checksum: `3d3da385750a40c0` (SHA256, first 16 characters)
+- Manifest checksum: `956ee72ba0e3c48b` (SHA256, first 16 characters)
 - Manifest version: 1
 
 ## Core (63 of 83)
@@ -97,7 +97,7 @@ file no longer matches the manifest (`-Check`).
 | `vault-meta-script-setup-laptop` | vault | optional | file/folder to `VAULT/000-meta/scripts/setup-laptop.ps1` |
 | `winget-optional` | windows | optional | programs from `windows/winget-optional.json` |
 | `plugins-claude-code` | claude | optional | Claude Code marketplaces and plugins are installed by install.ps1 from settings.json (enabledPlugins). |
-| `crawl4ai` | research | optional | uv tool install crawl4ai + crawl4ai-setup (browser), then the self-test crawl4ai-selftest.ps1 reads one page (a browser that does not start is an ERROR, not a pass); crwl lands in ~/.local/bin. It is the first page fetcher of save_pages.py, so a missing uv or Python is reported with a manual step instead of silently skipping it |
+| `crawl4ai` | research | optional | uv tool install crawl4ai + crawl4ai-setup (browser), then the self-test crawl4ai-selftest.ps1 reads one page (a browser that does not start is an ERROR, not a pass); crwl lands in ~/.local/bin. docs-import uses it for deep crawls, so a missing uv or Python is reported with a manual step instead of silently skipping it |
 | `comfy-cli` | research | optional | Local image and video generation (/image and /video skills, ADR 0019 and ADR 0022): `uv tool install comfy-cli --python 3.13`, then ComfyUI and the models by the recipes in ~/.claude/skills/image/SKILL.md and ~/.claude/skills/video/SKILL.md (about 63 GB, NVIDIA GPU). Not installed by install.ps1: the models are re-downloadable and the owner starts it on purpose. |
 
 ## Fixed installer stages (deliberately not in the manifest, see `docs/decisions/0013-install-stages.md`)

@@ -5,7 +5,7 @@ This file is **generated** - do not edit it by hand. The source is `setup/platfo
 regenerate with `pwsh setup/tools/generate-docs.ps1`. Acceptance check L fails when this
 file and the map disagree.
 
-- Manifest checksum: `3d3da385750a40c0`
+- Manifest checksum: `956ee72ba0e3c48b`
 
 ## What each system can do
 

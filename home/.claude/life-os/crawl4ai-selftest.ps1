@@ -1,9 +1,8 @@
-# crawl4ai-selftest.ps1 - token-free self-test of Crawl4AI, the first and free page reader of every
-# research run. Prints exactly one line and exits 0 or 1:
+# crawl4ai-selftest.ps1 - token-free self-test of Crawl4AI, a free local page reader. Prints exactly one line and exits 0 or 1:
 #   crawl4ai=ok
 #   crawl4ai=fail: <reason>
 #
-# It reads one small, stable page through crawl4ai_fetch.py (the same helper save_pages.py uses),
+# It reads one small, stable page through crawl4ai_check.py (next to this script),
 # in the Crawl4AI venv, with a hard time limit. Why it exists: on 2026-10-25 the Playwright browser
 # folder (ms-playwright) was found empty, Crawl4AI had not worked for two days, and every research
 # page had silently gone to the paid fallback services. Callers: morning.ps1 (daily), install.ps1
@@ -33,7 +32,7 @@ function Write-Result([bool]$ok, [string]$reason) {
 }
 
 function Find-Crawl4AiPython {
-    # The same places as save_pages.find_crawl4ai_python: the uv tool venv of crawl4ai.
+    # The uv tool venv of crawl4ai.
     $roots = @()
     if ($env:UV_TOOL_DIR) { $roots += $env:UV_TOOL_DIR }
     if ($env:XDG_DATA_HOME) { $roots += (Join-Path $env:XDG_DATA_HOME 'uv/tools') }
@@ -56,9 +55,9 @@ try {
     if (-not $VenvPython -or -not (Test-Path -LiteralPath $VenvPython -PathType Leaf)) {
         Write-Result $false 'the Crawl4AI venv python was not found'
     }
-    if (-not $FetchScript) { $FetchScript = Join-Path $HOME '.claude/skills/research/scripts/crawl4ai_fetch.py' }
+    if (-not $FetchScript) { $FetchScript = Join-Path $PSScriptRoot 'crawl4ai_check.py' }
     if (-not (Test-Path -LiteralPath $FetchScript -PathType Leaf)) {
-        Write-Result $false ('crawl4ai_fetch.py was not found at ' + $FetchScript)
+        Write-Result $false ('the helper crawl4ai_check.py was not found at ' + $FetchScript)
     }
 
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ('crawl4ai-selftest-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -74,7 +73,7 @@ try {
         $pageTimeout = [Math]::Max(5, $TimeoutSeconds - 15)
         $env:PYTHONUTF8 = '1'
         $env:PYTHONIOENCODING = 'utf-8'
-        $arguments = '"' + $FetchScript + '" "' + $urlsFile + '" "' + $outFile + '" --timeout ' + $pageTimeout + ' --concurrency 1'
+        $arguments = '"' + $FetchScript + '" "' + $urlsFile + '" "' + $outFile + '" --timeout ' + $pageTimeout
         $startArgs = @{ FilePath = $VenvPython; ArgumentList = $arguments; PassThru = $true
                         RedirectStandardOutput = $stdoutFile; RedirectStandardError = $stderrFile }
         if ($env:OS -eq 'Windows_NT') { $startArgs.WindowStyle = 'Hidden' }

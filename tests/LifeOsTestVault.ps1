@@ -79,7 +79,7 @@ function New-RenderedMirror {
 }
 
 # A stand-in for the Crawl4AI venv python: crawl4ai-selftest.ps1 runs it as
-# "<stub> <fetch script> <urls.json> <out.jsonl> --timeout N --concurrency 1". Nothing real is
+# "<stub> <fetch script> <urls.json> <out.jsonl> --timeout N". Nothing real is
 # started, nothing real is deleted (owner's rule 2026-10-26: simulate the failure).
 function New-Crawl4AiStub([string]$dir, [string]$mode) {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
@@ -89,7 +89,7 @@ function New-Crawl4AiStub([string]$dir, [string]$mode) {
         'slow' { "ping -n 40 127.0.0.1 >nul`r`n" }
         'empty' { "exit /b 3`r`n" }
         # fails until the stand-in setup program (New-Crawl4AiSetupStub, same folder) has run;
-        # `--print-browsers-path` answers like crawl4ai_fetch.py does
+        # `--print-browsers-path` answers like crawl4ai_check.py does
         # answers `--print-browsers-path` with a path that holds u-umlaut, encoded like the real Python
         # does: UTF-8 when PYTHONUTF8=1 is set for it, else the ANSI code page (1252)
         'umlaut' {
@@ -101,7 +101,7 @@ function New-Crawl4AiStub([string]$dir, [string]$mode) {
     }
     $stub = Join-Path $dir ($mode + '.cmd')
     Write-TestFile $stub ("@echo off`r`n" + $body)
-    $fetch = Join-Path $dir 'crawl4ai_fetch.py'
+    $fetch = Join-Path $dir 'crawl4ai_check.py'
     Write-TestFile $fetch "# stand-in`n"
     return [pscustomobject]@{ Python = $stub; Fetch = $fetch }
 }

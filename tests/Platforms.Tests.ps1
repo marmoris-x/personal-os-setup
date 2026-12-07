@@ -641,8 +641,12 @@ Describe 'the own browser folder of Crawl4AI' {
             (Get-PlatformCrawl4AiBrowsersDir) | Should -Be (Join-Path ([IO.Path]::GetTempPath()) 'elsewhere')
         }
     }
-    # The cross-check against crawl4ai_fetch.py was removed 2026-12-04: that script is parked with
-    # research-v8 (~/.claude/docs/_parked/research-v8) and is no longer in the mirror.
+    It 'is the folder the self-test helper crawl4ai_check.py names' {
+        $python = Get-Command 'python3', 'python' -ErrorAction SilentlyContinue |
+            Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1
+        $helper = Join-Path $repoRoot 'home/.claude/life-os/crawl4ai_check.py'
+        (& $python.Source $helper --print-browsers-path) | Should -Be (Get-PlatformCrawl4AiBrowsersDir)
+    }
 }
 
 Describe 'Invoke-Crawl4AiBrowserSetup' {
