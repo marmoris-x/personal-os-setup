@@ -402,6 +402,25 @@ function Get-PlatformToolDirs {
     return $dirs.ToArray()
 }
 
+function Find-PlatformTool {
+    # The full path of a program, also one that THIS run has just installed: an installer adds
+    # its folder to the user PATH, which the running process does not see. PATH first, then the
+    # folders of Get-PlatformToolDirs. Returns '' when the program is nowhere.
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [string]$Os = (Get-PlatformId)
+    )
+    $cmd = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return $cmd.Source }
+    $file = if ($Os -eq 'windows') { $Name + '.exe' } else { $Name }
+    foreach ($dir in @(Get-PlatformToolDirs -Os $Os)) {
+        $candidate = Join-Path $dir $file
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    }
+    return ''
+}
+
 function Get-PlatformPackageEntries {
     # every manifest component whose value for this OS is "packages:<path>", in manifest order
     [CmdletBinding()]

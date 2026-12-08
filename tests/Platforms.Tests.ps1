@@ -418,6 +418,34 @@ Describe 'the PATH folders of a machine (Get-PlatformToolDirs)' {
     }
 }
 
+# Measured on the windows-latest runner (2026-12-08, run 48161432107): the package stage had
+# installed uv, the fetch-env stage of the SAME run said "uv is not on PATH" - winget writes its
+# Links folder into the user PATH, which only processes started afterwards see.
+Describe 'a program installed by this run (Find-PlatformTool)' -Skip:(-not $IsWindows) {
+    BeforeAll {
+        $script:localBefore = $env:LOCALAPPDATA
+        $env:LOCALAPPDATA = Join-Path $TestDrive 'local'
+        $script:links = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links'
+        New-Item -ItemType Directory -Force -Path $script:links | Out-Null
+        Set-Content -LiteralPath (Join-Path $script:links 'pos-fake-tool.exe') -Value 'x'
+    }
+    AfterAll { $env:LOCALAPPDATA = $script:localBefore }
+
+    It 'finds it in the tool folders although PATH does not carry them' {
+        Find-PlatformTool -Name 'pos-fake-tool' | Should -Be (Join-Path $script:links 'pos-fake-tool.exe')
+    }
+
+    It 'returns nothing for a program that is nowhere' {
+        Find-PlatformTool -Name 'pos-no-such-tool' | Should -BeNullOrEmpty
+    }
+
+    It 'is how the fetch-env stage of install.ps1 looks for uv' {
+        $install = [IO.File]::ReadAllText((Join-Path $repoRoot 'install.ps1'))
+        $install | Should -Match "Find-PlatformTool -Name 'uv'"
+        $install | Should -Not -Match 'Get-Command uv\b' -Because 'Get-Command sees only the PATH the process started with'
+    }
+}
+
 Describe 'the Life OS python pin' {
     # Measured 2026-10-16: ctranslate2 4.8.2 ships wheels up to cp314 and stops (PyPI JSON,
     # pypi.org/pypi/ctranslate2/4.8.2/json), Python 3.15.0 came out 2026-10-09 and Homebrew's

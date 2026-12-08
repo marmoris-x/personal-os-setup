@@ -883,8 +883,9 @@ try {
         elseif ($WhatIfPreference) { Add-Result 'fetch-env' 'PREVIEW' ('DryRun: ' + $planned) }
         else {
             try {
-                $uvCommand = Get-Command uv -ErrorAction SilentlyContinue
-                if (-not $uvCommand) {
+                # not Get-Command: the package stage of this very run may have installed uv
+                $uv = Find-PlatformTool -Name 'uv'
+                if (-not $uv) {
                     Add-Result 'fetch-env' 'WARN' 'uv is not on PATH'
                     Add-Manual 'install uv (the package stage does), then run install.ps1 -Resume'
                 }
@@ -892,11 +893,11 @@ try {
                     $failedStep = ''
                     $stepOut = ''
                     if (-not (Test-Path -LiteralPath $fetchPy)) {
-                        $stepOut = (& $uvCommand.Source venv --python 3.13 (Join-Path $fetchDir 'venv') 2>&1 | Out-String)
+                        $stepOut = (& $uv venv --python 3.13 (Join-Path $fetchDir 'venv') 2>&1 | Out-String)
                         if ($LASTEXITCODE -ne 0) { $failedStep = 'uv venv' }
                     }
                     if (-not $failedStep) {
-                        $stepOut = (& $uvCommand.Source pip install --python $fetchPy -r $lock 2>&1 | Out-String)
+                        $stepOut = (& $uv pip install --python $fetchPy -r $lock 2>&1 | Out-String)
                         if ($LASTEXITCODE -ne 0) { $failedStep = 'uv pip install' }
                     }
                     if (-not $failedStep) {

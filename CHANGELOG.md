@@ -9,6 +9,7 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 
 | What | Why |
 |---|---|
+| The installer finds `uv` in the same run that installed it (`Find-PlatformTool`: PATH, then the tool folders) | On a fresh Windows machine the fetch environment was only set up by a second run |
 | The deny rules for workflow runs and the required reviewer of the environment `release` are removed; a text rule replaces them: start a CI run only when the user explicitly says so (ADR 0024 update) | Owner decision: no approve step |
 | Instruction files no longer claim active guard hooks; the vault's edit lock on the OneDrive folder is back; the mode status line has no "Mode:" prefix; "pre-mortem" is the wording again | The mirror describes the live setup as it is |
 | Privacy scan lets "pre-mortem" and "post-mortem" through for denylist terms only; a term ending in `*` now also matches the bare term; the check C exception for the new-project skill covers one pattern instead of three whole files | A false positive had been dodged by rewording; the wildcard demanded one extra character; the exception hid every other old path in those files |
