@@ -46,7 +46,23 @@
     "deny": [
       "SuggestPluginInstall",
       "SearchPlugins",
-      "SuggestSkills"
+      "SuggestSkills",
+      "Bash(gh *workflow run*)",
+      "Bash(gh *run rerun*)",
+      "Bash(gh api *dispatches*)",
+      "Bash(gh api *rerun*)",
+      "Bash(gh api *pending_deployments*)",
+      "Bash(gh api *deployment_protection_rule*)",
+      "Bash(gh api *environments*)",
+      "Bash(gh api *actions/runs*approve*)",
+      "PowerShell(gh *workflow run*)",
+      "PowerShell(gh *run rerun*)",
+      "PowerShell(gh api *dispatches*)",
+      "PowerShell(gh api *rerun*)",
+      "PowerShell(gh api *pending_deployments*)",
+      "PowerShell(gh api *deployment_protection_rule*)",
+      "PowerShell(gh api *environments*)",
+      "PowerShell(gh api *actions/runs*approve*)"
     ],
     "defaultMode": "bypassPermissions"
   },

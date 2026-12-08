@@ -9,6 +9,9 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 
 | What | Why |
 |---|---|
+| CI starts only by hand (`workflow_dispatch`), every job waits in the GitHub environment `release`; no push, pull request, tag or schedule trigger (ADR 0024) | Pushing work in progress must not start a run |
+| verify-all: new check W (`setup/lib/ci-triggers.ps1`) red on any other trigger; checks 7, N, O and V judge release runs only and otherwise show "skipped - needs release run" | Red stays reserved for real problems |
+| Deny rules for starting, rerunning and approving workflow runs in `home/.claude/settings.json`; two upload kinds in `AGENTS.md` | Agents must not start CI themselves |
 | New command `fetch <url> --out <folder> [--max-pages N] [--browser]`: `home/.claude/scripts/fetch.py` with a version lock, starters in `home/.local/bin/` (sh, cmd, PowerShell), install stage `fetch-env` with a self-test, verify check, Windows only. Login walls exit 7, block pages 3, HTTP errors 4; none of them is saved. The browser path checks TLS certificates (Scrapling's default does not) | One own page-to-markdown command (Scrapling plus Trafilatura) instead of the Crawl4AI deep crawl; the owner's additions: a login wall or block page is never a result |
 | The `fetch` environment lives in `~/.local/share/fetch`, not under `%LOCALAPPDATA%` | The Claude desktop app redirects writes there into its private folder, where the browser does not start |
 | `home/.claude/skills/docs-import/SKILL.md`: the crawl without a usable index uses `fetch` | The same |

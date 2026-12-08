@@ -159,7 +159,7 @@ is more specific and wins where the two differ. My explicit request in the chat 
   its "0 errors".
 - A secret scan that lets everything through when its tool is missing counts only while the
   tool is there: run `gitleaks version` before you rely on it.
-- Publishing personal-os-setup (public repo): only when I say "Setup veröffentlichen"; the procedure is in that repo's CLAUDE.md.
+- personal-os-setup (public repo) has two uploads, both defined in that repo's AGENTS.md: "Zwischenstand sichern" (gitleaks, privacy scan, push; no CI) and "Setup veröffentlichen" (only when I say it). Never start, rerun or approve a CI run.
 - If I correct you, or the same mistake happens a second time: in the same task write a one-line
   rule where it belongs and log it in `claude-config/docs/lessons.md` (date, occasion, rule, file).
   A trap that repeats 2-4 times: propose one line for this file.

@@ -17,9 +17,11 @@ exactly "VERIFY-ALL: ALL CHECKS PASSED".
   4  privacy-scan: worktree and history clean; the scan proves it can fail (red fixture)
   5  setup/tools/check.ps1: analyzer, Pester, guard suites, docs freshness
   6  a test install into a NEW empty target, then verify
-  7  the latest CI run on GitHub is for the newest commit that changed something other than
-     documentation (*.md, docs/, CHANGELOG.md) and success. A documentation-only commit on top
-     needs no run of its own - the matrix runs the same code either way (AGENTS.md, "CI")
+  7  the release run (ci started by hand) for the newest commit that changed something other
+     than documentation (*.md, docs/, CHANGELOG.md) is success. A documentation-only commit on
+     top needs no run of its own - the matrix runs the same code either way.
+     Checks 7, N, O and V need a finished release run of that commit: without one they show
+     "skipped - needs release run" and are no failure (docs/decisions/0024)
   8  export writes nothing new; git status is empty
   9  before/after fingerprint: only the logged live changes, nothing unexpected. Project hub
      notes in the vault are exempt (owner decision 2026-12-07: they are written after every task)
@@ -55,10 +57,9 @@ exactly "VERIFY-ALL: ALL CHECKS PASSED".
      docs/platforms.md matches setup/platforms.yaml component for component
   M  bootstrap.ps1 and bootstrap.sh exist, pass the analyzer / the shell syntax check, and the
      README has a "Start from zero" section for all three systems
-  N  the CI matrix is defined for windows, ubuntu and macOS, and the newest run on windows and
-     ubuntu (and on macOS when it ran) is green for the newest commit that changed code - the
-     same commit 7 uses, so a documentation-only commit on top needs no run; of several runs of
-     that commit it judges the newest one that has the macOS job, found by job name
+  N  the CI matrix is defined for windows, ubuntu and macOS, and the release run of the commit
+     7 uses is green on all of them; of several release runs it judges the newest one that has
+     the macOS job, found by job name
   O  every CI job ran the idempotency step ("second install changes nothing") and it passed
   P  a live dry run of install.ps1 reaches the summary, so the code paths that only a real
      machine uses (the OS stages and the summary) are exercised too
@@ -69,8 +70,10 @@ exactly "VERIFY-ALL: ALL CHECKS PASSED".
      in the commit messages (it prints the count and the places, never a name)
   U  the Actions settings hold: a pull request from a fork runs only after approval, and the
      workflow token may read and nothing else
-  V  the log of the newest CI run carries no personal value (privacy-scan reads the downloaded
+  V  the log of that release run carries no personal value (privacy-scan reads the downloaded
      logs, with the personal layer loaded)
+  W  no workflow file has a trigger other than workflow_dispatch, and every job waits in the
+     GitHub environment "release" (setup/lib/ci-triggers.ps1)
 
 The cross-platform work (2026-10-14) added H to O. The live dry run was check H before that and
 kept its text - only its letter moved, to P, so the letters of the new checks could follow the
@@ -87,7 +90,7 @@ that a single check can be made to fail on purpose (the repo rule: every check f
 seeded defect before its pass counts). A run that uses either of them can never print the
 acceptance line: it ends with VERIFY-ALL: <n> OF 28 CHECKS PASSED (partial run) and exits 3, so
 a filtered run cannot be mistaken for the real one. The number in that line is the count the
-run really had (32), never a constant.
+run really had (33), never a constant.
 
 -WorkRoot is NOT one of those switches any more (order item 3, 2026-10-14). It used to be: review
 7 showed that pointing it at a folder of one's own let a run print VERIFY-ALL: ALL CHECKS PASSED
@@ -112,7 +115,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $script:results = New-Object System.Collections.Generic.List[object]
-$script:checkCount = 32
+$script:checkCount = 33
 
 function Get-LastCodeCommit {
     # The newest commit that changed something a CI run can fail on. Checks 7 and N compare the
@@ -259,6 +262,29 @@ function Add-Result([string]$nr, [string]$name, [string]$cmd, [string]$out, [str
     else {
         Write-Host ('{0,2}  PASS  {1}' -f $nr, $name)
     }
+}
+
+# Not a pass and not a failure: the check has nothing to judge yet. Red stays for real problems.
+function Add-Skip([string]$nr, [string]$name, [string]$why) {
+    if (-not $script:toolsOk) { Add-Result $nr $name 'gh run list' $why '2' $false; return }
+    $script:results.Add([pscustomobject]@{ Nr = $nr; Name = $name; OK = $true; Skipped = $true })
+    Write-Log ('CHECK {0,2}: {1}' -f $nr, $name)
+    Write-Log ('  Output:  ' + $why)
+    Write-Log '  Result:  skipped - needs release run'
+    Write-Log ''
+    Write-Host ('{0,2}  SKIP  {1} (skipped - needs release run)' -f $nr, $name)
+}
+
+# The finished release runs of one commit; a gh that fails throws, so its check turns red.
+function Get-ReleaseRuns([string]$sha) {
+    . (Join-Path $RepoRoot 'setup/lib/ci-runs.ps1')
+    Push-Location $RepoRoot
+    try {
+        $json = (& gh run list --workflow ci --commit $sha --limit 20 --json headSha,status,conclusion,databaseId,event 2>&1 | Out-String)
+        if ($LASTEXITCODE -ne 0) { throw ('gh run list failed: ' + $json.Trim()) }
+    }
+    finally { Pop-Location }
+    Select-ReleaseRuns -Runs @($json | ConvertFrom-Json)
 }
 
 function Test-Selected([string]$nr) { return (($Only.Count -eq 0) -or ($Only -contains $nr)) }
@@ -454,22 +480,15 @@ if (Test-Selected '6') { try {
 
 # ------------------------------------------------------------------ 7 CI run ---
 if (Test-Selected '7') { try {
-    Push-Location $RepoRoot
-    $head = (& git rev-parse HEAD).Trim()
     $code = Get-LastCodeCommit
-    # The run FOR the newest code commit, not the newest run of the workflow: a commit that only
-    # changes documentation still starts a run of its own (the workflow has no paths filter), and
-    # that run would sit on top and make this check red for a state the owner's rule blesses. What
-    # has to hold is that the code at HEAD has a green run - a docs-only commit on top needs none.
     # --workflow ci, not any workflow: GitHub's own "Dependency Graph" runs report success for the
     # same commit and would let this check pass without ci ever finishing.
-    $runJson = (& gh run list --workflow ci --commit $code --limit 1 --json headSha,status,conclusion 2>&1 | Out-String)
-    Pop-Location
-    $run = @($runJson | ConvertFrom-Json)[0]
-    $ok = ($null -ne $run) -and ($run.status -eq 'completed') -and ($run.conclusion -eq 'success')
-    $detail = if ($null -eq $run) { 'no ci run exists for the newest code commit ' + $code.Substring(0, 7) + ' (HEAD ' + $head.Substring(0, 7) + ')' }
-              else { $run.headSha.Substring(0, 7) + ' ' + $run.status + ' ' + $run.conclusion + ' (newest code commit ' + $code.Substring(0, 7) + ', HEAD ' + $head.Substring(0, 7) + ')' }
-    Add-Result 7 'CI: newest code commit, success' 'gh run list --workflow ci --commit <newest code commit> --limit 1 --json headSha,status,conclusion' $detail '0' $ok
+    $run = @(Get-ReleaseRuns $code)[0]
+    if ($null -eq $run) { Add-Skip 7 'CI: newest code commit, success' ('no finished release run for the newest code commit ' + $code.Substring(0, 7)) }
+    else {
+        $detail = 'release run ' + $run.databaseId + ' ' + $run.status + ' ' + $run.conclusion + ' (newest code commit ' + $code.Substring(0, 7) + ')'
+        Add-Result 7 'CI: newest code commit, success' 'gh run list --workflow ci --commit <newest code commit> (workflow_dispatch only)' $detail '0' ($run.conclusion -eq 'success')
+    }
 } catch { Add-Result 7 'CI: newest code commit, success' 'gh run list' $_.Exception.Message '2' $false } }
 
 # ----------------------------------------------------------------- 8 export ---
@@ -1814,29 +1833,29 @@ if (Test-Selected 'M') { try {
 } catch { Add-Result 'M' 'start command present and checked' 'check the bootstrap files' $_.Exception.Message '2' $false } }
 
 # ---------------------------------------------------------- N CI matrix ---
-# G7: the matrix is the point. windows and ubuntu run on every push; macOS runs on tags, the
-# weekly schedule and manual dispatch, and its newest run must be green too - a job that exists
-# but never ran is not evidence.
+# G7: the matrix is the point. All of it runs only in a release run, started by hand.
 if (Test-Selected 'N') { try {
-    Push-Location $RepoRoot
-    $head = (& git rev-parse HEAD | Out-String).Trim()
+    $bad = New-Object System.Collections.Generic.List[string]
+    # the workflow file is judged with or without a run: a missing system is a real problem
+    $wf = [IO.File]::ReadAllText((Join-Path $RepoRoot '.github/workflows/ci.yml'))
+    foreach ($needle in @('windows-latest', 'ubuntu-latest', 'macos-latest', 'workflow_dispatch:')) {
+        if ($wf -notmatch [regex]::Escape($needle)) { $bad.Add('ci.yml does not contain ' + $needle) }
+    }
     $code = Get-LastCodeCommit
-    # the run FOR the newest code commit (check 7 states why), so a documentation-only commit on
-    # top with a run of its own does not make this red
-    # Several runs can belong to one commit (push, manual, schedule), and two that start in the same
-    # second have no promised order. The run judged is the newest one that HAS the macOS job, picked
-    # by job name (setup/lib/ci-runs.ps1); without any, the newest run, which then fails on "no macOS job".
-    . (Join-Path $RepoRoot 'setup/lib/ci-runs.ps1')
-    $runJson = (& gh run list --workflow ci --commit $code --limit 20 --json headSha,status,conclusion,databaseId 2>&1 | Out-String)
-    Pop-Location
-    $picked = Select-CiRunWithMacOs -Runs @($runJson | ConvertFrom-Json) -GetJobs {
+    $releaseRuns = @(Get-ReleaseRuns $code)
+    if ($releaseRuns.Count -eq 0 -and $bad.Count -eq 0) {
+        Add-Skip 'N' 'CI matrix green on windows, ubuntu and macOS' ('ci.yml names all three systems; no finished release run for the newest code commit ' + $code.Substring(0, 7))
+    }
+    else {
+    # Two release runs of one commit can differ: the newest one that HAS the macOS job is judged,
+    # picked by job name (setup/lib/ci-runs.ps1).
+    $picked = Select-CiRunWithMacOs -Runs $releaseRuns -GetJobs {
         param($id)
         Push-Location $RepoRoot
         try { $jj = (& gh run view $id --json jobs 2>&1 | Out-String) } finally { Pop-Location }
         return @(($jj | ConvertFrom-Json).jobs)
     }
-    $bad = New-Object System.Collections.Generic.List[string]
-    if (-not $picked) { throw 'gh returned no run of the ci workflow for the newest code commit ' + $code.Substring(0, 7) }
+    if (-not $picked) { throw ('no release run to judge; ' + ($bad -join ' | ')) }
     $run = $picked.Run
     if ($run.status -ne 'completed') { $bad.Add('the run for the newest code commit is still ' + $run.status) }
     elseif ($run.conclusion -ne 'success') { $bad.Add('the newest run concluded ' + $run.conclusion) }
@@ -1849,19 +1868,16 @@ if (Test-Selected 'N') { try {
     $macState = 'missing'
     if ($mac.Count -gt 0) {
         $macState = [string]$mac[0].conclusion
-        if ($mac[0].conclusion -ne 'success') { $bad.Add('the macOS job concluded ' + $mac[0].conclusion + ' (trigger one with: gh workflow run ci)') }
+        if ($mac[0].conclusion -ne 'success') { $bad.Add('the macOS job concluded ' + $mac[0].conclusion + ' (the owner starts a run on GitHub)') }
     }
-    else { $bad.Add('the newest run has no macOS job (trigger one with: gh workflow run ci)') }
-    $wf = [IO.File]::ReadAllText((Join-Path $RepoRoot '.github/workflows/ci.yml'))
-    foreach ($needle in @('windows-latest', 'ubuntu-latest', 'macos-latest', 'schedule:', 'workflow_dispatch:')) {
-        if ($wf -notmatch [regex]::Escape($needle)) { $bad.Add('ci.yml does not contain ' + $needle) }
-    }
+    else { $bad.Add('the newest run has no macOS job (the owner starts a run on GitHub)') }
     $ok = ($bad.Count -eq 0)
     $detail = 'run ' + $run.databaseId + ' (' + $run.conclusion + ' at ' + ([string]$run.headSha).Substring(0, 7) + '); matrix jobs green: ' + $matrixOk + '/' + $matrix.Count +
               '; macOS job: ' + $macState +
-              '; ci.yml defines windows-latest and ubuntu-latest for every push, macos-latest for tags, the weekly schedule and manual dispatch' +
+              '; ci.yml names windows-latest, ubuntu-latest and macos-latest' +
               $(if ($bad.Count -gt 0) { '; PROBLEMS: ' + ($bad -join ' | ') } else { '' })
     Add-Result 'N' 'CI matrix green on windows, ubuntu and macOS' 'gh run list --workflow ci --commit <newest code commit> --limit 20 --json headSha,status,conclusion,databaseId; gh run view <id> --json jobs for each run until one has the macOS job; the workflow file' $detail '0' $ok
+    }
 } catch { Add-Result 'N' 'CI matrix green on windows, ubuntu and macOS' 'read the CI runs' $_.Exception.Message '2' $false } }
 
 # --------------------------------------------------------- O idempotent ---
@@ -1880,18 +1896,14 @@ if (Test-Selected 'N') { try {
 if (Test-Selected 'O') { try {
     $stepName = 'Test install, verify, second install changes nothing'
     $fullSetupStepName = 'Full setup on this machine (live install, verify, second install)'
+    $code = Get-LastCodeCommit
+    $run = @(Get-ReleaseRuns $code)[0]
+    if (-not $run) { Add-Skip 'O' 'the second install changes nothing in every CI job' ('no finished release run for the newest code commit ' + $code.Substring(0, 7)) }
+    else {
     Push-Location $RepoRoot
-    $runJson = (& gh run list --workflow ci --limit 1 --json databaseId,status,conclusion 2>&1 | Out-String)
+    $jobsJson = (& gh run view $run.databaseId --json jobs 2>&1 | Out-String)
     Pop-Location
-    $run = @($runJson | ConvertFrom-Json)[0]
-    if (-not $run) { throw 'gh returned no run for the ci workflow' }
-    $jobs = @()
-    if ($run.status -eq 'completed') {
-        Push-Location $RepoRoot
-        $jobsJson = (& gh run view $run.databaseId --json jobs 2>&1 | Out-String)
-        Pop-Location
-        $jobs = @(($jobsJson | ConvertFrom-Json).jobs)
-    }
+    $jobs = @(($jobsJson | ConvertFrom-Json).jobs)
     $checked = New-Object System.Collections.Generic.List[string]
     $checkedLive = New-Object System.Collections.Generic.List[string]
     $bad = New-Object System.Collections.Generic.List[string]
@@ -1913,6 +1925,7 @@ if (Test-Selected 'O') { try {
               $(if ($checkedLive.Count -gt 0) { ', and on the live machine in ' + ($checkedLive -join ', ') + ' the step runs setup/tools/ci-full-setup.ps1, which fails unless the same report comes from the live install' } else { '' }) +
               $(if ($bad.Count -gt 0) { '; PROBLEMS: ' + ($bad -join ' | ') } else { '' })
     Add-Result 'O' 'the second install changes nothing in every CI job' ('gh run view ' + $run.databaseId + ' --json jobs, the step "' + $stepName + '" (or "' + $fullSetupStepName + '" in a full-setup job)') $detail '0' $ok
+    }
 } catch { Add-Result 'O' 'the second install changes nothing in every CI job' 'read the CI run steps' $_.Exception.Message '2' $false } }
 
 # ------------------------------------------------------- P live dry run ---
@@ -2033,14 +2046,13 @@ if (Test-Selected 'U') { try {
 # but the new ones must be clean too: install.ps1 runs in CI with a rendered config, and this
 # check reads the log of the newest run back through the same denylist the tree is held to.
 if (Test-Selected 'V') { try {
-    Push-Location $RepoRoot
-    $runJson = (& gh run list --workflow ci --limit 1 --json databaseId,status,conclusion,headSha 2>&1 | Out-String)
-    Pop-Location
-    $run = @((($runJson | ConvertFrom-Json) | Where-Object { $_ }) | Select-Object -First 1)
+    $code = Get-LastCodeCommit
+    $run = @(Get-ReleaseRuns $code)
     if ($run.Count -eq 0) {
-        Add-Result 'V' 'no personal value in the newest CI log' 'gh run list --workflow ci --limit 1' 'no CI run found' '2' $false
+        Add-Skip 'V' 'no personal value in the newest CI log' ('no finished release run for the newest code commit ' + $code.Substring(0, 7))
     }
     else {
+        $run = $run[0]
         $logDir = Join-Path $WorkRoot ('ci-log-' + $run.databaseId)
         New-Item -ItemType Directory -Force -Path $logDir | Out-Null
         Push-Location $RepoRoot
@@ -2091,18 +2103,29 @@ if (Test-Selected 'V') { try {
     }
 } catch { Add-Result 'V' 'no personal value in the newest CI log' 'download the CI log and scan it' $_.Exception.Message '2' $false } }
 
+# ------------------------------------------------------------ W CI only by hand ---
+if (Test-Selected 'W') { try {
+    . (Join-Path $RepoRoot 'setup/lib/ci-triggers.ps1')
+    $found = @(Get-WorkflowTriggerFindings -Path (Join-Path $RepoRoot '.github/workflows'))
+    $detail = if ($found.Count -eq 0) { 'every workflow starts by workflow_dispatch only and every job waits in the environment release' } else { $found -join ' | ' }
+    Add-Result 'W' 'CI starts only by hand' 'Get-WorkflowTriggerFindings .github/workflows' $detail '0' ($found.Count -eq 0)
+} catch { Add-Result 'W' 'CI starts only by hand' 'read the workflow files' $_.Exception.Message '2' $false } }
+
 # ----------------------------------------------------------------- summary ---
 Write-Both '== Result =='
 $bad = @($script:results | Where-Object { -not $_.OK }).Count
+$skipped = @($script:results | Where-Object { $_.Skipped }).Count
+$passed = $script:results.Count - $bad - $skipped
+$skipNote = if ($skipped -gt 0) { ', ' + $skipped + ' skipped - needs release run' } else { '' }
+function Get-Verdict($r) { if ($r.Skipped) { 'skipped - needs release run' } elseif ($r.OK) { 'PASS' } else { 'FAIL' } }
 if ($bad -eq 0) {
     # A green run prints the count and the one line that is not a list of names; the names are in
     # the log. A failed run prints the table, because a reader has to see which check turned red.
-    Write-Host ('{0} of {1} checks passed.' -f $script:results.Count, $script:checkCount)
-    Write-Log ('{0} of {1} checks passed.' -f $script:results.Count, $script:checkCount)
-    foreach ($r in $script:results) { Write-Log ('{0,2}  {1,-46} PASS' -f $r.Nr, $r.Name) }
+    Write-Both (('{0} of {1} checks passed' -f $passed, $script:checkCount) + $skipNote + '.')
+    foreach ($r in $script:results) { Write-Log ('{0,2}  {1,-46} {2}' -f $r.Nr, $r.Name, (Get-Verdict $r)) }
 }
 else {
-    foreach ($r in $script:results) { Write-Both ('{0,2}  {1,-46} {2}' -f $r.Nr, $r.Name, $(if ($r.OK) { 'PASS' } else { 'FAIL' })) }
+    foreach ($r in $script:results) { Write-Both ('{0,2}  {1,-46} {2}' -f $r.Nr, $r.Name, (Get-Verdict $r)) }
 }
 # A filtered run must not be able to print the acceptance line: -Only, -HomeRoot or a work root
 # of one's own are tools for red proofs, not a way to a green result (review 6 and review 7 both
@@ -2117,7 +2140,7 @@ if ($bad -eq 0) {
         Close-Log
         exit 0
     }
-    Write-Both ('VERIFY-ALL: ' + $script:results.Count + ' OF ' + $script:checkCount + ' CHECKS PASSED (partial run - not the acceptance run)')
+    Write-Both ('VERIFY-ALL: ' + $passed + ' OF ' + $script:checkCount + ' CHECKS PASSED' + $skipNote + ' (partial run - not the acceptance run)')
     Close-Log
     exit 3
 }

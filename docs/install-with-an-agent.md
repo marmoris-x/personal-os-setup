@@ -66,7 +66,7 @@ pwsh setup/tools/check.ps1  # analyzer (0 errors), Pester, guard suites from a r
 pwsh setup/tools/privacy-scan.ps1 # worktree; -History for the whole history; -Staged for the hook
 ```
 
-The same commands run in CI on Windows, Linux and (on releases, weekly and on request) macOS.
+The same commands run in CI on Windows, Linux and macOS, when the owner starts it by hand.
 Three guard suites are Windows-only because the cases and the guards under test are Windows
 text; `check.ps1` prints a `SKIP` line with that reason on the other two systems instead of
 leaving them out silently. Before committing anything, `pwsh setup/export.ps1` must finish with

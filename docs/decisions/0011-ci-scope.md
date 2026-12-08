@@ -1,5 +1,7 @@
 # ADR 0011 – Scope of the GitHub Actions pipeline
 
+Triggers superseded by [ADR 0024](0024-ci-only-by-hand.md).
+
 - Date: 2026-10-11
 - Status: decided
 

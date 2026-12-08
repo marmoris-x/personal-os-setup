@@ -120,13 +120,12 @@ written next to it. An agent that meets one of these skips the component and say
 ## Where the three systems are really checked
 
 `setup/tools/check.ps1` and `setup/tools/ci-smoke.ps1` run on the system they run on; the CI
-matrix covers the others. `windows-latest` and `ubuntu-latest` run on every push, so a
-change that only works on one of them is red before it is merged. The macOS job runs on a
-release tag, once a week and on request (`gh workflow run ci`) - its minutes cost more,
-which is the rule written in the comment at the top of `.github/workflows/ci.yml`. Every
-job runs `ci-smoke.ps1` first and prints `IDEMPOTENT-OK`; acceptance check O reads
-the conclusion of that step out of the run's JSON and check N wants the newest run to
-carry both matrix jobs and a macOS job that really ran.
+matrix covers the others. It never starts by itself: the owner starts `ci` by hand and
+approves it in the GitHub environment `release` (ADR 0024), and then Windows, Linux and
+macOS run in the same run. Every job runs `ci-smoke.ps1` first and prints
+`IDEMPOTENT-OK`; acceptance check O reads the conclusion of that step out of the run's
+JSON and check N wants a macOS job that really ran. Without such a run for the newest
+code commit, checks 7, N, O and V show "skipped - needs release run".
 
 Three of the guard suites are Windows-only (their cases and the guards under test are
 Windows text) and the Windows row of the placeholder tests needs a Windows host. On the

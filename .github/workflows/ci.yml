@@ -1,11 +1,8 @@
 name: ci
 
-# The matrix is the point of this workflow: the same commands run on Windows and Linux on every
-# push, so a change that only works on one of them is red before it is merged.
-#
-# macOS costs ten times a Linux minute (docs/billing on GitHub's per-minute rates), so it runs
-# on releases, once a week and when asked - not on every push. Decision D-macos of the
-# cross-platform task; docs/platforms.md names the same rule.
+# CI runs only by hand (docs/decisions/0024-ci-only-by-hand.md): workflow_dispatch is the only
+# trigger, and every job waits for the owner's approval in the GitHub environment "release".
+# verify-all check W fails on any other trigger and on a job without that environment.
 #
 # Every job runs setup/tools/ci-smoke.ps1 FIRST: install into an empty target, verify it,
 # install a second time and print "IDEMPOTENT-OK". First, because a broken install then shows
@@ -15,14 +12,7 @@ name: ci
 # skipped the step fails the check, and the marker line is what a human reads in the log.
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
-  pull_request:
   workflow_dispatch:
-  schedule:
-    # Mondays, 04:23 UTC - off the hour, so it does not queue behind everyone else's cron
-    - cron: '23 4 * * 1'
 
 permissions:
   contents: read
@@ -30,6 +20,7 @@ permissions:
 jobs:
   checks:
     runs-on: ${{ matrix.os }}
+    environment: release
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -105,12 +96,11 @@ jobs:
         shell: bash
         run: bash -n bootstrap.sh
 
-  # macOS: expensive minutes, so it runs on a release tag, once a week and when asked by hand.
-  # It runs the same steps - a platform that is only checked when someone remembers is not
+  # macOS runs the same steps - a platform that is only checked when someone remembers is not
   # checked at all.
   macos:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
     runs-on: macos-latest
+    environment: release
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -154,8 +144,7 @@ jobs:
           pwsh -NoProfile -File setup/tools/privacy-scan.ps1 -History
           if ($LASTEXITCODE -ne 0) { throw "privacy scan (history) found findings" }
 
-      # No gitleaks scan of the history in this job: a macOS minute costs ten (decision D-macos,
-      # docs/platforms.md). The binary is here for the installed-hook test alone.
+      # No gitleaks scan of the history in this job: a macOS minute costs ten (docs/platforms.md). The binary is here for the installed-hook test alone.
       - name: shellcheck bootstrap.sh
         run: |
           brew install shellcheck || true
@@ -165,16 +154,16 @@ jobs:
   # The real thing, on a machine nobody owns: install.ps1 WITHOUT -TargetRoot, so the package,
   # scheduler, sync and backup stages really run - the part a test install only renders as a
   # preview. Then setup/verify.ps1 against the live machine, then a second install that must
-  # change nothing. Weekly, on tags and by hand: a full setup installs packages, registers
-  # services and takes tens of minutes per system, so it does not run on every push.
+  # change nothing. A full setup installs packages, registers services and takes tens of minutes
+  # per system.
   #
   # What a machine nobody has logged into cannot do is named in the log with its reason by
   # setup/tools/ci-full-setup.ps1 (no person to sign in, no elevated Windows session, no GUI
   # session for launchd, no Claude Code). A check that fails for a reason NOT on that list
   # still turns this job red - the list is a statement about the machine, not a muzzle.
   full-setup:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
     runs-on: ${{ matrix.os }}
+    environment: release
     timeout-minutes: 120
     strategy:
       fail-fast: false

@@ -208,6 +208,7 @@ docs/decisions/0020-model-specific-orientation-through-profile-hooks.md
 docs/decisions/0021-everything-flows-in-by-itself.md
 docs/decisions/0022-local-video-generation.md
 docs/decisions/0023-vision-for-deepseek-sessions.md
+docs/decisions/0024-ci-only-by-hand.md
 docs/documents.md
 docs/guards.md
 docs/inspiration.md
@@ -430,6 +431,7 @@ setup/export.ps1
 setup/githooks/pre-commit
 setup/githooks/pre-push
 setup/lib/ci-runs.ps1
+setup/lib/ci-triggers.ps1
 setup/lib/harness.ps1
 setup/lib/manifest.ps1
 setup/lib/personal.ps1
@@ -460,6 +462,7 @@ setup/tools/verify-all.ps1
 setup/verify.ps1
 tests/AgentFileBudget.Tests.ps1
 tests/CiRuns.Tests.ps1
+tests/CiTriggers.Tests.ps1
 tests/Distill.Tests.ps1
 tests/Export.Tests.ps1
 tests/Fetch.Tests.ps1

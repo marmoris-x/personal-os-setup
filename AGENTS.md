@@ -81,10 +81,19 @@ platform map and every file it promises, no Windows literals in the portable eng
 install byte-identical to v2.1.2, the hook wiring, the agent instructions, the two bootstrap
 files, and the CI run itself.
 
-## CI
+## CI and the two kinds of upload
 
-CI is free (public repo). Do not hold back commits to save runs. Still check locally first;
-start CI on purpose, not in a loop.
+CI never starts by itself: `workflow_dispatch` only, and every job waits for the owner's approval
+in the GitHub environment `release` (ADR 0024; verify-all check W). An agent never starts, reruns
+or approves a run and never waits for one. Without a release run, verify-all checks 7, N, O and V
+show "skipped - needs release run".
+
+- **"Zwischenstand sichern"** (save the work in progress): `gitleaks git --redact --config
+  .gitleaks.toml`, then `pwsh setup/tools/privacy-scan.ps1 -History`, then `git push`. No export,
+  no verify-all, no CI. A finding or a missing tool stops the push.
+- **"Setup veröffentlichen"** (publish the setup): only when the owner says it. `pwsh
+  setup/export.ps1`, `pwsh setup/tools/drift-check.ps1`, `pwsh setup/tools/check.ps1`, commit,
+  push. The owner then starts `ci` on GitHub and approves it.
 
 ## Layout
 

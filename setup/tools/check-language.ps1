@@ -52,6 +52,7 @@ $toleratedPhrases = @(
     @{ text = 'Dokumentenarchiv';                               reason = 'the owner archive folder name, from his personal.yaml' },
     @{ text = 'Fuer das andere bitte eine neue Sitzung starten'; reason = 'the sentence the session guard relays to the owner' },
     @{ text = 'noch nicht';                                     reason = 'a German phrase the research standard looks for in German texts' },
+    @{ text = 'Setup veröffentlichen';                          reason = 'the phrase the owner says to publish the setup (AGENTS.md, ADR 0024)' },
     @{ text = '2026_Maerz';                                     reason = 'the owner real document file name' },
     @{ text = '2026_März';                                      reason = 'the owner real document file name' },
     @{ text = 'Pruefung\notes.txt';                             reason = 'the ASCII twin of the umlaut path one line above it in the delete-guard suite: the twin is what shows the umlaut case is not passed by accident, so the spelling has to stay' },
