@@ -5,7 +5,7 @@ This file is **generated** - do not edit it by hand. The source is `setup/platfo
 regenerate with `pwsh setup/tools/generate-docs.ps1`. Acceptance check L fails when this
 file and the map disagree.
 
-- Manifest checksum: `534abbafc4da2792`
+- Manifest checksum: `1b63050d445364d0`
 
 ## What each system can do
 
@@ -109,7 +109,6 @@ written next to it. An agent that meets one of these skips the component and say
 | `obsidian-plugin-obsidian-git` | `plugin` | `plugin` | `plugin` |
 | `obsidian-plugin-tasks` | `plugin` | `plugin` | `plugin` |
 | `life-os-venv` | `generated` | `generated` | `generated` |
-| `crawl4ai` | `generated` | `generated` | `generated` |
 | `fetch-env` | `generated` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
 | `comfy-cli` | `manual: uv tool install comfy-cli --python 3.13, then the ComfyUI recipe in ~/.claude/skills/image/SKILL.md and the video models in ~/.claude/skills/video/SKILL.md (about 63 GB, NVIDIA GPU)` | `unsupported: the ComfyUI recipe of this repo is written for an NVIDIA GPU on Windows` | `unsupported: the ComfyUI recipe of this repo is written for an NVIDIA GPU on Windows` |
 | `own-tools` | `generated` | `generated` | `generated` |

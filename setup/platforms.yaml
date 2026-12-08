@@ -407,10 +407,6 @@ components:
     macos: "generated"
     linux: "generated"
   # --- area research ---
-  crawl4ai:
-    windows: "generated"
-    macos: "generated"
-    linux: "generated"
   fetch-env:
     windows: "generated"
     macos: "unsupported: the fetch command is set up and tested on Windows only"

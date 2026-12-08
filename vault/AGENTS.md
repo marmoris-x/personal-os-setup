@@ -188,7 +188,7 @@ was launched in by default.
 - A new version goes into a new date folder, never over the old one. A good answer to a
   question about a doc becomes a knowledge page of its own, with a link to its source.
 - Fetch in this order: `/llms-full.txt` or `.md` pages, the doc's GitHub repository, a
-  crawl4ai deep crawl with `max_pages`, the Obsidian Web Clipper for single pages.
+  `fetch` crawl with `--max-pages`, the Obsidian Web Clipper for single pages.
   The `docs-import` skill does all of this without asking.
 - `{{DEV}}\External` is for other people's code, not for documentation.
 - Obsidian: only `500-sources/docs/` and the page copies of research runs

@@ -24,7 +24,7 @@ supersedes: DonSeTch decision of 2026-09-07
 | 1a. Search (primary, every harness) + page fallback **inside `save_pages.py`** | **Exa**, hosted MCP server `https://mcp.exa.ai/mcp` | Free. Without an account: 150 calls a day. With a free account (no payment method): $10 a month, see "Free limits" |
 | 1b. Second index in the **main conversation** (since 2026-09-28) | **Parallel**, hosted MCP server `https://search.parallel.ai/mcp` | Free, no account. Adds about 5,300 characters (~1,300–1,500 tokens) to every request on a profile without tool search — see "What the two servers cost" |
 | 2. Built-in search — **last resort, always behind layer 1**. The built-in page fetch is **denied** | Claude Code `WebSearch`, OpenCode `websearch`, Codex web search | Included |
-| 3. Page reading — **one entry point only**: `fetch_page.py` (Crawl4AI first, saved as a file) | `~/.claude/skills/research/scripts/fetch_page.py`; the guard `hooks/fetch-guard.ps1` denies WebFetch and every MCP page reader | Local Crawl4AI is free; the services inside `save_pages.py` draw on the same allowances |
+| 3. Page reading: `fetch <url> --out <folder>` (saved as markdown) or `osearch fetch` (skill `omnisearch`) | `~/.claude/scripts/fetch.py` | Local `fetch` is free |
 
 Analysis of 2026-10-24 (stack, rejected candidates, Brave, Parallel): `{{VAULT}}\400-knowledge\web-search-index.md`.
 
@@ -59,7 +59,7 @@ index is measured below.
 | Tavily | — | 1,000 credits/month (basic search 1, extract 1 per 5 URLs) | extra search capacity, cheap extraction |
 | Firecrawl | search, scrape, parse (rate-limited) | 1,000 credits/month (search 2, refund 1 via feedback; page 1); crawl, map, interact | JavaScript pages, whole sites |
 | Jina Reader | 20 pages/minute | not needed | free fallback reader |
-| crawl4ai | local, unlimited | — | **first** page reader since 2026-10-17: installed by the setup (`uv tool install crawl4ai` + `crawl4ai-setup`), no quota and no provider sees the URL. Since 2026-10-26 it cannot fail silently: save_pages.py warns and sets `crawl4ai_ok: false` in `pages/index.json`, `morning.ps1` self-tests it daily, install and verify run the same self-test (2026-10-25: the browser folder was empty for two days). Its browser lives in a folder of its own (`PLAYWRIGHT_BROWSERS_PATH`, Windows `%LOCALAPPDATA%\crawl4ai-browsers`), and the one repair is `~/.claude/life-os/crawl4ai-repair.ps1`, which `morning.ps1` also runs once by itself when the self-test fails |
+| fetch | local, unlimited | — | local page reader since 2026-12-08, in place of Crawl4AI: Scrapling and Trafilatura in an environment of its own (`~/.local/share/fetch`), no quota and no provider sees the URL. `morning.ps1` self-tests it daily, install and verify read a page too; the repair is `install.ps1 -Components fetch-env`. Windows only |
 
 ## Budget for 90 runs a month (2026-10-17)
 
@@ -79,7 +79,7 @@ a service when the local crawler cannot read a page:
 | Serper (reserve, Austria only) | up to 3 | 270 worst case | 2,500 queries once (renewal not stated) | 9 months at three per run, 27 at the default one |
 
 Page fallback (`PAGE_CAP` in `save_pages.py`): at most 10 pages per run for exa, you, TinyFish
-and Jina, 5 for tavily and firecrawl; crawl4ai is local and unlimited. Worst case per month:
+and Jina, 5 for tavily and firecrawl; `fetch` is local and unlimited. Worst case per month:
 exa/exa-key 900 searches ($6.30) + 900 pages ($0.90) = $7.20 of the $10 account; tavily 450
 searches + 90 extract credits (1 credit per 5 URLs) = 540 of 1,000; firecrawl 180 net search
 credits + 450 scrape pages = 630 of 1,000; you 270 searches ($1.35) + 900 pages ($0.90) = $2.25
@@ -302,11 +302,8 @@ Signed-in calls use the account balance instead of the anonymous allowance.
 
 1. Search with `web_search_exa` (keep the default of 10 results; more results cost extra on an
    account).
-2. Read a page only through `fetch_page.py` (Crawl4AI first, the page saved as a file; the
-   content services are its fallback). Then Grep the saved file and read only the lines you
-   need. WebFetch and every MCP page reader (`web_fetch_exa`, Parallel `web_fetch`,
-   `firecrawl_scrape`/`_crawl`/`_extract`, `tavily_extract`/`_crawl`, `you-contents`, Jina) are
-   denied by `hooks/fetch-guard.ps1`, and the same names stand in `permissions.deny`.
+2. Read a page through `fetch <url> --out <folder>` or `osearch fetch`, which save it as a file.
+   Then Grep the saved file and read only the lines you need.
 3. Captcha walls (hCaptcha, reCAPTCHA, Turnstile checkbox) are a dead end. Report it; never
    guess the page's content.
 4. **The harness's own web search comes last — always, behind every service with a key.** It

@@ -209,6 +209,7 @@ docs/decisions/0021-everything-flows-in-by-itself.md
 docs/decisions/0022-local-video-generation.md
 docs/decisions/0023-vision-for-deepseek-sessions.md
 docs/decisions/0024-ci-only-by-hand.md
+docs/decisions/0025-fetch-replaces-crawl4ai.md
 docs/documents.md
 docs/guards.md
 docs/inspiration.md
@@ -261,9 +262,7 @@ home/.claude/hooks/stop-notify.ps1
 home/.claude/hooks/trifecta-guard.ps1
 home/.claude/life-os/area-check.ps1
 home/.claude/life-os/cleanup.ps1
-home/.claude/life-os/crawl4ai_check.py
-home/.claude/life-os/crawl4ai-repair.ps1
-home/.claude/life-os/crawl4ai-selftest.ps1
+home/.claude/life-os/fetch-selftest.ps1
 home/.claude/life-os/groq_worker.py
 home/.claude/life-os/life-os-common.ps1
 home/.claude/life-os/morning-checks.ps1

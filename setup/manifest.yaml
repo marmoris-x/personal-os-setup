@@ -802,12 +802,6 @@ components:
     core: true
     note: "created by install.ps1: python -m venv %LOCALAPPDATA%\\life-os\\venv + home/.claude/life-os/requirements.txt; model loads on first run (-WithWhisperModel preloads)"
 
-  - id: crawl4ai
-    area: research
-    type: generated
-    core: false
-    note: "uv tool install crawl4ai + crawl4ai-setup (browser), then the self-test crawl4ai-selftest.ps1 reads one page (a browser that does not start is an ERROR, not a pass); crwl lands in ~/.local/bin. docs-import uses it for deep crawls, so a missing uv or Python is reported with a manual step instead of silently skipping it"
-
   - id: fetch-env
     area: research
     type: generated

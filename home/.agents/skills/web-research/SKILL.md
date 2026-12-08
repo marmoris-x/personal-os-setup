@@ -30,7 +30,7 @@ services of this tool and how to work without the scripts of the Claude Code ski
    one turn. Never repeat the same query twice. Stop when every part of the answer is backed by
    evidence you read on the page.
 3. **Read the page, not the snippet.** Fetch every page before you rely on it, through
-   `fetch_page.py` only. Read the saved file selectively: Grep for the terms you need, then read
+   `fetch` only. Read the saved file selectively: Grep for the terms you need, then read
    only those line ranges; a page over 20,000 characters goes to a reading subagent, never into
    the main context in one piece. Reddit only through the services below, never `.json` or
    scraping.
@@ -92,19 +92,13 @@ Serper returns links and short snippets only: always read the pages before relyi
 For important questions, search with two different services and compare: they use
 different indexes, and agreement between them is evidence.
 
-**Read a page**: only through `fetch_page.py`
-(`~/.claude/skills/research/scripts/fetch_page.py`). It reads Crawl4AI first, downloads a
-non-HTML file directly and saves everything under `{{DEV_JSON}}\\Temp\\fetch\\`; then Grep the saved
-file for the term you need and read only those lines. WebFetch and every MCP page reader
-(`web_fetch_exa`, Parallel `web_fetch`, `firecrawl_scrape`, `firecrawl_crawl`,
-`firecrawl_extract`, `tavily_extract`, `tavily_crawl`, `you-contents`, the Jina reader) are
-denied by the fetch guard. If every method of `fetch_page.py` fails for a URL, say so; never
-fall back to a raw page reader. GitHub files and docs that serve `.md` or `llms.txt` are direct
-downloads in the same command.
+**Read a page**: only through `fetch <url> --out <empty folder under {{DEV}}\Temp\fetch>`. It saves
+the page as markdown; then Grep the saved file for the term you need and read only those lines.
+Never use WebFetch or an MCP page reader. If `fetch` fails for a URL, say so; exit 7 is a login
+wall (for a Reddit post it prints the `--chrome` command).
 
-**Whole websites** (many pages of one site): collect the page URLs (the site's `llms.txt` index,
-or `firecrawl_map`, which stays allowed), write them to a file and run
-`fetch_page.py --file <urls.txt>`. `firecrawl_crawl` and `tavily_crawl` are denied by the guard.
+**Whole websites** (many pages of one site): `fetch <start-url> --out <empty folder> --max-pages N`,
+always with a limit.
 
 Never pay for anything: do not use research or agent tools that bill per run (`you-research`,
 Exa `agent_run`, TinyFish Agent or Browser) unless the user asks.
@@ -132,6 +126,4 @@ own work, so it never goes into `500-sources/`, which holds only text that other
 
 - The writer detached every compose comment from its paragraph with a blank line, and the checks read comment and paragraph as one broken block (90, 133 and 144 false problems) -> write the compose comment directly under its paragraph, no blank line; the writer file says so and no check can attach it for you.
 - The store step let `[1](url) [1]` on 73 links into the vault -> `store_results.py` refuses bare reference numbers outside quotes, comments and the reference list; if it refuses, fix the text, never bypass it.
-- Crawl4AI died with `'charmap' codec can't encode characters` and save_pages fell back to Exa -> run the crawl through `crawl4ai_fetch.py`, which sets `PYTHONUTF8`/`PYTHONIOENCODING` and writes a file, never a pipe.
-- `save_pages.py` deduplicated five subpages of one doc to a single file because navigation and intro are identical -> `fetch_page.py` passes `dedupe=False`; when subpages of one doc share a header, check `pages/index.json` for collapsed pages.
 - A subagent cannot ask the user anything; a run once waited for a language choice that never came -> ask the languages in the main session before the first agent starts.

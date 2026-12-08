@@ -491,135 +491,66 @@ Describe 'Get-DeepSeekCost' -Skip:$script:notWindows {
     }
 }
 
-Describe 'crawl4ai-selftest.ps1' -Skip:$script:notWindows {
+Describe 'fetch-selftest.ps1' -Skip:$script:notWindows {
     BeforeAll {
-        $script:SelfTest = Join-Path $script:Src 'crawl4ai-selftest.ps1'
+        $script:SelfTest = Join-Path $script:Src 'fetch-selftest.ps1'
         function Invoke-SelfTest([string]$mode, [int]$timeout = 60) {
-            $stub = New-Crawl4AiStub (Join-Path $script:Work ('st-' + [guid]::NewGuid().ToString('N').Substring(0, 6))) $mode
-            $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -VenvPython $stub.Python -FetchScript $stub.Fetch -TimeoutSeconds $timeout 2>&1
-            return [pscustomobject]@{ Code = $LASTEXITCODE; Text = (@($out) -join "`n").Trim() }
-        }
-    }
-    It 'says crawl4ai=ok and exits 0 when the helper reads the page' {
-        $r = Invoke-SelfTest 'ok'
-        $r.Text | Should -Be 'crawl4ai=ok'
-        $r.Code | Should -Be 0
-    }
-    It 'names the helper error as the reason and exits 1 (a browser that is missing)' {
-        $r = Invoke-SelfTest 'fail'
-        $r.Text | Should -Be "crawl4ai=fail: Error: BrowserType.launch: Executable doesn't exist at X"
-        $r.Code | Should -Be 1
-    }
-    It 'fails with the venv python that is not there, and deletes nothing' {
-        $nope = Join-Path $script:Work 'no-such-venv\Scripts\python.exe'
-        $fetch = (New-Crawl4AiStub (Join-Path $script:Work 'st-nope') 'ok').Fetch
-        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -VenvPython $nope -FetchScript $fetch 2>&1
-        $LASTEXITCODE | Should -Be 1
-        (@($out) -join ' ') | Should -Match '^crawl4ai=fail: the Crawl4AI venv python was not found'
-    }
-    It 'takes CRAWL4AI_SELFTEST_PYTHON as the way to simulate a broken install' {
-        $stub = New-Crawl4AiStub (Join-Path $script:Work 'st-env') 'ok'
-        $env:CRAWL4AI_SELFTEST_PYTHON = Join-Path $script:Work 'st-env\no-such-python.exe'
-        try {
-            $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -FetchScript $stub.Fetch 2>&1
-            $code = $LASTEXITCODE
-        } finally { Remove-Item Env:CRAWL4AI_SELFTEST_PYTHON -ErrorAction SilentlyContinue }
-        $code | Should -Be 1
-        (@($out) -join ' ') | Should -Match '^crawl4ai=fail: the Crawl4AI venv python was not found'
-    }
-    It 'fails when the fetch script is missing' {
-        $stub = New-Crawl4AiStub (Join-Path $script:Work 'st-nofetch') 'ok'
-        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -VenvPython $stub.Python -FetchScript (Join-Path $script:Work 'gone.py') 2>&1
-        $LASTEXITCODE | Should -Be 1
-        (@($out) -join ' ') | Should -Match '^crawl4ai=fail: .*crawl4ai_check\.py.*not found'
-    }
-    It 'uses its own helper next to the script, no file of the parked research system' {
-        $stub = New-Crawl4AiStub (Join-Path $script:Work 'st-default') 'ok'
-        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -VenvPython $stub.Python 2>&1
-        (@($out) -join ' ') | Should -Be 'crawl4ai=ok'
-        Join-Path $script:Src 'crawl4ai_check.py' | Should -Exist
-    }
-    It 'stops a helper that runs past the limit and says so' {
-        $r = Invoke-SelfTest 'slow' 3
-        $r.Code | Should -Be 1
-        $r.Text | Should -Be 'crawl4ai=fail: timeout after 3 s'
-    }
-    It 'reports a helper that wrote nothing with its exit code' {
-        $r = Invoke-SelfTest 'empty'
-        $r.Code | Should -Be 1
-        $r.Text | Should -Be 'crawl4ai=fail: the helper wrote no result (exit 3)'
-    }
-}
-
-Describe 'crawl4ai-repair.ps1' -Skip:$script:notWindows {
-    # One command repairs Crawl4AI: PLAYWRIGHT_BROWSERS_PATH to the own folder (asked from the helper),
-    # crawl4ai-setup, then the self-test. Exit 0 only when the self-test passes. Stand-ins only.
-    BeforeAll {
-        $script:Repair = Join-Path $script:Src 'crawl4ai-repair.ps1'
-        $script:SelfTestScript = Join-Path $script:Src 'crawl4ai-selftest.ps1'
-        function Invoke-Repair([string]$pyMode, [string]$setupMode, [int]$timeout = 600) {
-            $dir = Join-Path $script:Work ('rp-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
-            $py = New-Crawl4AiStub $dir $pyMode
-            $setup = New-Crawl4AiSetupStub $dir $setupMode
-            $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:Repair -SetupExe $setup -VenvPython $py.Python -FetchScript $py.Fetch -SelfTestScript $script:SelfTestScript -TimeoutSeconds $timeout 2>&1
+            $dir = Join-Path $script:Work ('st-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+            $stub = New-FetchStub $dir $mode
+            $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -Python $stub.Python -FetchScript $stub.Fetch -TimeoutSeconds $timeout 2>&1
             return [pscustomobject]@{ Code = $LASTEXITCODE; Text = (@($out) -join "`n").Trim(); Dir = $dir }
         }
     }
-    It 'runs the setup with the own folder, then the self-test, and says ok when the self-test passes' {
-        $r = Invoke-Repair 'repairable' 'ok'
-        $r.Text | Should -Be 'crawl4ai-repair=ok'
+    It 'says fetch=ok and exits 0 when fetch reads the page' {
+        $r = Invoke-SelfTest 'ok'
+        $r.Text | Should -Be 'fetch=ok'
         $r.Code | Should -Be 0
-        (Get-Content -LiteralPath (Join-Path $r.Dir 'seen.txt') -Raw).Trim() | Should -Be (Join-Path $r.Dir 'own')
     }
-    It 'hands a folder with an umlaut to the setup unchanged' {
-        # Python writes the path in the ANSI code page unless PYTHONUTF8=1 is set for it; the repair
-        # must read what Python wrote, or the setup fills a folder the research runs never look in
-        $r = Invoke-Repair 'umlaut' 'utf8'
-        $r.Text | Should -Be 'crawl4ai-repair=ok'
-        [IO.File]::ReadAllText((Join-Path $r.Dir 'seen-utf8.txt'), [Text.Encoding]::UTF8) | Should -Be ('C:\Users\J' + [char]0xFC + 'rgen\own')
+    It 'takes exit 5 (thin page, saved) as ok and asks for the browser' {
+        $r = Invoke-SelfTest 'thin'
+        $r.Text | Should -Be 'fetch=ok'
+        (Get-Content -LiteralPath (Join-Path $r.Dir 'seen.txt') -Raw) | Should -Match 'example\.com.*--out.*--browser'
     }
-    It 'finds its own helper when no -FetchScript is given' {
-        $dir = Join-Path $script:Work 'rp-default'
-        $py = New-Crawl4AiStub $dir 'repairable'
-        $setup = New-Crawl4AiSetupStub $dir 'ok'
-        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:Repair -SetupExe $setup -VenvPython $py.Python -SelfTestScript $script:SelfTestScript 2>&1
-        (@($out) -join ' ') | Should -Be 'crawl4ai-repair=ok'
-    }
-    It 'fails with the setup error and exit 1 when the setup fails' {
-        $r = Invoke-Repair 'repairable' 'fail'
+    It 'names the exit code and the first output line when the browser does not work' {
+        $r = Invoke-SelfTest 'fail'
+        $r.Text | Should -Match "^fetch=fail: exit 6: error .*Executable doesn't exist at X$"
         $r.Code | Should -Be 1
-        $r.Text | Should -Match '^crawl4ai-repair=fail: the browser setup failed \(exit 1\).*boom'
     }
-    It 'fails and exits 1 when the setup works but the self-test still fails' {
-        $r = Invoke-Repair 'repairable' 'nomarker'
-        $r.Code | Should -Be 1
-        $r.Text | Should -Match "^crawl4ai-repair=fail: Error: BrowserType\.launch"
+    It 'fails with the exit code alone when fetch prints nothing' {
+        (Invoke-SelfTest 'silent').Text | Should -Be 'fetch=fail: exit 3'
     }
-    It 'stops a setup that runs past the limit and says so' {
-        $r = Invoke-Repair 'repairable' 'slow' 62
-        $r.Code | Should -Be 1
-        $r.Text | Should -Match '^crawl4ai-repair=fail: the browser setup timed out after 2 s'
+    It 'stops a hanging fetch after the time limit' {
+        (Invoke-SelfTest 'slow' 3).Text | Should -Be 'fetch=fail: timeout after 3 s'
     }
-    It 'fails when the setup program is not there' {
-        $dir = Join-Path $script:Work ('rp-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
-        $py = New-Crawl4AiStub $dir 'repairable'
-        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:Repair -SetupExe (Join-Path $dir 'gone.cmd') -VenvPython $py.Python -FetchScript $py.Fetch -SelfTestScript $script:SelfTestScript 2>&1
-        $LASTEXITCODE | Should -Be 1
-        (@($out) -join ' ') | Should -Match '^crawl4ai-repair=fail: crawl4ai-setup was not found'
+    It 'fails when the python of the environment is missing' {
+        $fetch = (New-FetchStub (Join-Path $script:Work 'st-nope') 'ok').Fetch
+        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -Python (Join-Path $script:Work 'st-nope\no.exe') -FetchScript $fetch 2>&1
+        (@($out) -join ' ') | Should -Match '^fetch=fail: the fetch environment is missing'
+    }
+    It 'takes FETCH_SELFTEST_PYTHON as the way to simulate a broken install' {
+        $stub = New-FetchStub (Join-Path $script:Work 'st-env') 'ok'
+        $env:FETCH_SELFTEST_PYTHON = Join-Path $script:Work 'st-env\no-such-python.exe'
+        try {
+            $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -FetchScript $stub.Fetch 2>&1
+        } finally { Remove-Item Env:FETCH_SELFTEST_PYTHON -ErrorAction SilentlyContinue }
+        (@($out) -join ' ') | Should -Match '^fetch=fail: the fetch environment is missing'
+    }
+    It 'fails when fetch.py is missing' {
+        $stub = New-FetchStub (Join-Path $script:Work 'st-nofetch') 'ok'
+        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:SelfTest -Python $stub.Python -FetchScript (Join-Path $script:Work 'gone.py') 2>&1
+        (@($out) -join ' ') | Should -Match '^fetch=fail: fetch\.py was not found'
     }
 }
 
-# Found 2026-10-26: three test files ran morning.ps1 without Crawl4AI stand-ins, the real
-# self-test failed under load, and the real crawl4ai-repair.ps1 started the real crawl4ai-setup.
+# Found 2026-10-26: three test files ran morning.ps1 without stand-ins and the real self-test ran.
 Describe 'every test that runs morning.ps1 is hermetic' -Skip:$script:notWindows {
-    It 'passes the Crawl4AI stand-ins in <_>' -ForEach @(
+    It 'passes the fetch stand-ins in <_>' -ForEach @(
         Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.Tests.ps1' |
             Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match "-File \(Join-Path \`$script:Src 'morning\.ps1'\)" } |
             ForEach-Object { $_.Name }
     ) {
         $text = Get-Content -LiteralPath (Join-Path $PSScriptRoot $_) -Raw
-        $text | Should -Match 'Crawl4AiSetupExe|Get-HermeticCrawl4AiArgs'
-        $text | Should -Match 'Crawl4AiVenvPython|Get-HermeticCrawl4AiArgs'
+        $text | Should -Match 'FetchPython|Get-HermeticFetchArgs'
     }
 }
 
@@ -637,11 +568,8 @@ Describe 'morning.ps1 end to end' -Skip:$script:notWindows {
             TrackerStatePath = (Join-Path $script:Stub 'tracker-state.json'); SeenPath = (Join-Path $script:Stub 'seen.json')
             SettingsPath = (Join-Path $script:Stub 'none.json')
         }
-        $c4 = New-Crawl4AiStub (Join-Path $script:Stub 'c4') 'ok'
-        $script:MArgs.Crawl4AiVenvPython = $c4.Python
-        $script:MArgs.Crawl4AiFetchScript = $c4.Fetch
-        # a stand-in that fails: a test whose self-test fails must never reach the real crawl4ai-setup
-        $script:MArgs.Crawl4AiSetupExe = New-Crawl4AiSetupStub (Join-Path $script:Stub 'c4') 'fail'
+        $fa = Get-HermeticFetchArgs (Join-Path $script:Stub 'fa')
+        foreach ($k in $fa.Keys) { $script:MArgs[$k] = $fa[$k] }
         Write-RunsLog $script:V @('2026-10-24T07:00:10 | transcribe | ok | files=0', '2026-10-24T07:01:15 | morning | ok | turns=3 cost=0.1 | done')
         # one earlier tracker run, so the repo is known and unchanged
         $null = New-TestRepo $script:D 'proj' -Dirty
@@ -690,14 +618,14 @@ Describe 'morning.ps1 end to end' -Skip:$script:notWindows {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:Src 'morning.ps1') @script:MArgs | Out-Null
         $log = Get-Content -LiteralPath (Join-Path $script:V '000-meta\life-os-runs.log') -Raw
         # peak or off-peak depends on the clock of the test run: 0.012679 off-peak, 0.025358 peak
-        $log | Should -Match 'morning \| ok \| turns=1 cost=0\.5948 cost_ds=0\.0(12679|25358) crawl4ai=ok \|'
+        $log | Should -Match 'morning \| ok \| turns=1 cost=0\.5948 cost_ds=0\.0(12679|25358) fetch=ok \|'
     }
 
     It 'writes cost_ds=unknown when the result names a model without a known price' {
         Write-TestFile (Join-Path $script:Stub 'claude.cmd') "@echo off`r`necho {`"is_error`":false,`"subtype`":`"success`",`"num_turns`":1,`"total_cost_usd`":0.5,`"modelUsage`":{`"some-new-model`":{`"inputTokens`":10,`"cacheCreationInputTokens`":0,`"cacheReadInputTokens`":0,`"outputTokens`":10}},`"result`":`"stub`"}`r`n"
         Write-TestFile (Join-Path $script:V 'inbox\audio\a.txt') 'hello'
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:Src 'morning.ps1') @script:MArgs | Out-Null
-        (Get-Content -LiteralPath (Join-Path $script:V '000-meta\life-os-runs.log') -Raw) | Should -Match 'morning \| ok \| turns=1 cost=0\.5 cost_ds=unknown crawl4ai=ok \|'
+        (Get-Content -LiteralPath (Join-Path $script:V '000-meta\life-os-runs.log') -Raw) | Should -Match 'morning \| ok \| turns=1 cost=0\.5 cost_ds=unknown fetch=ok \|'
     }
 
     It 'leaves no copy of the area notes in the log folder after the run' {
@@ -748,53 +676,29 @@ Describe 'morning.ps1 end to end' -Skip:$script:notWindows {
         @($o.hub_stale) | Should -Be @('proj')
     }
 
-    It 'logs crawl4ai=ok in the morning line and writes no Crawl4AI hint when the self-test passes' {
+    It 'logs fetch=ok in the morning line and writes no fetch hint when the self-test passes' {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:Src 'morning.ps1') @script:MArgs | Out-Null
         $log = Get-Content -LiteralPath (Join-Path $script:V '000-meta\life-os-runs.log') -Raw
-        $log | Should -Match 'morning \| skip \|.*crawl4ai=ok'
+        $log | Should -Match 'morning \| skip \|.*fetch=ok'
         $today = (Get-Date).ToString('yyyy-MM-dd')
-        (Get-Content -LiteralPath (Join-Path $script:V "100-daily\$today.md") -Raw -Encoding UTF8) | Should -Not -Match 'Crawl4AI defekt'
+        (Get-Content -LiteralPath (Join-Path $script:V "100-daily\$today.md") -Raw -Encoding UTF8) | Should -Not -Match 'fetch defekt'
     }
 
-    It 'repairs Crawl4AI once when the self-test fails, names the failed repair in one line, and starts no agent by itself' {
-        # owner's rule 2026-10-26: the morning run calls the repair script once; the setup stand-in fails here
-        $bad = New-Crawl4AiStub (Join-Path $script:Stub 'c4') 'repairable'
-        $script:MArgs.Crawl4AiVenvPython = $bad.Python
+    It 'names a failed self-test in one line with the repair command, repairs nothing and starts no agent' {
+        $script:MArgs.FetchPython = (New-FetchStub (Join-Path $script:Stub 'fa') 'fail').Python
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:Src 'morning.ps1') @script:MArgs | Out-Null
         Test-Path -LiteralPath (Join-Path $script:Stub 'called.txt') | Should -BeFalse
         $today = (Get-Date).ToString('yyyy-MM-dd')
         $note = Get-Content -LiteralPath (Join-Path $script:V "100-daily\$today.md") -Raw -Encoding UTF8
-        $note | Should -Match "(?m)^- Crawl4AI defekt, Reparatur fehlgeschlagen: .*boom\s*$"
-        $note | Should -Not -Match 'automatisch repariert'
-        @([regex]::Matches($note, 'Crawl4AI defekt')).Count | Should -Be 1
-        (Get-Content -LiteralPath (Join-Path $script:Stub 'c4\seen.txt') -Raw).Trim() | Should -Be (Join-Path $script:Stub 'c4\own')
-        (Get-Content -LiteralPath (Join-Path $script:V '000-meta\life-os-runs.log') -Raw) | Should -Match 'morning \| skip \|.*crawl4ai=fail'
+        $note | Should -Match "(?m)^- fetch defekt: exit 6: .*install\.ps1 -Components fetch-env\s*$"
+        @([regex]::Matches($note, 'fetch defekt')).Count | Should -Be 1
+        (Get-Content -LiteralPath (Join-Path $script:V '000-meta\life-os-runs.log') -Raw) | Should -Match 'morning \| skip \|.*fetch=fail'
     }
 
-    It 'repairs Crawl4AI by itself when the self-test fails and the repair works: one line, crawl4ai=repaired, no agent' {
-        $c4 = New-Crawl4AiStub (Join-Path $script:Stub 'c4') 'repairable'
-        $script:MArgs.Crawl4AiVenvPython = $c4.Python
-        $script:MArgs.Crawl4AiSetupExe = New-Crawl4AiSetupStub (Join-Path $script:Stub 'c4') 'ok'
-        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:Src 'morning.ps1') @script:MArgs | Out-Null
-        Test-Path -LiteralPath (Join-Path $script:Stub 'called.txt') | Should -BeFalse
-        Test-Path -LiteralPath (Join-Path $script:Stub 'c4\repaired.marker') | Should -BeTrue
-        $today = (Get-Date).ToString('yyyy-MM-dd')
-        $note = Get-Content -LiteralPath (Join-Path $script:V "100-daily\$today.md") -Raw -Encoding UTF8
-        $note | Should -Match "(?m)^- Crawl4AI war defekt, automatisch repariert\s*$"
-        $note | Should -Not -Match 'Crawl4AI defekt'
-        (Get-Content -LiteralPath (Join-Path $script:Stub 'c4\seen.txt') -Raw).Trim() | Should -Be (Join-Path $script:Stub 'c4\own')
-        (Get-Content -LiteralPath (Join-Path $script:V '000-meta\life-os-runs.log') -Raw) | Should -Match 'morning \| skip \|.*crawl4ai=repaired'
-    }
-
-    It 'does not call the repair when the self-test passes' {
-        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:Src 'morning.ps1') @script:MArgs | Out-Null
-        Test-Path -LiteralPath (Join-Path $script:Stub 'c4\seen.txt') | Should -BeFalse
-    }
-
-    It 'also logs crawl4ai in the line of a run that started the agent' {
+    It 'also logs fetch in the line of a run that started the agent' {
         Write-TestFile (Join-Path $script:V 'inbox\audio\a.txt') 'hello'
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:Src 'morning.ps1') @script:MArgs | Out-Null
-        (Get-Content -LiteralPath (Join-Path $script:V '000-meta\life-os-runs.log') -Raw) | Should -Match 'morning \| ok \| turns=1 cost=0 crawl4ai=ok \|'
+        (Get-Content -LiteralPath (Join-Path $script:V '000-meta\life-os-runs.log') -Raw) | Should -Match 'morning \| ok \| turns=1 cost=0 fetch=ok \|'
     }
 
     It 'logs why the agent started' {

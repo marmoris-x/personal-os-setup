@@ -4,10 +4,10 @@ This file is **generated** - do not edit it by hand. The source is `setup/manife
 regenerate with `pwsh setup/tools/generate-docs.ps1`. `setup/tools/check.ps1` fails when this
 file no longer matches the manifest (`-Check`).
 
-- Manifest checksum: `534abbafc4da2792` (SHA256, first 16 characters)
+- Manifest checksum: `1b63050d445364d0` (SHA256, first 16 characters)
 - Manifest version: 1
 
-## Core (63 of 89)
+## Core (63 of 88)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
@@ -75,7 +75,7 @@ file no longer matches the manifest (`-Check`).
 | `os-backup` | backup | core | Kopia and KopiaUI from the OS package source. Connecting the repository and typing the password stays manual (decision D8) |
 | `os-onedrive` | backup | core | The OneDrive client and the document archive beside the documents folder. Windows and macOS only - there is no official OneDrive client for Linux (decision D9) |
 
-## Optional (26)
+## Optional (25)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
@@ -102,7 +102,6 @@ file no longer matches the manifest (`-Check`).
 | `vault-meta-script-setup-laptop` | vault | optional | file/folder to `VAULT/000-meta/scripts/setup-laptop.ps1` |
 | `winget-optional` | windows | optional | programs from `windows/winget-optional.json` |
 | `plugins-claude-code` | claude | optional | Claude Code marketplaces and plugins are installed by install.ps1 from settings.json (enabledPlugins). |
-| `crawl4ai` | research | optional | uv tool install crawl4ai + crawl4ai-setup (browser), then the self-test crawl4ai-selftest.ps1 reads one page (a browser that does not start is an ERROR, not a pass); crwl lands in ~/.local/bin. docs-import uses it for deep crawls, so a missing uv or Python is reported with a manual step instead of silently skipping it |
 | `fetch-env` | research | optional | environment of the fetch command in ~/.local/share/fetch: uv venv (Python 3.13) + ~/.claude/scripts/fetch-requirements.lock.txt (Scrapling, Trafilatura) + its own Chromium, about 1 GB; the self-test reads one page through the browser. Not under AppData: a packaged desktop app redirects writes there |
 | `comfy-cli` | research | optional | Local image and video generation (/image and /video skills, ADR 0019 and ADR 0022): `uv tool install comfy-cli --python 3.13`, then ComfyUI and the models by the recipes in ~/.claude/skills/image/SKILL.md and ~/.claude/skills/video/SKILL.md (about 63 GB, NVIDIA GPU). Not installed by install.ps1: the models are re-downloadable and the owner starts it on purpose. |
 

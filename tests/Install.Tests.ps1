@@ -246,7 +246,7 @@ Describe 'install -> verify -> reinstall -> restore (test target)' {
         $r = Invoke-Install -Dir $t3 -Extra @('-Profile', 'minimal')
         $r.code | Should -Be 0 -Because $r.out
         $r.out | Should -Match 'INSTALL-OK'
-        $r.out | Should -Match 'crawl4ai\s+SKIP' -Because 'an optional OS stage must not run in a minimal install'
+        $r.out | Should -Match 'fetch-env\s+SKIP' -Because 'an optional OS stage must not run in a minimal install'
         $r.out | Should -Match 'other-harness-configs\s+SKIP' -Because 'an optional generated stage must not run in a minimal install'
         Test-Path -LiteralPath (Join-Path $t3 'HOME\.claude\CLAUDE.md') | Should -BeTrue
         Test-Path -LiteralPath (Join-Path $t3 'VAULT\README.md') | Should -BeFalse
@@ -293,7 +293,9 @@ Describe 'install -> verify -> reinstall -> restore (test target)' {
         # session-rescue, browser, omnisearch, grill-me, windows-desktop, research-request,
         # deepseek-worker). The third-party hyperframes and media-use skills stay excluded.
         # 203 measured 2026-12-07: the Crawl4AI helper crawl4ai_check.py, one core file.
-        $files.Count | Should -BeLessThan 204 -Because 'the intended core files were added since 2026-10-25'
+        # 201 expected 2026-12-08: Crawl4AI left, three core files (self-test, repair, helper)
+        # became one, fetch-selftest.ps1.
+        $files.Count | Should -BeLessThan 202 -Because 'the intended core files were added since 2026-10-25'
     }
 
     It '-DryRun on a fresh target exits 0, writes no tree file, keeps previews in .install-state' {

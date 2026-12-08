@@ -363,38 +363,6 @@ foreach ($e in @($manifest.components)) {
                         catch { Add-Check $id 'FAIL' $_.Exception.Message }
                     }
                 }
-                'crawl4ai' {
-                    if ($TestMode) {
-                        if (Test-Path -LiteralPath (Join-Path $stateDir 'preview/crawl4ai.txt')) { Add-Check $id 'OK' 'preview present' } else { Add-Check $id 'FAIL' 'preview missing' }
-                    }
-                    elseif ($SkipSystemChecks) { Add-Check $id 'SKIP' $systemSkipReason }
-                    else {
-                        # the browser is not launched here (a crawl takes seconds and needs a
-                        # network); the entry point proves the tool completed its setup.
-                        # The same two places install.ps1 resolves it from: a login shell may
-                        # not have ~/.local/bin on PATH (macOS), but the tool is still there.
-                        $crwlPath = $null
-                        $crwl = Get-Command crwl -ErrorAction SilentlyContinue
-                        if ($crwl) { $crwlPath = $crwl.Source }
-                        else {
-                            # BaseName, not a host-specific file name: Windows has crwl.exe,
-                            # the other systems have crwl; the platform module owns the folder.
-                            foreach ($d in @(Get-PlatformToolDirs -Os $platformOs)) {
-                                $found = Get-ChildItem -LiteralPath $d -File -ErrorAction SilentlyContinue |
-                                    Where-Object { $_.BaseName -eq 'crwl' } | Select-Object -First 1
-                                if ($found) { $crwlPath = $found.FullName; break }
-                            }
-                        }
-                        if (-not $crwlPath) { Add-Check $id 'FAIL' 'crwl not found - run install.ps1 -Resume (the crawler is the first page fetcher)' }
-                        else {
-                            # An entry point is not a working browser (2026-10-25: the browser
-                            # folder was empty for two days). The self-test reads one real page.
-                            $selfTest = Invoke-Crawl4AiSelfTest -ScriptPath (Join-Path (Get-PlatformHome) '.claude/life-os/crawl4ai-selftest.ps1')
-                            if ($selfTest.Ok) { Add-Check $id 'OK' ('crwl ready (' + $crwlPath + '); self-test ok') }
-                            else { Add-Check $id 'FAIL' ('crwl is installed but Crawl4AI does not work: ' + $selfTest.Line + ' - run ~/.claude/life-os/crawl4ai-repair.ps1') }
-                        }
-                    }
-                }
                 'fetch-env' {
                     if ($TestMode) {
                         if (Test-Path -LiteralPath (Join-Path $stateDir 'preview/fetch-env.txt')) { Add-Check $id 'OK' 'preview present' } else { Add-Check $id 'FAIL' 'preview missing' }
@@ -403,7 +371,7 @@ foreach ($e in @($manifest.components)) {
                     else {
                         $fetchPy = Get-PlatformFetchPython
                         $test = Invoke-FetchSelfTest -Python $fetchPy -ScriptPath (Join-Path (Get-PlatformHome) '.claude/scripts/fetch.py')
-                        if ($test.Ok) { Add-Check $id 'OK' $test.Line } else { Add-Check $id 'FAIL' ($test.Line + ' - run install.ps1 -Resume') }
+                        if ($test.Ok) { Add-Check $id 'OK' $test.Line } else { Add-Check $id 'FAIL' ($test.Line + ' - run install.ps1 -Components fetch-env') }
                     }
                 }
                 'own-tools' {
