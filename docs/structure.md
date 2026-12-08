@@ -296,6 +296,7 @@ home/.claude/scripts/deepseek-worker-rules.md
 home/.claude/scripts/deepseek-worker.ps1
 home/.claude/scripts/fetch-requirements.lock.txt
 home/.claude/scripts/fetch.py
+home/.claude/scripts/pickup.py
 home/.claude/settings.json
 home/.claude/setup/external/CLAUDE.md
 home/.claude/setup/external/README.md
@@ -375,6 +376,7 @@ home/.claude/skills/look/scripts/look.ps1
 home/.claude/skills/look/SKILL.md
 home/.claude/skills/media-tools/SKILL.md
 home/.claude/skills/omnisearch/SKILL.md
+home/.claude/skills/pickup/SKILL.md
 home/.claude/skills/playwright-cli/references/element-attributes.md
 home/.claude/skills/playwright-cli/references/playwright-tests.md
 home/.claude/skills/playwright-cli/references/pr-attachments.md
@@ -493,6 +495,7 @@ tests/Look.Tests.ps1
 tests/Manifest.Tests.ps1
 tests/Orientation.Tests.ps1
 tests/PersonalLayer.Tests.ps1
+tests/Pickup.Tests.ps1
 tests/Platforms.Tests.ps1
 tests/Privacy-Scan.Tests.ps1
 tests/README.md

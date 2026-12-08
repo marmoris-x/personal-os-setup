@@ -243,6 +243,14 @@ components:
     source: "{HOME}/.claude/scripts/deepseek-worker-rules.md"
     target: "HOME/.claude/scripts/deepseek-worker-rules.md"
 
+  - id: claude-pickup
+    area: claude
+    type: copy
+    core: true
+    # Script of the /pickup skill: prints what the previous session in a folder left behind.
+    source: "{HOME}/.claude/scripts/pickup.py"
+    target: "HOME/.claude/scripts/pickup.py"
+
   - id: claude-fetch
     area: claude
     type: copy

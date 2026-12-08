@@ -5,7 +5,7 @@ This file is **generated** - do not edit it by hand. The source is `setup/platfo
 regenerate with `pwsh setup/tools/generate-docs.ps1`. Acceptance check L fails when this
 file and the map disagree.
 
-- Manifest checksum: `6d233d817fb5c83d`
+- Manifest checksum: `ed5d1fac68470e98`
 
 ## What each system can do
 
@@ -47,6 +47,7 @@ written next to it. An agent that meets one of these skips the component and say
 | `claude-setup-scripts` | `files` | `files` | `files` |
 | `claude-deepseek-worker` | `files` | `unsupported: the worker uses Windows job objects, pwsh paths and Git Bash on Windows` | `unsupported: the worker uses Windows job objects, pwsh paths and Git Bash on Windows` |
 | `claude-deepseek-worker-rules` | `files` | `unsupported: belongs to the Windows-only DeepSeek worker` | `unsupported: belongs to the Windows-only DeepSeek worker` |
+| `claude-pickup` | `files` | `files` | `files` |
 | `claude-fetch` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
 | `claude-fetch-lock` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
 | `fetch-starter-sh` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |

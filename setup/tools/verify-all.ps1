@@ -1528,6 +1528,7 @@ if (Test-Selected 'J') { try {
         @{ Path = 'HOME/.claude/setup/tests/research/test_store_results.py'; Reason = '2026-10-25 (search tuning, Part 4): a copied page keeps its frontmatter on the first line although a saved page now opens with the untrusted marker line' }
         @{ Path = 'HOME/.claude/skills/research/scripts/common.py'; Reason = '2026-10-25 (search tuning, Part 4): read_page skips the untrusted marker line that save_pages.py writes on top of every saved page' }
         @{ Path = 'HOME/.claude/life-os/fetch-selftest.ps1'; Reason = '2026-12-08: the daily self-test of the fetch command, one page with --browser; replaces the three Crawl4AI scripts (ADR 0025)' }
+        @{ Path = 'HOME/.claude/scripts/pickup.py'; Reason = '2026-12-08: script of the /pickup skill (SETUP-PLAN 16.5)' }
         @{ Path = 'HOME/.claude/scripts/fetch.py'; Reason = '2026-12-08: the fetch command, web page to markdown (DECISIONS option C)' }
         @{ Path = 'HOME/.claude/scripts/fetch-requirements.lock.txt'; Reason = '2026-12-08: pinned versions of the fetch environment' }
         @{ Path = 'HOME/.local/bin/fetch'; Reason = '2026-12-08: Git Bash starter of the fetch command' }

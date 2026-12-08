@@ -4,10 +4,10 @@ This file is **generated** - do not edit it by hand. The source is `setup/manife
 regenerate with `pwsh setup/tools/generate-docs.ps1`. `setup/tools/check.ps1` fails when this
 file no longer matches the manifest (`-Check`).
 
-- Manifest checksum: `6d233d817fb5c83d` (SHA256, first 16 characters)
+- Manifest checksum: `ed5d1fac68470e98` (SHA256, first 16 characters)
 - Manifest version: 1
 
-## Core (63 of 88)
+## Core (64 of 89)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
@@ -26,6 +26,7 @@ file no longer matches the manifest (`-Check`).
 | `claude-lessons-skeleton` | claude | core | skeleton to `HOME/.claude/docs/lessons.md` (only when nothing is there) |
 | `claude-changelog-skeleton` | claude | core | skeleton to `HOME/.claude/docs/CHANGELOG.md` (only when nothing is there) |
 | `claude-setup-scripts` | claude | core | file/folder to `HOME/.claude/setup/powershell` |
+| `claude-pickup` | claude | core | file/folder to `HOME/.claude/scripts/pickup.py` |
 | `claude-profiles-template` | claude | core | file/folder to `HOME/.claude/profiles-template` |
 | `claude-life-os` | life-os | core | file/folder to `HOME/.claude/life-os` |
 | `claude-life-os-requirements` | life-os | core | skeleton to `HOME/.claude/life-os/requirements.txt` (only when nothing is there) |

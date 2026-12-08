@@ -143,6 +143,10 @@ components:
     windows: "files"
     macos: "unsupported: belongs to the Windows-only DeepSeek worker"
     linux: "unsupported: belongs to the Windows-only DeepSeek worker"
+  claude-pickup:
+    windows: "files"
+    macos: "files"
+    linux: "files"
   claude-fetch:
     windows: "files"
     macos: "unsupported: the fetch command is set up and tested on Windows only"
