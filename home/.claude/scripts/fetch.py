@@ -605,10 +605,36 @@ def browser_get(url):
                 max(1, len(sent)))
 
 
+BLANK = "fetchblankline7q"  # a plain word: Trafilatura strips unprintable characters
+
+
+def _mark_block(match):
+    """One <pre> block with BLANK on every empty line that has code before and after it."""
+    out, waiting, seen, filled = [], [], False, False
+    for number, part in enumerate(re.split(r"(<[^>]*>)", match.group(2))):
+        if number % 2:  # a tag
+            out.append(part)
+            continue
+        for piece in re.split(r"(\n)", part):
+            if piece == "\n":
+                if seen and not filled:
+                    waiting.append(len(out))
+                filled = False
+            elif piece.strip():
+                for place in waiting:
+                    out[place] = BLANK + "\n"
+                waiting, seen, filled = [], True, True
+            out.append(piece)
+    return match.group(1) + "".join(out) + match.group(3)
+
+
 def to_markdown(html, url):
     import trafilatura
-    return trafilatura.extract(html, url=url, output_format="markdown", include_links=True,
+    # Trafilatura drops every empty line, also inside code blocks (measured with 2.4.0)
+    html = re.sub(r"(?is)(<pre\b[^>]*>)(.*?)(</pre>)", _mark_block, html)
+    text = trafilatura.extract(html, url=url, output_format="markdown", include_links=True,
                                include_tables=True, include_formatting=True) or ""
+    return text.replace(BLANK, "")
 
 
 def main():

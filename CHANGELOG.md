@@ -15,6 +15,7 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 | New command `fetch <url> --out <folder> [--max-pages N] [--browser]`: `home/.claude/scripts/fetch.py` with a version lock, starters in `home/.local/bin/` (sh, cmd, PowerShell), install stage `fetch-env` with a self-test, verify check, Windows only. Login walls exit 7, block pages 3, HTTP errors 4; none of them is saved. The browser path checks TLS certificates (Scrapling's default does not) | One own page-to-markdown command (Scrapling plus Trafilatura) instead of the Crawl4AI deep crawl; the owner's additions: a login wall or block page is never a result |
 | The `fetch` environment lives in `~/.local/share/fetch`, not under `%LOCALAPPDATA%` | The Claude desktop app redirects writes there into its private folder, where the browser does not start |
 | `fetch <reddit post> --out <folder> --chrome` reads a post with its comments through the logged-in Chrome (playwright-cli); the "login required" message of a post names that command | Reddit shows the headless browser a humanity check |
+| `fetch` keeps the empty lines inside code blocks | Trafilatura drops every empty line, so imported code examples differed from the original |
 | `home/.claude/skills/docs-import/SKILL.md`: the crawl without a usable index uses `fetch` | The same |
 
 ## Unreleased (2026-12-07)

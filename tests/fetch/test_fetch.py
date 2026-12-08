@@ -141,6 +141,31 @@ class Verdicts(Case):
         self.assertEqual(0, self.one(BASE, page(body="access denied " + LONG + " " + LONG)))
 
 
+class BlankLinesInCode(unittest.TestCase):
+    def convert(self, html):
+        """to_markdown with a stand-in that, like Trafilatura, drops every empty line."""
+        def extract(source, **options):
+            text = re.sub(r"</?pre[^>]*>", "\n```\n", source)
+            return "\n".join(line for line in re.sub(r"<[^>]+>", "", text).split("\n")
+                             if line.strip())
+
+        fake = types.SimpleNamespace(extract=extract)
+        with mock.patch.dict(sys.modules, {"trafilatura": fake}):
+            return fetch.to_markdown(html, BASE)
+
+    def test_blank_lines_inside_a_block_stay(self):
+        html = "<p>a</p>\n\n<pre><code>one\n\n  two\n\n\nthree</code></pre>"
+        self.assertEqual("a\n```\none\n\n  two\n\n\nthree\n```", self.convert(html))
+
+    def test_a_blank_line_between_highlighter_tags_stays(self):
+        html = '<pre><span class="a">one</span>\n<span\nclass="b"></span>\n<b>two</b></pre>'
+        self.assertEqual("```\none\n\ntwo\n```", self.convert(html))
+
+    def test_no_blank_line_is_added_at_the_edges_or_outside_code(self):
+        html = "<pre>\n\none\n\n</pre>\n\n<p>b</p>"
+        self.assertEqual("```\none\n```\nb", self.convert(html))
+
+
 class Decoding(unittest.TestCase):
     TEXT = "Geschützte Würde"
 
