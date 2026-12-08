@@ -120,8 +120,8 @@ written next to it. An agent that meets one of these skips the component and say
 ## Where the three systems are really checked
 
 `setup/tools/check.ps1` and `setup/tools/ci-smoke.ps1` run on the system they run on; the CI
-matrix covers the others. It never starts by itself: the owner starts `ci` by hand and
-approves it in the GitHub environment `release` (ADR 0024), and then Windows, Linux and
+matrix covers the others. It never starts by itself: `ci` is started by hand, only when the
+owner says so (ADR 0024), and then Windows, Linux and
 macOS run in the same run. Every job runs `ci-smoke.ps1` first and prints
 `IDEMPOTENT-OK`; acceptance check O reads the conclusion of that step out of the run's
 JSON and check N wants a macOS job that really ran. Without such a run for the newest

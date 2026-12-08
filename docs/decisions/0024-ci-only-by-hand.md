@@ -29,3 +29,9 @@ systems. During a rebuild the work is pushed often and is not meant to be checke
 - GitHub creates a missing environment without protection: deleting `release` removes the gate.
   Repository administrators can also bypass it by hand on the run page.
 - GitHub's own "Dependency Graph" runs are not workflows of this repository and still appear.
+
+## Update 2026-12-08: no deny rules, no required reviewer
+
+The owner removed both locks: the agents' deny rules and the required reviewer of `release`. In
+their place stands one text rule: "Start a CI run only when the user explicitly says so."
+`workflow_dispatch` as the only trigger and check W (including the environment name) stay.

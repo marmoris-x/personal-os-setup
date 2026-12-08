@@ -1,7 +1,7 @@
 <#
 setup/lib/ci-triggers.ps1 - what verify-all check W demands of every workflow file
-(docs/decisions/0024): the only trigger is workflow_dispatch, and every job waits for the owner
-in the GitHub environment "release". Needs the powershell-yaml module.
+(docs/decisions/0024): the only trigger is workflow_dispatch, and every job names the GitHub
+environment "release" (without a required reviewer since 2026-12-08). Needs powershell-yaml.
 
 ASCII-only on purpose (Windows PowerShell 5.1 reads a BOM-less file in the ANSI code page).
 #>

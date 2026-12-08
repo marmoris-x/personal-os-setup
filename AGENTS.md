@@ -89,17 +89,18 @@ clean tree) and before the push.
 
 ## CI and the two kinds of upload
 
-CI never starts by itself: `workflow_dispatch` only, and every job waits for the owner's approval
-in the GitHub environment `release` (ADR 0024; verify-all check W). An agent never starts, reruns
-or approves a run and never waits for one. Without a release run, verify-all checks 7, N, O and V
-show "skipped - needs release run".
+CI never starts by itself: `workflow_dispatch` only (ADR 0024; verify-all check W). Every job names
+the GitHub environment `release`, which has no required reviewer, so a started run goes ahead at
+once. Start a CI run only when the user explicitly says so. Without a release run, verify-all checks
+7, N, O and V show "skipped - needs release run".
 
 - **"Zwischenstand sichern"** (save the work in progress): `gitleaks git --redact --config
   .gitleaks.toml`, then `pwsh setup/tools/privacy-scan.ps1 -History`, then `git push`. No export,
   no verify-all, no CI. A finding or a missing tool stops the push.
 - **"Setup veröffentlichen"** (publish the setup): only when the owner says it. `pwsh
   setup/export.ps1`, `pwsh setup/tools/drift-check.ps1`, `pwsh setup/tools/check.ps1`, commit,
-  push. The owner then starts `ci` on GitHub and approves it.
+  push. A CI run is started only when the owner explicitly says so: `gh workflow run ci.yml --ref
+  main`, or Actions > ci > Run workflow on GitHub. No approval step follows.
 
 ## Layout
 

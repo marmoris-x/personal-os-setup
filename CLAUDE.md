@@ -16,4 +16,4 @@ Claude Code stands here.
   output. Its last line must be exactly `VERIFY-ALL: ALL CHECKS PASSED`.
 - Two kinds of upload, defined in `AGENTS.md` ("CI and the two kinds of upload"): "Zwischenstand
   sichern" pushes what is committed here; "Setup veröffentlichen" refreshes the repo from the live
-  machine and happens only when the owner says so. Never start or wait for a CI run.
+  machine and happens only when the owner says so. Start a CI run only when the user explicitly says so.

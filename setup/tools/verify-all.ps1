@@ -1546,8 +1546,8 @@ if (Test-Selected 'J') { try {
         @{ Path = 'HOME/.local/bin/fetch.cmd'; Reason = '2026-12-08: cmd.exe starter of the fetch command' }
         @{ Path = 'HOME/.local/bin/fetch.ps1'; Reason = '2026-12-08: PowerShell starter of the fetch command, keeps an address with an ampersand in one piece' }
         @{ Path = 'HOME/.claude/skills/docs-import/SKILL.md'; Reason = '2026-12-08: the crawl without a usable index uses fetch instead of the Crawl4AI deep crawl' }
-        @{ Path = 'HOME/.claude/settings.json'; Reason = '2026-12-08 (CI by hand, ADR 0024): deny rules so agents cannot start, rerun or approve a workflow run' }
-        @{ Path = 'HOME/.claude/CLAUDE.md'; Reason = '2026-12-08 (CI by hand, ADR 0024): the two uploads of the setup repository, and agents never start a CI run' }
+        @{ Path = 'HOME/.claude/settings.json'; Reason = '2026-12-08 (ADR 0024 update): the deny rules for workflow runs are removed again (owner order); the file differs from the baseline for other reasons too' }
+        @{ Path = 'HOME/.claude/CLAUDE.md'; Reason = '2026-12-08 (CI by hand, ADR 0024): the two uploads of the setup repository, and a CI run starts only when the user says so' }
         @{ Path = 'HOME/.claude/CLAUDE.md'; Reason = '2026-12-08 (SETUP-PLAN 16.2 E): planning procedure and the vault exception of the new-project skill' }
         @{ Path = 'HOME/.claude/skills/research/scripts/build_references.py'; Reason = '2026-10-26 (crawl4ai-watch, Part 2): page_types reads pages/index.json through common.load_index, so the new object form {crawl4ai_ok, crawl4ai_reason, pages} and the old list both work' }
         @{ Path = 'HOME/.claude/setup/tests/research/test_build_references.py'; Reason = '2026-10-26 (crawl4ai-watch, Part 2): one test - pages/index.json is read in its new object form {crawl4ai_ok, crawl4ai_reason, pages} as well as the old list' }

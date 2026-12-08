@@ -38,7 +38,7 @@ spelling; on macOS and Linux `%USERPROFILE%` is `~` and `/` is the separator.
 | Run red at `setup/tools/check.ps1` | Analyzer error, Pester case or guard suite | Run the same command locally; the output names file and rule |
 | Run red at the privacy scan | A personal value got into the repo | `pwsh setup/tools/privacy-scan.ps1` locally, clean up the masked findings, commit again. Do **not** widen the exception rules to "let it through" |
 | Run red at gitleaks | Key-like character string in the commit | Look at the finding; rotate real keys immediately; false positives only with a reason in `.gitleaks.toml` |
-| No CI run after a push | CI never starts by itself (ADR 0024) | The owner starts `ci` under Actions on GitHub and approves the environment `release` |
+| No CI run after a push | CI never starts by itself (ADR 0024) | Start `ci` under Actions on GitHub (an agent only when the owner says so); no approval step |
 
 ## Guards
 

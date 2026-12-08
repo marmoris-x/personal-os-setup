@@ -1,7 +1,7 @@
 name: ci
 
 # CI runs only by hand (docs/decisions/0024-ci-only-by-hand.md): workflow_dispatch is the only
-# trigger, and every job waits for the owner's approval in the GitHub environment "release".
+# trigger. Every job names the GitHub environment "release", which has no required reviewer.
 # verify-all check W fails on any other trigger and on a job without that environment.
 #
 # Every job runs setup/tools/ci-smoke.ps1 FIRST: install into an empty target, verify it,
