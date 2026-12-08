@@ -91,7 +91,7 @@ if ($Changed) {
         ($changedFiles -contains ('tests/' + $_.Name)) -or @($keys | Where-Object { $text.Contains($_) }).Count -gt 0
     } | ForEach-Object Name)
     if ($TestFile.Count -eq 0) { $SkipPester = $true }
-    if (-not @($changedFiles -match '^home/\.claude/(hooks|setup/tests)/')) { $SkipHooks = $true }
+    if (-not @($changedFiles -match '^home/\.claude/(hooks|setup)/')) { $SkipHooks = $true }
     if (-not @($changedFiles -match '\.ps1$')) { $SkipAnalyzer = $true }
     Write-Both ('== changed: ' + $changedFiles.Count + ' file(s), test files: ' + $(if ($TestFile.Count) { $TestFile -join ', ' } else { 'none' }) + ' ==')
 }
@@ -116,6 +116,8 @@ if (-not $SkipAnalyzer) {
     # runs beside the tests; its result is judged further down
     $analyzerJob = Start-ThreadJob -ArgumentList (, @($files.FullName)) -ScriptBlock {
         param($paths)
+        # a file the analyzer chokes on must not read as "no findings"
+        $ErrorActionPreference = 'Stop'
         Import-Module PSScriptAnalyzer -ErrorAction Stop
         foreach ($p in $paths) { Invoke-ScriptAnalyzer -Path $p -Severity ParseError, Error }
     }
@@ -137,6 +139,9 @@ $pesterPart = {
         Sort-Object @{ Expression = { $i = $slow.IndexOf(($_.Name -replace '\.Tests\.ps1$', '')); if ($i -lt 0) { 99 } else { $i } } }, Name)
     # `pwsh -File ... -TestFile a,b` arrives as one string
     $TestFile = @($TestFile | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+    foreach ($name in @($TestFile | Where-Object { $testFiles.Name -notcontains $_ })) {
+        Write-Both ('  FAILED  no such test file: ' + $name); $errorCount++
+    }
     if ($TestFile.Count -gt 0) { $testFiles = @($testFiles | Where-Object { $TestFile -contains $_.Name }) }
     $resultDir = Join-Path $WorkDir 'pester'
     if (Test-Path -LiteralPath $resultDir) { Remove-Item -LiteralPath $resultDir -Recurse -Force }
@@ -157,6 +162,7 @@ $pesterPart = {
         Write-Log ('  == ' + $t.Name + '  ' + $r.seconds + ' s')
         foreach ($l in @($r.info) + @($r.tests)) { Write-Log ('  ' + $l) }
         foreach ($l in @($r.failures)) { Write-Both ('  FAILED  ' + $l) }
+        if (($r.passed + $r.failed + $r.skipped + $r.broken) -eq 0) { Write-Both ('  FAILED  ' + $t.Name + ': no test ran'); $failed++ }
         $passed += $r.passed; $skipped += $r.skipped
         $failed += $(if ($r.failed -eq 0 -and $r.broken -gt 0) { $r.broken } else { $r.failed })
     }

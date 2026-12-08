@@ -15,6 +15,8 @@ $watch = [Diagnostics.Stopwatch]::StartNew()
 # 6>&1: several test files print with Write-Host; those lines belong in the log
 $items = @(Invoke-Pester $TestFile -Output None -PassThru 6>&1)
 $r = @($items | Where-Object { $_ -isnot [System.Management.Automation.InformationRecord] })[-1]
+# Pester catches its own crashes and then returns no run: write no result, check.ps1 calls that failed
+if ($r -isnot [Pester.Run]) { Write-Output 'Pester returned no run object'; $items | ForEach-Object { [string]$_ }; exit 1 }
 $result = @{
     passed   = [int]$r.PassedCount
     failed   = [int]$r.FailedCount

@@ -331,22 +331,6 @@ function Get-ArchiveSuiteRun([string]$suite) {
 Write-Detail ('== verify-all  ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  Repo: ' + $RepoRoot + ' ==')
 Write-Detail ''
 
-# check 5 is by far the longest: it starts now, runs beside the others and is judged at the end
-$script:checkRun = $null
-if (Test-Selected '5') {
-    # a check.ps1 run of its own, with its own render folder and log, so two acceptance runs (or
-    # a reviewer and the worker) cannot delete each other's rendered tree (measured by review 5)
-    $checkWork = Join-Path $WorkRoot ('check-' + $PID)
-    $coLog = Join-Path $WorkRoot ('check-' + $PID + '.log')
-    $script:checkRun = Start-ThreadJob -ArgumentList $RepoRoot, $checkWork, $coLog, ([bool]$Quick) -ScriptBlock {
-        param($root, $work, $log, $quick)
-        Set-Location -LiteralPath $root
-        $more = @(if ($quick) { '-Changed' })
-        $out = (& pwsh -NoProfile -File setup/tools/check.ps1 -WorkDir $work -LogPath $log @more 2>&1 | Out-String)
-        [pscustomobject]@{ Out = $out; Exit = $LASTEXITCODE }
-    }
-}
-
 # ---------------------------------------------------------------- 1 PROGRESS ---
 if (Test-Selected '1') { try {
     $progress = Join-Path $WorkRoot 'PROGRESS.md'
@@ -466,6 +450,23 @@ if (Test-Selected '3') { try {
     $ok = $glOk -and ($thGitFindings -eq 0) -and ($thFsFindings -eq 0) -and ($thGitExit -eq 0) -and ($thFsExit -eq 0) -and ($script:tools.Bad.Count -eq 0)
     Add-Result 3 'gitleaks + trufflehog, full history' ('gitleaks git --redact --config .gitleaks.toml | trufflehog git <repo> --json | trufflehog filesystem <repo> --json; tools: ' + $script:tools.Text) ("gitleaks: " + $(if ($glOk) { 'no leaks found' } else { 'FINDINGS' }) + '; trufflehog git: ' + $thGitFindings + '; trufflehog filesystem: ' + $thFsFindings) ($glExit.ToString() + '/' + $thGitExit + '/' + $thFsExit) $ok
 } catch { Add-Result 3 'gitleaks + trufflehog, full history' 'gitleaks + trufflehog' $_.Exception.Message '2' $false } }
+
+# check 5 is by far the longest: it starts here, runs beside the others and is judged at the end.
+# Not earlier: trufflehog (check 3) fails when files of the tree appear and vanish under it.
+$script:checkRun = $null
+if (Test-Selected '5') {
+    # a check.ps1 run of its own, with its own render folder and log, so two acceptance runs (or
+    # a reviewer and the worker) cannot delete each other's rendered tree (measured by review 5)
+    $checkWork = Join-Path $WorkRoot ('check-' + $PID)
+    $coLog = Join-Path $WorkRoot ('check-' + $PID + '.log')
+    $script:checkRun = Start-ThreadJob -ArgumentList $RepoRoot, $checkWork, $coLog, ([bool]$Quick) -ScriptBlock {
+        param($root, $work, $log, $quick)
+        Set-Location -LiteralPath $root
+        $more = @(if ($quick) { '-Changed' })
+        $out = (& pwsh -NoProfile -File setup/tools/check.ps1 -WorkDir $work -LogPath $log @more 2>&1 | Out-String)
+        [pscustomobject]@{ Out = $out; Exit = $LASTEXITCODE }
+    }
+}
 
 # ------------------------------------------------------------- 4 privacy scan ---
 if (Test-Selected '4') { try {
