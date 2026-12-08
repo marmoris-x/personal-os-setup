@@ -370,5 +370,123 @@ class Crawl(Case):
         self.assertIn("4 requests", self.text)
 
 
+POST = "https://www.reddit.com/r/selfhosted/comments/abc123/a_title/"
+HINT = "fetch https://www.reddit.com/comments/abc123/ --out <empty folder> --chrome"
+
+
+def comment(author, body, replies=None, score=3):
+    data = {"author": author, "body": body, "score": score, "replies": ""}
+    if replies:
+        data["replies"] = {"data": {"children": replies}}
+    return {"kind": "t1", "data": data}
+
+
+def post_json(children, count=3):
+    post = {"title": "A title", "selftext": "Post text", "author": "op", "score": 10,
+            "subreddit": "selfhosted", "num_comments": count}
+    return json.dumps([{"data": {"modhash": "secrettoken", "children": [{"data": post}]}},
+                       {"data": {"children": children}}])
+
+
+class RedditInChrome(Case):
+    def chrome_run(self, answer, url=POST, extra=()):
+        self.asked = []
+
+        def chrome(post_id):
+            self.asked.append(post_id)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(buffer):
+            code = fetch.run([url, "--out", self.out, "--chrome", *extra], chrome=chrome)
+        self.text = buffer.getvalue()
+        return code
+
+    def result(self):
+        with open(os.path.join(self.out, self.saved()[0]), encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_post_and_nested_comments_become_markdown(self):
+        tree = [comment("ann", "first line\nsecond line", [comment("bob", "a reply")]),
+                {"kind": "more", "data": {"count": 4}}]
+        self.assertEqual(0, self.chrome_run((200, post_json(tree, 6))))
+        text = self.result()
+        self.assertIn("# A title", text)
+        self.assertIn("Post text", text)
+        self.assertIn("## Comments (2 of 6)", text)
+        self.assertIn("- **ann** (3): first line\n  second line", text)
+        self.assertIn("\n  - **bob** (3): a reply", text)
+        self.assertNotIn("secrettoken", text)
+        self.assertNotIn("first line", self.text)
+        self.assertEqual(["abc123"], self.asked)
+        self.assertEqual("chrome", self.index()[0]["via"])
+
+    def test_refused_by_reddit_is_a_login_wall(self):
+        self.assertEqual(7, self.chrome_run((403, "Prove your humanity")))
+        self.assertEqual([], self.saved())
+
+    def test_a_page_instead_of_data_is_a_login_wall(self):
+        self.assertEqual(7, self.chrome_run((200, "<html>Prove your humanity</html>")))
+        self.assertEqual([], self.saved())
+
+    def test_missing_post_exits_4(self):
+        self.assertEqual(4, self.chrome_run((404, "{}")))
+
+    def test_no_chrome_session_exits_6(self):
+        self.assertEqual(6, self.chrome_run(RuntimeError("no session")))
+        self.assertEqual([], self.saved())
+
+    def test_only_a_reddit_post_is_accepted(self):
+        for url in (BASE, "https://www.reddit.com/r/selfhosted/",
+                    "https://reddit.com.example.org/r/a/comments/abc/x/"):
+            self.assertEqual(2, self.chrome_run((200, post_json([])), url=url), url)
+            self.assertEqual([], self.asked)
+
+    def test_no_crawl_with_chrome(self):
+        self.assertEqual(2, self.chrome_run((200, post_json([])), extra=("--max-pages", "2")))
+
+    def test_the_login_message_of_a_post_names_this_way(self):
+        wall = page(status=403)
+        self.assertEqual(7, self.one(POST, wall))
+        self.assertIn(LOGIN_MESSAGE, self.text)
+        self.assertIn(HINT, self.text)
+
+    def test_the_suggested_command_holds_no_text_of_the_address(self):
+        self.assertEqual(7, self.one(POST + "$(calc)`x`", page(status=403)))
+        self.assertIn(HINT, self.text)
+        self.assertNotIn("calc", self.text.split("Reddit post with comments:")[1].splitlines()[0])
+
+    def test_a_share_link_gets_the_command_with_the_post(self):
+        share = "https://www.reddit.com/r/selfhosted/s/XyZ"
+        self.assertEqual(7, self.one(share, page(status=403, url=POST)))
+        self.assertIn(HINT, self.text)
+
+    def test_other_login_walls_do_not_offer_it(self):
+        self.assertEqual(7, self.one(BASE, page(status=401)))
+        self.assertNotIn("--chrome", self.text)
+
+    def test_the_address_never_reaches_the_command_line(self):
+        seen = {}
+
+        def fake_run(command, **options):
+            seen["command"] = command
+            name = command[-1].split("=", 1)[1]
+            with open(os.path.join(options["cwd"], name), encoding="utf-8") as handle:
+                seen["script"] = handle.read()
+            return types.SimpleNamespace(returncode=0, stdout='{"status": 200, "body": "x"}')
+
+        with tempfile.TemporaryDirectory() as home, \
+                mock.patch.object(fetch.os.path, "expanduser", return_value=home), \
+                mock.patch.object(fetch.shutil, "which", return_value="playwright-cli.cmd"), \
+                mock.patch.object(fetch.subprocess, "run", fake_run):
+            os.mkdir(os.path.join(home, ".playwright-chrome"))
+            self.assertEqual((200, "x"), fetch.chrome_get("abc123"))
+            self.assertEqual([], os.listdir(os.path.join(home, ".playwright-chrome")))
+        self.assertIn("https://www.reddit.com/comments/abc123.json", seen["script"])
+        self.assertNotIn("abc123", " ".join(seen["command"]))
+
+
 if __name__ == "__main__":
     unittest.main()

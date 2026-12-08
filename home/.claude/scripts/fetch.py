@@ -1,6 +1,10 @@
 """fetch - turn a web address into markdown files.
 
     fetch <url> --out <folder> [--max-pages N] [--browser]
+    fetch <reddit post> --out <folder> --chrome
+
+--chrome reads one Reddit post with its comments through the owner's logged-in Chrome
+(playwright-cli session "chrome", skill browser): a temporary tab asks Reddit for the post's data.
 
 Scrapling gets the page (plain HTTP first, its stealth browser on a block or too little text),
 Trafilatura turns it into markdown, and this script counts the page limit itself. It prints one
@@ -21,7 +25,10 @@ import logging
 import os
 import posixpath
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import warnings
 from collections import namedtuple
@@ -268,6 +275,96 @@ def fetch_page(url, plain, browser, extract, force_browser=False):
     return second._replace(requests=requests)
 
 
+# ---- a Reddit post through the logged-in Chrome ----------------------------------------------
+def reddit_post_id(url):
+    """The post's id in ASCII letters and digits, or None when this is no Reddit post."""
+    found = is_reddit(url) and re.match(r"^(?:/r/[^/]+)?/comments/(\w+)", urlsplit(url).path,
+                                        re.ASCII)
+    return found.group(1) if found else None
+
+
+def reddit_markdown(data):
+    """The post and its comment tree. Only these fields: the answer also holds session tokens."""
+    post = data[0]["data"]["children"][0]["data"]
+    lines, shown_count = [], 0
+
+    def walk(children, depth):
+        nonlocal shown_count
+        for child in children:
+            if child.get("kind") != "t1":
+                continue
+            item = child["data"]
+            shown_count += 1
+            pad = "  " * depth
+            body = (item.get("body") or "").strip().splitlines() or [""]
+            lines.append("%s- **%s** (%s): %s" % (pad, item.get("author"), item.get("score"),
+                                                  body[0]))
+            lines.extend((pad + "  " + line).rstrip() for line in body[1:])
+            if item.get("replies"):
+                walk(item["replies"]["data"]["children"], depth + 1)
+
+    walk(data[1]["data"]["children"], 0)
+    head = ["# " + post["title"], "",
+            "r/%s, by %s, %s points" % (post.get("subreddit"), post.get("author"),
+                                        post.get("score"))]
+    for text in (post.get("url_overridden_by_dest"), (post.get("selftext") or "").strip()):
+        if text:
+            head += ["", text]
+    head += ["", "## Comments (%d of %s)" % (shown_count, post.get("num_comments")), ""]
+    return "\n".join(head + lines) + "\n"
+
+
+def chrome_get(post_id):
+    """(status, body) of the post's data, read in a temporary tab of the open Chrome session."""
+    folder = os.path.join(os.path.expanduser("~"), ".playwright-chrome")
+    program = shutil.which("playwright-cli")
+    if not program or not os.path.isdir(folder):
+        raise RuntimeError("playwright-cli or its folder ~/.playwright-chrome is missing")
+    address = "https://www.reddit.com/comments/%s.json?limit=500&raw_json=1" % post_id
+    code = ("async page => { const tab = await page.context().newPage(); try { "
+            "const answer = await tab.goto(%s); "
+            "return { status: answer.status(), body: await answer.text() }; "
+            "} finally { await tab.close(); } }\n" % json.dumps(address))
+    # the address travels inside the file: playwright-cli is a .cmd file on Windows
+    handle, path = tempfile.mkstemp(prefix="fetch-", suffix=".js", dir=folder)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as script:
+            script.write(code)
+        done = subprocess.run([program, "--raw", "-s=chrome", "run-code",
+                               "--filename=" + os.path.basename(path)],
+                              cwd=folder, capture_output=True, encoding="utf-8",
+                              errors="replace", timeout=90)
+    finally:
+        os.remove(path)
+    try:
+        answer = json.loads(done.stdout)
+        return answer["status"], answer["body"]
+    except (ValueError, KeyError, TypeError):
+        raise RuntimeError("no answer from Chrome - attach first: "
+                           "playwright-cli attach --cdp=chrome (skill browser)")
+
+
+def chrome_page(url, chrome):
+    """The Result for one Reddit post read with --chrome."""
+    def result(verdict, status, text="", note=""):
+        return Result(url, verdict, status, count_words(text), "chrome", text, url, [], 1, note)
+
+    try:
+        status, body = chrome(reddit_post_id(url))
+        if status in (401, 403, 429):
+            return result("login", status, note="Reddit refused: open reddit.com in Chrome, log in")
+        if status >= 400:
+            return result("http", status)
+        try:
+            data = json.loads(body)
+        except ValueError:
+            return result("login", status, note="Reddit sent a page instead of data")
+        return result("ok", status, reddit_markdown(data))
+    except Exception as exc:  # no session, a timeout or an unknown answer is one failed page
+        message = (str(exc).strip().splitlines() or [""])[0][:200]
+        return result("error", None, note="%s: %s" % (type(exc).__name__, message))
+
+
 # ---- crawl and files -------------------------------------------------------------------------
 def link_key(url):
     """The same page under its usual spellings: no fragment, no trailing index.html or slash."""
@@ -336,7 +433,11 @@ def _arguments(argv):
     parser.add_argument("--max-pages", type=_limit,
                         help="also follow links below the start address's folder (1-500)")
     parser.add_argument("--browser", action="store_true", help="use the browser at once")
+    parser.add_argument("--chrome", action="store_true",
+                        help="one Reddit post with comments, through the logged-in Chrome")
     args = parser.parse_args(argv)
+    if args.chrome and (args.max_pages or args.browser or not is_reddit_post(args.url)):
+        parser.error("--chrome takes one Reddit post address, without --max-pages or --browser")
     if os.path.isfile(args.out):
         parser.error("--out is a file: " + args.out)
     if os.path.isdir(args.out) and any(re.match(r"\d{3}-.*\.md$", f) for f in os.listdir(args.out)):
@@ -355,7 +456,7 @@ def _own_index(path):
         return False
 
 
-def run(argv, plain=None, browser=None, extract=None, sleep=time.sleep):
+def run(argv, plain=None, browser=None, extract=None, sleep=time.sleep, chrome=None):
     try:
         args = _arguments(argv)
     except SystemExit as exc:
@@ -379,7 +480,10 @@ def run(argv, plain=None, browser=None, extract=None, sleep=time.sleep):
             if asked:
                 sleep(1)
             asked += 1  # counted before the first request
-            result = fetch_page(url, plain, browser, extract, args.browser)
+            if args.chrome:
+                result = chrome_page(url, chrome or chrome_get)
+            else:
+                result = fetch_page(url, plain, browser, extract, args.browser)
             requests += result.requests
             if args.max_pages and folder is not None and result.verdict in SAVED:
                 # a followed link may redirect: out of the folder, or to a page already saved
@@ -408,6 +512,12 @@ def run(argv, plain=None, browser=None, extract=None, sleep=time.sleep):
                 "  (%s)" % shown(result.note, 120) if result.note else ""))
             if result.verdict == "login":
                 print(LOGIN_MESSAGE)
+                # a share link only shows its post after the redirect; the printed command is
+                # built from the post id alone, so no text of an address can end up in a shell
+                found = reddit_post_id(url) or reddit_post_id(result.final_url)
+                if found and not args.chrome:
+                    print("Reddit post with comments: fetch https://www.reddit.com/comments/%s/"
+                          " --out <empty folder> --chrome" % found)
 
             if not args.max_pages:
                 continue
