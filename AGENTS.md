@@ -1,7 +1,7 @@
 # personal-os-setup — instructions for agents working ON this repo
 
 This repo is a manifest-driven construction kit that rebuilds a personal working environment
-on **Windows, macOS and Linux**: Claude Code with its guard hooks, an Obsidian vault skeleton,
+on **Windows, macOS and Linux**: Claude Code with its settings and skills, an Obsidian vault skeleton,
 Life OS (voice-note transcription), PowerShell profiles, Git/gitleaks chains, scheduled jobs
 and backup/sync. The original system stays where it is; this repo holds the general, reusable
 construction — never the personal content.

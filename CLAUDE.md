@@ -10,8 +10,8 @@ Claude Code stands here.
 - Do not run `install.ps1` without `-TargetRoot` while working on the repo: that is a live
   install on the machine you are sitting on. The safe form is
   `pwsh install.ps1 -TargetRoot <empty dir> -NonInteractive`.
-- A guard hook blocks deleting whole folders and discarding uncommitted git work. Follow its
-  message; never add the confirmation marker yourself.
+- No guard hook is active on this machine: ask the owner before deleting a whole folder or
+  discarding uncommitted git work.
 - Before you report a task as finished, run `pwsh setup/tools/verify-all.ps1` and paste its
   output. Its last line must be exactly `VERIFY-ALL: ALL CHECKS PASSED`.
 - Two kinds of upload, defined in `AGENTS.md` ("CI and the two kinds of upload"): "Zwischenstand
