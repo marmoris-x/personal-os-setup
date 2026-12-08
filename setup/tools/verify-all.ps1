@@ -275,16 +275,27 @@ function Add-Skip([string]$nr, [string]$name, [string]$why) {
     Write-Host ('{0,2}  SKIP  {1} (skipped - needs release run)' -f $nr, $name)
 }
 
-# The finished release runs of one commit; a gh that fails throws, so its check turns red.
+function Get-RunJobs($id) {
+    Push-Location $RepoRoot
+    try {
+        $json = (& gh run view $id --json jobs 2>&1 | Out-String)
+        if ($LASTEXITCODE -ne 0) { throw ('gh run view failed: ' + $json.Trim()) }
+    }
+    finally { Pop-Location }
+    return @(($json | ConvertFrom-Json).jobs)
+}
+
+# The release runs that cover the code commit $sha; a gh that fails throws, so its check turns red.
 function Get-ReleaseRuns([string]$sha) {
     . (Join-Path $RepoRoot 'setup/lib/ci-runs.ps1')
     Push-Location $RepoRoot
     try {
-        $json = (& gh run list --workflow ci --commit $sha --limit 20 --json headSha,status,conclusion,databaseId,event 2>&1 | Out-String)
+        $shas = @($sha) + @(& git rev-list ($sha + '..HEAD'))
+        $json = (& gh run list --workflow ci --event workflow_dispatch --limit 50 --json headSha,status,conclusion,databaseId,event 2>&1 | Out-String)
         if ($LASTEXITCODE -ne 0) { throw ('gh run list failed: ' + $json.Trim()) }
     }
     finally { Pop-Location }
-    Select-ReleaseRuns -Runs @($json | ConvertFrom-Json)
+    Select-ReleaseRuns -Runs @($json | ConvertFrom-Json) -Shas $shas -GetJobs { param($id) Get-RunJobs $id }
 }
 
 function Test-Selected([string]$nr) { return (($Only.Count -eq 0) -or ($Only -contains $nr)) }
@@ -1507,6 +1518,8 @@ if (Test-Selected 'J') { try {
         @{ Path = 'HOME/.local/bin/fetch.cmd'; Reason = '2026-12-08: cmd.exe starter of the fetch command' }
         @{ Path = 'HOME/.local/bin/fetch.ps1'; Reason = '2026-12-08: PowerShell starter of the fetch command, keeps an address with an ampersand in one piece' }
         @{ Path = 'HOME/.claude/skills/docs-import/SKILL.md'; Reason = '2026-12-08: the crawl without a usable index uses fetch instead of the Crawl4AI deep crawl' }
+        @{ Path = 'HOME/.claude/settings.json'; Reason = '2026-12-08 (CI by hand, ADR 0024): deny rules so agents cannot start, rerun or approve a workflow run' }
+        @{ Path = 'HOME/.claude/CLAUDE.md'; Reason = '2026-12-08 (CI by hand, ADR 0024): the two uploads of the setup repository, and agents never start a CI run' }
         @{ Path = 'HOME/.claude/life-os/crawl4ai_check.py'; Reason = '2026-12-07: the self-test and repair helper of Crawl4AI; its predecessor was parked with research-v8, so the install stage failed on a missing file' }
         @{ Path = 'HOME/.claude/life-os/crawl4ai-selftest.ps1'; Reason = '2026-10-26 (crawl4ai-watch, Part 3): the token-free Crawl4AI self-test - one small page through crawl4ai_fetch.py with a 60 s limit, prints crawl4ai=ok or crawl4ai=fail: <reason>; morning.ps1, install.ps1 and verify.ps1 call it. On 2026-10-25 the browser folder had been empty for two days and nothing said so' }
         @{ Path = 'HOME/.claude/skills/research/scripts/build_references.py'; Reason = '2026-10-26 (crawl4ai-watch, Part 2): page_types reads pages/index.json through common.load_index, so the new object form {crawl4ai_ok, crawl4ai_reason, pages} and the old list both work' }

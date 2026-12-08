@@ -48,17 +48,37 @@ Describe 'workflow triggers' {
 }
 
 Describe 'release runs' {
+    BeforeAll {
+        function New-Run($id, $conclusion, $sha = 'aaa', $event = 'workflow_dispatch', $status = 'completed') {
+            [pscustomobject]@{ databaseId = $id; event = $event; status = $status; conclusion = $conclusion; headSha = $sha }
+        }
+        $script:Ran = { param($id) @([pscustomobject]@{ name = 'checks'; conclusion = 'success'; steps = @('x') }) }
+        $script:Failed = { param($id) @([pscustomobject]@{ name = 'checks'; conclusion = 'failure'; steps = @('x') }) }
+        $script:NeverStarted = { param($id) @([pscustomobject]@{ name = 'checks'; conclusion = 'failure'; steps = @() }) }
+    }
     It 'finds none among push and schedule runs' {
-        $runs = @([pscustomobject]@{ databaseId = 2; event = 'push'; status = 'completed'; conclusion = 'success' },
-                  [pscustomobject]@{ databaseId = 1; event = 'schedule'; status = 'completed'; conclusion = 'failure' })
-        @(Select-ReleaseRuns -Runs $runs).Count | Should -Be 0
+        $runs = @((New-Run 2 'success' -event 'push'), (New-Run 1 'failure' -event 'schedule'))
+        @(Select-ReleaseRuns -Runs $runs -Shas 'aaa' -GetJobs $script:Ran).Count | Should -Be 0
     }
     It 'ignores a manual run that still waits for approval' {
-        $runs = @([pscustomobject]@{ databaseId = 1; event = 'workflow_dispatch'; status = 'waiting'; conclusion = '' })
-        @(Select-ReleaseRuns -Runs $runs).Count | Should -Be 0
+        @(Select-ReleaseRuns -Runs @(New-Run 1 '' -status 'waiting') -Shas 'aaa' -GetJobs $script:Ran).Count | Should -Be 0
     }
     It 'keeps a failed release run, so it stays red' {
-        $runs = @([pscustomobject]@{ databaseId = 1; event = 'workflow_dispatch'; status = 'completed'; conclusion = 'failure' })
-        @(Select-ReleaseRuns -Runs $runs)[0].conclusion | Should -Be 'failure'
+        @(Select-ReleaseRuns -Runs @(New-Run 1 'failure') -Shas 'aaa' -GetJobs $script:Failed)[0].conclusion | Should -Be 'failure'
+    }
+    It 'finds a run on a documentation commit above the code commit' {
+        @(Select-ReleaseRuns -Runs @(New-Run 1 'failure' 'docs') -Shas 'docs', 'aaa' -GetJobs $script:Failed).Count | Should -Be 1
+    }
+    It 'ignores a run on an older commit' {
+        @(Select-ReleaseRuns -Runs @(New-Run 1 'success' 'old') -Shas 'aaa' -GetJobs $script:Ran).Count | Should -Be 0
+    }
+    It 'ignores a run that was rejected before any job started' {
+        @(Select-ReleaseRuns -Runs @(New-Run 1 'failure') -Shas 'aaa' -GetJobs $script:NeverStarted).Count | Should -Be 0
+    }
+    It 'ignores a run cancelled without a failed job' {
+        @(Select-ReleaseRuns -Runs @(New-Run 1 'cancelled') -Shas 'aaa' -GetJobs $script:Ran).Count | Should -Be 0
+    }
+    It 'keeps a cancelled run in which a job had failed' {
+        @(Select-ReleaseRuns -Runs @(New-Run 1 'cancelled') -Shas 'aaa' -GetJobs $script:Failed).Count | Should -Be 1
     }
 }

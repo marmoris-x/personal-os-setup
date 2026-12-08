@@ -8,11 +8,20 @@ ASCII-only on purpose (Windows PowerShell 5.1 reads a BOM-less file in the ANSI 
 #>
 
 function Select-ReleaseRuns {
-    # Of the runs of one commit, the ones checks 7, N, O and V can judge: started by hand and
-    # finished. None means "needs release run" (skipped); a failed one is returned and stays red.
-    param([object[]]$Runs)
-    $Runs | Where-Object { $_ -and $_.event -eq 'workflow_dispatch' -and $_.status -eq 'completed' } |
+    # The runs checks 7, N, O and V can judge, newest first: started by hand, finished, on one of
+    # $Shas (the newest code commit and the documentation commits above it - a run started by hand
+    # sits on the branch head). A run rejected or cancelled before it tested anything says nothing.
+    # None means "needs release run" (skipped); a failed one is returned and stays red.
+    # $GetJobs: scriptblock, takes a databaseId and returns that run's job objects.
+    param([object[]]$Runs, [string[]]$Shas, [scriptblock]$GetJobs)
+    $candidates = $Runs | Where-Object { $_ -and $_.event -eq 'workflow_dispatch' -and $_.status -eq 'completed' -and $Shas -contains $_.headSha } |
         Sort-Object { [int64]$_.databaseId } -Descending
+    foreach ($run in $candidates) {
+        $jobs = @(& $GetJobs $run.databaseId)
+        if (@($jobs | Where-Object { @($_.steps | Where-Object { $_ }).Count -gt 0 }).Count -eq 0) { continue }
+        if ($run.conclusion -eq 'cancelled' -and @($jobs | Where-Object { $_.conclusion -eq 'failure' }).Count -eq 0) { continue }
+        $run
+    }
 }
 
 function Select-CiRunWithMacOs {
