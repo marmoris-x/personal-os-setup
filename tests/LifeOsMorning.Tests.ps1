@@ -551,6 +551,9 @@ Describe 'every test that runs morning.ps1 is hermetic' -Skip:$script:notWindows
     ) {
         $text = Get-Content -LiteralPath (Join-Path $PSScriptRoot $_) -Raw
         $text | Should -Match 'FetchPython|Get-HermeticFetchArgs'
+        # building the stand-ins is not enough: every call must hand them over (review 2026-12-08)
+        $calls = @($text -split "`n" | Where-Object { $_ -match "^\s*& powershell\.exe .*-File \(Join-Path \`$script:Src 'morning\.ps1'\)" -and $_ -notmatch '@bad\b' })
+        @($calls | Where-Object { $_ -notmatch '@(fa|script:MArgs)\b' }) | Should -BeNullOrEmpty
     }
 }
 
