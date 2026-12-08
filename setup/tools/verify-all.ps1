@@ -984,7 +984,7 @@ if (Test-Selected 'C') { try {
                           'setup/tools/old-paths.txt', 'setup/tools/check-language.ps1',
                           'vault/.claude/skills/vault-lint/graph_health.py',
                           'vault/.claude/skills/vault-lint/test_names.py',
-                          # 2026-12-08: these name tools/check.ps1 of the NEW project they scaffold, not an old path of this repo.
+                          # 2026-12-08: these name the check script of the NEW project they scaffold, not an old path of this repo.
                           'home/.claude/skills/new-project/SKILL.md', 'home/.claude/skills/new-project/scripts/new-project.ps1',
                           'home/.claude/skills/new-project/tests/new-project.test.ps1')
     # The documented scratch paths are skipped by their REPO-RELATIVE path, not by name: review 5
