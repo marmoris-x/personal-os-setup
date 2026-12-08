@@ -45,9 +45,9 @@ stay per project, for testing the user's own extensions and website.
 
 ## Combined free stack (added 2026-09-23, v10.4)
 
-All services below are used together by the `research` skill (Claude Code: four `web-researcher`
-search passes, rules in `docs/research-standard.md`, since 2026-10-06) or by the `web-research`
-skill (OpenCode, Codex, DeepSeek Harness). The main conversation
+Since 2026-12-08 research runs through the local omnisearch CLI (skill `omnisearch`; `web-research`
+for OpenCode, Codex, DeepSeek Harness). The text below describes the services behind the former
+research system. The main conversation
 keeps **Exa and Parallel** — two different indexes, which is what makes a quick lookup
 checkable — and the other services are loaded only for research. The price of the second
 index is measured below.

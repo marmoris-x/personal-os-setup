@@ -50,6 +50,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# .NET keeps only 15 patterns of the static [regex] calls; this scan has more, so every call
+# built its pattern again. Same matches, a fraction of the time.
+[regex]::CacheSize = 500
 
 # A size limit of 0 would skip every file and still print "clean" - a verdict about nothing
 # (review 22, F5). Refused instead of obeyed.
@@ -204,10 +207,16 @@ function Scan-FileLines([string]$fullPath, [string]$relPath) {
     if (-not (Test-Text $fullPath)) { $script:skippedBinary++; return }
     $info = Get-Item -LiteralPath $fullPath -ErrorAction SilentlyContinue
     if ($null -eq $info -or $info.Length -gt ($script:MaxBytes)) { $script:skippedSize++; return }
+    # Only the rules that match anywhere in the file are tried line by line. No pattern is anchored
+    # or reaches across a line break, so a rule without a hit in the whole text has none in a line.
+    $lines = @(Get-Content -LiteralPath $fullPath -Encoding UTF8 -ErrorAction SilentlyContinue)
+    $text = $lines -join "`n"
+    $hitRules = @(foreach ($rule in $script:allRules) { if ([regex]::IsMatch($text, $rule.regex)) { $rule } })
+    if ($hitRules.Count -eq 0) { return }
     $nr = 0
-    foreach ($line in (Get-Content -LiteralPath $fullPath -Encoding UTF8 -ErrorAction SilentlyContinue)) {
+    foreach ($line in $lines) {
         $nr++
-        foreach ($rule in $script:allRules) {
+        foreach ($rule in $hitRules) {
             foreach ($m in [regex]::Matches($line, $rule.regex)) {
                 if ($rule.skipIf -and ($m.Value -match $rule.skipIf)) { continue }
                 if ($script:allowed.ContainsKey($rule.Name + '|' + ($relPath -replace '\\', '/') + '|' + $nr)) { continue }
@@ -272,24 +281,32 @@ if ($History) {
     $repoRoot = (git rev-parse --show-toplevel)
     $raw = git log -p --all --no-color --no-ext-diff 2>$null
     $commit = '(none)'
-    $nr = 0
+    # All content lines become one text and every rule runs over it once (a loop of rules per
+    # line took most of the acceptance run). $offsets holds where each line starts, so a match
+    # still names its commit; no pattern reaches across a line break.
+    $text = New-Object System.Text.StringBuilder
+    $offsets = New-Object System.Collections.Generic.List[int]
+    $commits = New-Object System.Collections.Generic.List[string]
     foreach ($line in $raw) {
-        $nr++
-        if ($line -match '^commit ([0-9a-f]{40})') { $commit = $Matches[1].Substring(0, 8); continue }
+        if ($line.StartsWith('commit ') -and $line -match '^commit ([0-9a-f]{40})') { $commit = $Matches[1].Substring(0, 8); continue }
         if (Test-SkipLine $line) { continue }
         $content = $line
-        if ($content.Length -gt 0 -and ('+', '-', ' ') -contains $content.Substring(0, 1)) {
-            $content = $content.Substring(1)
-        }
-        foreach ($rule in $allRules) {
-            foreach ($m in [regex]::Matches($content, $rule.regex)) {
-                if ($rule.skipIf -and ($m.Value -match $rule.skipIf)) { continue }
-                # history lines carry no file and line: a reviewed exception is matched by the
-                # SHA-256 of the matched text (rule|history|sha256:<hash> in privacy-allow.txt)
-                $sha = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($m.Value))) -replace '-', '').ToLowerInvariant()
-                if ($script:allowed.ContainsKey($rule.Name + '|history|sha256:' + $sha)) { continue }
-                $findings.Add('[' + $rule.Name + '] history:' + $commit + '  ' + (Get-Masked $m.Value))
-            }
+        if ($content.Length -gt 0 -and ('+- ').IndexOf($content[0]) -ge 0) { $content = $content.Substring(1) }
+        $offsets.Add($text.Length)
+        $commits.Add($commit)
+        [void]$text.Append($content).Append("`n")
+    }
+    $all = $text.ToString()
+    foreach ($rule in $allRules) {
+        foreach ($m in [regex]::Matches($all, $rule.regex)) {
+            if ($rule.skipIf -and ($m.Value -match $rule.skipIf)) { continue }
+            # history lines carry no file and line: a reviewed exception is matched by the
+            # SHA-256 of the matched text (rule|history|sha256:<hash> in privacy-allow.txt)
+            $sha = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($m.Value))) -replace '-', '').ToLowerInvariant()
+            if ($script:allowed.ContainsKey($rule.Name + '|history|sha256:' + $sha)) { continue }
+            $at = $offsets.BinarySearch($m.Index)
+            if ($at -lt 0) { $at = (-bnot $at) - 1 }
+            $findings.Add('[' + $rule.Name + '] history:' + $commits[$at] + '  ' + (Get-Masked $m.Value))
         }
     }
     $summary = 'history: all commits scanned'

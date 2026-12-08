@@ -17,6 +17,11 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 | `fetch <reddit post> --out <folder> --chrome` reads a post with its comments through the logged-in Chrome (playwright-cli); the "login required" message of a post names that command | Reddit shows the headless browser a humanity check |
 | `fetch` keeps the empty lines inside code blocks | Trafilatura drops every empty line, so imported code examples differed from the original |
 | `home/.claude/skills/docs-import/SKILL.md`: the crawl without a usable index uses `fetch` | The same |
+| The full acceptance run is faster: check 5 runs beside the other checks; `check.ps1` runs test files (`setup/tools/run-test-file.ps1`), guard suites and analyzer at the same time; the privacy and name scans try only rules that occur at all; checks 4 and Q, 10 and Q share one run | A run took 19.5 minutes; no check was removed or loosened |
+| `verify-all.ps1` prints failures, the log path and the verdict only; the log has the seconds per check. New `-Quick`, and `check.ps1 -Changed` / `-TestFile` | Partial checks while working, the full run once |
+| The mod `modus` is now `mode` (command `/mode`, tool `mcp__mode__deepseek`, status "Mode: ..."), the agent `berater` is `consultant` | Command, skill and file names are English |
+| The portable skills `web-research` and `quick-research-portable` use omnisearch and `fetch` | They called parked scripts and rules |
+| Global `CLAUDE.md`: six speed rules | The owner's decision of 2026-12-08 |
 
 ## Unreleased (2026-12-07)
 

@@ -123,10 +123,20 @@ is more specific and wins where the two differ. My explicit request in the chat 
   one the project rules normally expect (`PROGRESS.md`, a vault hub), waits for my yes first.
 - Size the effort to the task before you start, and say which tier you picked:
   - small (one or two files, describable in one sentence): do it, run one relevant check, no plan, no review.
-  - medium (several files or a new script): a short `SPEC.md` with the steps (I approve it), the project's check command, one review subagent.
+  - medium (several files or a new script): a short `SPEC.md` with the steps (I approve it), the project's check command; a review subagent only for security topics.
   - large (system-wide, irreversible, publishing, or a task file says so): `/grill-me`, then `SPEC.md`, then everything,
-    including the full acceptance run.
+    including the full acceptance run and a review subagent.
   A higher tier is never a reason for longer reports.
+- Speed rules (they win over older ceremony):
+  1. While working, run only the checks of the changed files (one test file, a partial check); the full
+     acceptance run exactly once at the end, in the background, while PROGRESS and hub are written.
+  2. No baseline measurement unless the task is about measuring or speed.
+  3. An order already written out in the setup plan counts as approved: short `SPEC.md`, then go on without
+     waiting. Stop only for deleting, money, publishing, a new storage place or keys.
+  4. A review subagent only for large or security-relevant changes.
+  5. All questions bundled once at the start, never mid-run.
+  6. Nothing "for later": finish leftovers now; only what depends on a future event goes into PROGRESS.md
+     with a date.
 - Reports to me: at most 10 lines in plain German - what changed, what I must do, what is open. Everything else
   (commands, outputs, measurements, lists) goes into the task's BERICHT.md or a log file, never into the chat.
 - Reviews: tell the reviewer to report only what is wrong or misses my requirement, not style or "could be
@@ -151,7 +161,7 @@ is more specific and wins where the two differ. My explicit request in the chat 
   - Do not special-case tests. Never delete, weaken or skip tests to make them pass. If a test contradicts the task, stop, explain why, and report it to me instead of working around it.
 <!-- Reason: "Truthgate" study, Nov 2026: this sentence cut test tricks of Sonnet 5.5 from 22 to 1 of 60 tasks. -->
   - Notes, documents and answers: re-check them against my request and your sources.
-- After a bigger change, have a separate subagent review it critically (if the tool
+- After a large or security-relevant change, have a separate subagent review it critically (if the tool
   supports subagents) before you report "done".
 - Measure, do not assume. A subagent's statement is not a measurement: measure every number
   yourself before you write it down, and say honestly what you could not check.
@@ -328,8 +338,8 @@ real lever is clearing at task boundaries.
   (suggest it at the start of every medium or large task, never for a small one); plan mode stays off
   while grilling (otherwise use plan mode for the plan). After grill-me, show me `SPEC.md` and wait for my
   yes; implement in a fresh session. "It is small" or "I was told to work alone" is not a reason to skip
-  `SPEC.md` for three or more files. One or two files describable in one sentence: no plan. Use the
-  `reviewer` subagent; do not build a second planning system.
+  `SPEC.md` for three or more files. One or two files describable in one sentence: no plan. Reviews
+  use the `reviewer` subagent (when: speed rule 4); do not build a second planning system.
 - End of every task that changed files, even a small one: write or update `PROGRESS.md` in the
   project (top block, see "Project files"); in a project under
   `{{DEV}}\Projects` then update its hub in the vault by `{{DEV}}\Projects\CLAUDE.md` (after

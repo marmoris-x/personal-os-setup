@@ -5,8 +5,8 @@ description: Use when handing a bounded task with a SPEC.md to the headless Deep
 
 # DeepSeek worker (headless)
 
-**If the tool `mcp__modus__deepseek` is in your tool list and the mode is `deepseek`, `ds-explore` or `ds-implement`
-(see `docs/setup/modi.md`), use only that tool**: it shows the progress band, stops on Esc and cleans up.
+**If the tool `mcp__mode__deepseek` is in your tool list and the mode is `deepseek`, `ds-explore` or `ds-implement`
+(see `docs/setup/modes.md`), use only that tool**: it shows the progress band, stops on Esc and cleans up.
 In every other mode the tool refuses a call; then, and when the tool is not offered at all (CLI without the
 mod, a worker started from a script), the Bash route below is the way, but only when the user asked for the worker.
 
@@ -32,15 +32,15 @@ saves the result as `patch.diff` in `{{DEV}}\Temp\deepseek-logs\<time>-<name>\` 
 Last line: `RESULT: ok|partial|error|testfail|idle|steplimit | steps | ... | patch=<path>` (with refused
 commands the state carries the count, e.g. `partial (2 permission denials)`); exit 0 ok, 1 error/testfail/partial,
 2 watchdog (idle or step limit), 3 setup. A Bash call needs no long time limit for it: start the script
-as a background command (or through the mod tool `mcp__modus__deepseek`).
+as a background command (or through the mod tool `mcp__mode__deepseek`).
 
 - Only with a `SPEC.md` (goal, steps, test command, acceptance criteria). The worker never changes
   it; an objection goes into `DECISIONS.md` (marked "objection, unconfirmed"), then it stops. The
   script puts the SPEC text and `deepseek-worker-rules.md` into the system prompt (the worktree
   lacks ignored files, so no copy of SPEC.md is needed there).
 - Isolation (owner decision 2026-12-04): own config folder `~/.claude-deepseek`, no global CLAUDE.md,
-  tools incl. Write, profile hooks run, project CLAUDE.md loads by itself. The modus mod does not load
-  there (its `init` line lists no `modus` plugin).
+  tools incl. Write, profile hooks run, project CLAUDE.md loads by itself. The mode mod does not load
+  there (its `init` line lists no `mode` plugin).
 - `-AllowSubagents` only when the order needs one. Without it the worker has no Agent tool.
 - From a Claude Desktop session start the script as a background command so the progress lines
   show in "Background tasks".
@@ -59,7 +59,7 @@ as a background command (or through the mod tool `mcp__modus__deepseek`).
   names them). Treat `partial` as "part of the order is missing".
 - `ok` needs evidence of work (2026-12-06): a non-empty answer, and for a read-only job at least one Read/Glob/Grep
   step; otherwise `partial (empty answer)` / `partial (no read/search tool ran)`. An API failure is its own status
-  `error: 402 Insufficient Balance` (or 401 ...), never `ok`. Test: `mods/modus/tests/worker-status.test.ps1`
+  `error: 402 Insufficient Balance` (or 401 ...), never `ok`. Test: `mods/mode/tests/worker-status.test.ps1`
   (fake claude, no API call; run it against a broken copy with `-Script` to see it red).
 
 ## Gotchas
@@ -70,7 +70,7 @@ as a background command (or through the mod tool `mcp__modus__deepseek`).
   `/x`-style switches into paths (`findstr /x` fails), so no `/x` switches: use `grep -qx mars hello.txt` or
   `pwsh -NoProfile -Command "..."`. The script runs the command itself after the worker; `RESULT` carries
   `test=pass|fail (exit N)` and says `ok` only on pass (`testfail` otherwise, exit 1; output in `test.txt`).
-- Pure searching/reading: the Desktop mod tool `mcp__modus__deepseek` with `readonly=true` (script `-ReadOnly`):
+- Pure searching/reading: the Desktop mod tool `mcp__mode__deepseek` with `readonly=true` (script `-ReadOnly`):
   tools Read/Glob/Grep only, no worktree, no test command, no patch; the answer is in `result.txt`.
 - Never run `claude` with `CLAUDE_CONFIG_DIR` unset on this machine: it then builds `plugins/`, `projects/`,
   `session-env/`, `sessions/` in the current folder (2026-12-04, found in `personal-os-setup`). The script sets it.

@@ -232,7 +232,7 @@ components:
     area: claude
     type: copy
     core: false
-    # The headless DeepSeek worker the modus mod starts, and the rules file next to it (Teil D, 2026-12-06).
+    # The headless DeepSeek worker the mode mod starts, and the rules file next to it (Teil D, 2026-12-06).
     source: "{HOME}/.claude/scripts/deepseek-worker.ps1"
     target: "HOME/.claude/scripts/deepseek-worker.ps1"
 
@@ -279,11 +279,11 @@ components:
     source: "{HOME}/.local/bin/fetch.ps1"
     target: "HOME/.local/bin/fetch.ps1"
 
-  - id: claude-mod-modus
+  - id: claude-mod-mode
     area: claude
     type: copy
     core: false
-    # The modus mod (model modes, DeepSeek tool): code, types and tests. The owner's measurement reports
+    # The mode mod (model modes, DeepSeek tool): code, types and tests. The owner's measurement reports
     # (BERICHT*.md) stay on his PC.
     source: "{HOME}/.claude/mods"
     target: "HOME/.claude/mods"

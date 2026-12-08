@@ -19,8 +19,8 @@ if (!engine) {
   process.exit(2)
 }
 const source = pluginArg ?? join(here, '..')
-const work = mkdtempSync(join(tmpdir(), 'modus-brake-'))
-const copy = join(work, 'modus')
+const work = mkdtempSync(join(tmpdir(), 'mode-brake-'))
+const copy = join(work, 'mode')
 cpSync(source, copy, { recursive: true, filter: (p) => !/BERICHT/.test(p) })
 const regFile = join(copy, 'hooks', 'register.mjs')
 const src = readFileSync(regFile, 'utf8')
@@ -80,8 +80,8 @@ const say = (text) =>
   })
 
 const started = Date.now()
-await say('/modus deepseek')
-await say(`Call the tool mcp__modus__deepseek exactly once with project ${project} and tasks: three read-only jobs named a1, a2, a3. Each task: Read package.json and say the package name. Then report the tool answer verbatim.`)
+await say('/mode deepseek')
+await say(`Call the tool mcp__mode__deepseek exactly once with project ${project} and tasks: three read-only jobs named a1, a2, a3. Each task: Read package.json and say the package name. Then report the tool answer verbatim.`)
 child.stdin.end()
 setTimeout(() => child.kill(), 2000)
 const secs = Math.round((Date.now() - started) / 1000)

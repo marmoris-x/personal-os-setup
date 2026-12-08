@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import { afterSwap, reassertStatus, bandText, board, counts, deepseekEffort, forgetForeign, LIMITS, MAX_TASKS, noteLine, normalizeTasks, parseModeArgs, requestRender, resetBoard, runDeepseek, STAGGER_MS } from '../hooks/register.mjs'
 
 // These tests must pass under BOTH engines: the CLI (2.1.337) and the one bundled in Claude Desktop
-// (2.1.335, no $.process.open). Run `plugin test` with each claude.exe (see docs/setup/modi.md).
+// (2.1.335, no $.process.open). Run `plugin test` with each claude.exe (see docs/setup/modes.md).
 
 type World = {
   status: string[]
@@ -71,7 +71,7 @@ function stubWorld(on: any, world: Partial<World> = {}) {
 }
 
 const PRESENT = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 100 } }
-const modus = ($: any, args: string) => $.command.run({ command: 'modus', args, ...PRESENT })
+const runMode = ($: any, args: string) => $.command.run({ command: 'mode', args, ...PRESENT })
 
 const spawnInput = (subagentType: string, extra: Record<string, unknown> = {}) => ({
   tool_use_id: 't1',
@@ -88,35 +88,35 @@ const spawnInput = (subagentType: string, extra: Record<string, unknown> = {}) =
 const offerAgent = ($: any, agent: string) =>
   $.agent.offer({ agent, description: 'd', source: 'userSettings', provider: { plugin: 'engine', tier: 'core' } })
 const offerTool = ($: any, extra: Record<string, unknown> = {}) =>
-  $.tool.offer({ tool: 'mcp__modus__deepseek', provider: { plugin: 'modus', tier: 'user' }, for: 'list', ...extra })
+  $.tool.offer({ tool: 'mcp__mode__deepseek', provider: { plugin: 'mode', tier: 'user' }, for: 'list', ...extra })
 
-test('/modus returns nothing (no text in the conversation), sets the status line and a toast', async ($, on) => {
+test('/mode returns nothing (no text in the conversation), sets the status line and a toast', async ($, on) => {
   const calls = stubWorld(on)
-  const set = await modus($, 'haiku')
+  const set = await runMode($, 'haiku')
   expect(set.text).toBeUndefined()
-  expect(calls.status.at(-1)).toBe('Modus: haiku')
-  expect(calls.toast.at(-1)).toBe('Modus: haiku')
-  await modus($, '')
-  expect(calls.toast.at(-1)).toContain('Modus: haiku')
-  expect((await modus($, 'turbo')).text).toBeUndefined()
+  expect(calls.status.at(-1)).toBe('Mode: haiku')
+  expect(calls.toast.at(-1)).toBe('Mode: haiku')
+  await runMode($, '')
+  expect(calls.toast.at(-1)).toContain('Mode: haiku')
+  expect((await runMode($, 'turbo')).text).toBeUndefined()
   expect(calls.toast.at(-1)).toContain('Unknown mode')
-  expect(calls.status.at(-1)).toBe('Modus: haiku')
-  await modus($, 'opus')
-  expect(calls.status.at(-1)).toBe('Modus: opus')
+  expect(calls.status.at(-1)).toBe('Mode: haiku')
+  await runMode($, 'opus')
+  expect(calls.status.at(-1)).toBe('Mode: opus')
 })
 
 test('levels: Claude modes take low..max, deepseek only low|high|max with high as default', async ($, on) => {
   const calls = stubWorld(on)
-  await modus($, 'sonnet xhigh')
-  expect(calls.status.at(-1)).toBe('Modus: sonnet (xhigh)')
-  await modus($, 'deepseek')
-  expect(calls.status.at(-1)).toBe('Modus: deepseek (high)')
-  await modus($, 'deepseek max')
-  expect(calls.status.at(-1)).toBe('Modus: deepseek (max)')
-  await modus($, 'deepseek xhigh')
+  await runMode($, 'sonnet xhigh')
+  expect(calls.status.at(-1)).toBe('Mode: sonnet (xhigh)')
+  await runMode($, 'deepseek')
+  expect(calls.status.at(-1)).toBe('Mode: deepseek (high)')
+  await runMode($, 'deepseek max')
+  expect(calls.status.at(-1)).toBe('Mode: deepseek (max)')
+  await runMode($, 'deepseek xhigh')
   expect(calls.toast.at(-1)).toContain('not valid for mode deepseek')
-  expect(calls.status.at(-1)).toBe('Modus: deepseek (max)')
-  await modus($, 'standard bogus')
+  expect(calls.status.at(-1)).toBe('Mode: deepseek (max)')
+  await runMode($, 'standard bogus')
   expect(calls.toast.at(-1)).toContain('not valid')
   expect(parseModeArgs('ds-explore low')).toEqual({ mode: 'ds-explore', level: 'low' })
   expect(parseModeArgs('ds-implement xhigh')).toEqual({ mode: 'ds-implement', level: 'xhigh' })
@@ -129,36 +129,36 @@ test('levels: Claude modes take low..max, deepseek only low|high|max with high a
 test('mix is gone: no alias, no second names', async ($, on) => {
   const calls = stubWorld(on)
   expect((parseModeArgs('mix') as any).error).toContain('Unknown mode')
-  await modus($, 'mix')
+  await runMode($, 'mix')
   expect(calls.toast.at(-1)).toContain('Unknown mode')
   expect(calls.toast.at(-1)).toContain('Choices: standard, sonnet, haiku, opus, deepseek, ds-explore, ds-implement')
   expect(calls.status.length).toBe(0)
 })
 
-test('agent.spawn sets the model per mode and berater stays opus', async ($, on) => {
+test('agent.spawn sets the model per mode and consultant stays opus', async ($, on) => {
   const calls = stubWorld(on)
   on('agent.spawn', ($: any, e: any) => ({ model: e.model ?? 'engine-default', agentId: `a-${e.subagentType}` }))
 
   expect((await $.agent.spawn(spawnInput('Explore'))).model).toBe('engine-default')
-  expect((await $.agent.spawn(spawnInput('berater'))).model).toBe('opus')
+  expect((await $.agent.spawn(spawnInput('consultant'))).model).toBe('opus')
 
-  await modus($, 'haiku')
+  await runMode($, 'haiku')
   expect((await $.agent.spawn(spawnInput('implementer'))).model).toBe('haiku')
-  expect((await $.agent.spawn(spawnInput('berater'))).model).toBe('opus')
+  expect((await $.agent.spawn(spawnInput('consultant'))).model).toBe('opus')
 
-  await modus($, 'sonnet')
+  await runMode($, 'sonnet')
   expect((await $.agent.spawn(spawnInput('Explore'))).model).toBe('sonnet')
   expect(calls.log.at(-1)).toBe('Explore -> sonnet')
 
-  await modus($, 'opus')
+  await runMode($, 'opus')
   expect((await $.agent.spawn(spawnInput('Explore'))).model).toBe('opus')
   expect((await $.agent.spawn(spawnInput('reviewer'))).model).toBe('opus')
 
-  await modus($, 'ds-explore')
+  await runMode($, 'ds-explore')
   expect((await $.agent.spawn(spawnInput('implementer'))).model).toBe('sonnet')
   expect((await $.agent.spawn(spawnInput('reviewer'))).model).toBe('engine-default')
 
-  await modus($, 'ds-implement')
+  await runMode($, 'ds-implement')
   expect((await $.agent.spawn(spawnInput('Explore'))).model).toBe('sonnet')
   expect((await $.agent.spawn(spawnInput('reviewer'))).model).toBe('engine-default')
 })
@@ -176,64 +176,64 @@ test('tool.call on Agent sets model and effort per mode and level', async ($, on
   expect(seen.at(-1).model).toBeUndefined()
   expect(seen.at(-1).effort).toBeUndefined()
 
-  await modus($, 'haiku')
+  await runMode($, 'haiku')
   await call('Explore')
   expect(seen.at(-1).model).toBe('haiku')
   expect(seen.at(-1).effort).toBe('medium')
   await call('implementer')
   expect(seen.at(-1).effort).toBe('high')
-  await call('berater')
+  await call('consultant')
   expect(seen.at(-1).model).toBe('opus')
   expect(seen.at(-1).effort).toBeUndefined()
 
-  await modus($, 'sonnet')
+  await runMode($, 'sonnet')
   await call('reviewer')
   expect(seen.at(-1).model).toBe('sonnet')
   expect(seen.at(-1).effort).toBe('medium')
 
-  await modus($, 'sonnet max')
+  await runMode($, 'sonnet max')
   await call('reviewer')
   expect(seen.at(-1).model).toBe('sonnet')
   expect(seen.at(-1).effort).toBe('max')
-  await call('berater')
+  await call('consultant')
   expect(seen.at(-1).model).toBe('opus')
   expect(seen.at(-1).effort).toBeUndefined()
 
-  // opus without a level: every helper medium (berater stays free)
-  await modus($, 'opus')
+  // opus without a level: every helper medium (consultant stays free)
+  await runMode($, 'opus')
   await call('Explore')
   expect(seen.at(-1).model).toBe('opus')
   expect(seen.at(-1).effort).toBe('medium')
   await call('implementer')
   expect(seen.at(-1).effort).toBe('medium')
-  await call('berater')
+  await call('consultant')
   expect(seen.at(-1).effort).toBeUndefined()
 
-  await modus($, 'opus xhigh')
+  await runMode($, 'opus xhigh')
   await call('Explore')
   expect(seen.at(-1).model).toBe('opus')
   expect(seen.at(-1).effort).toBe('xhigh')
 
-  await modus($, 'standard low')
+  await runMode($, 'standard low')
   await call('Explore')
   expect(seen.at(-1).model).toBeUndefined()
   expect(seen.at(-1).effort).toBe('low')
 
-  await modus($, 'ds-explore')
+  await runMode($, 'ds-explore')
   await call('implementer')
   expect(seen.at(-1).model).toBe('sonnet')
   expect(seen.at(-1).effort).toBe('medium')
 
-  await modus($, 'ds-implement')
+  await runMode($, 'ds-implement')
   await call('Explore')
   expect(seen.at(-1).model).toBe('sonnet')
   expect(seen.at(-1).effort).toBe('medium')
-  await modus($, 'ds-implement high')
+  await runMode($, 'ds-implement high')
   await call('Explore')
   expect(seen.at(-1).effort).toBe('high')
 
   // The level of mode deepseek is the worker's: Claude helpers keep their own.
-  await modus($, 'deepseek max')
+  await runMode($, 'deepseek max')
   await call('reviewer')
   expect(seen.at(-1).effort).toBeUndefined()
 })
@@ -245,22 +245,22 @@ test('the deepseek tool is always in the list, never changes it, and is refused 
     reached++
     return { result: 'ran' }
   })
-  const call = () => $.tool.call({ tool: 'mcp__modus__deepseek', project: 'C:\\p', task: 't', readonly: true } as any)
+  const call = () => $.tool.call({ tool: 'mcp__mode__deepseek', project: 'C:\\p', task: 't', readonly: true } as any)
   expect((await offerAgent($, 'Explore')).isOffered).toBe(true)
   for (const mode of ['standard', 'deepseek', 'ds-explore', 'ds-implement', 'sonnet', 'deepseek']) {
-    await modus($, mode)
+    await runMode($, mode)
     const offer = await offerTool($)
     expect(offer.isOffered).toBe(true)
     expect(offer.breakPromptCache).toBeUndefined()
     expect((await offerTool($, { agentId: 'sub1', subagentType: 'reviewer' })).isOffered).toBe(false)
   }
-  await modus($, 'standard')
+  await runMode($, 'standard')
   expect((await call()).deny).toContain('only in the modes deepseek, ds-explore, ds-implement')
-  await modus($, 'sonnet')
+  await runMode($, 'sonnet')
   expect((await call()).deny).toContain('only in the modes deepseek, ds-explore, ds-implement')
   expect(reached).toBe(0)
   for (const mode of ['ds-explore', 'ds-implement', 'deepseek']) {
-    await modus($, mode)
+    await runMode($, mode)
     expect((await call()).deny).toBeUndefined()
   }
   expect(reached).toBe(3)
@@ -268,7 +268,7 @@ test('the deepseek tool is always in the list, never changes it, and is refused 
 
 test('no mode change invalidates the tool list', async ($, on) => {
   const calls = stubWorld(on)
-  for (const mode of ['deepseek', 'standard', 'ds-explore', 'ds-implement', 'haiku', 'deepseek high', 'standard']) await modus($, mode)
+  for (const mode of ['deepseek', 'standard', 'ds-explore', 'ds-implement', 'haiku', 'deepseek high', 'standard']) await runMode($, mode)
   expect(calls.invalidated.filter((event) => event === 'tool.offer')).toEqual([])
 })
 
@@ -276,24 +276,24 @@ test('the DeepSeek modes hide agents; a hidden agent called anyway is denied', a
   stubWorld(on)
   on('agent.spawn', ($: any, e: any) => ({ model: e.model ?? 'engine-default', agentId: `a-${e.subagentType}` }))
   expect((await offerAgent($, 'Explore')).isOffered).toBe(true)
-  await modus($, 'deepseek')
+  await runMode($, 'deepseek')
   expect((await offerAgent($, 'Explore')).isOffered).toBe(false)
   expect((await offerAgent($, 'implementer')).isOffered).toBe(false)
   expect((await offerAgent($, 'reviewer')).isOffered).toBe(true)
-  expect((await $.agent.spawn(spawnInput('Explore'))).deny).toContain('mcp__modus__deepseek')
+  expect((await $.agent.spawn(spawnInput('Explore'))).deny).toContain('mcp__mode__deepseek')
   expect((await $.agent.spawn(spawnInput('reviewer'))).deny).toBeUndefined()
-  await modus($, 'ds-explore')
+  await runMode($, 'ds-explore')
   expect((await offerAgent($, 'Explore')).isOffered).toBe(false)
   expect((await offerAgent($, 'implementer')).isOffered).toBe(true)
   expect((await $.agent.spawn(spawnInput('implementer'))).deny).toBeUndefined()
-  expect((await $.agent.spawn(spawnInput('Explore'))).deny).toContain('mcp__modus__deepseek')
-  await modus($, 'ds-implement')
+  expect((await $.agent.spawn(spawnInput('Explore'))).deny).toContain('mcp__mode__deepseek')
+  await runMode($, 'ds-implement')
   expect((await offerAgent($, 'Explore')).isOffered).toBe(true)
   expect((await offerAgent($, 'implementer')).isOffered).toBe(false)
   expect((await offerAgent($, 'reviewer')).isOffered).toBe(true)
   expect((await $.agent.spawn(spawnInput('Explore'))).deny).toBeUndefined()
-  expect((await $.agent.spawn(spawnInput('implementer'))).deny).toContain('mcp__modus__deepseek')
-  await modus($, 'standard')
+  expect((await $.agent.spawn(spawnInput('implementer'))).deny).toContain('mcp__mode__deepseek')
+  await runMode($, 'standard')
   expect((await $.agent.spawn(spawnInput('Explore'))).deny).toBeUndefined()
 })
 
@@ -308,15 +308,15 @@ test('the main agent hears of a mode change once, through prompt.submit context,
 
   await submit('first')
   expect(contexts.at(-1)).toBeUndefined()
-  await modus($, 'deepseek max')
+  await runMode($, 'deepseek max')
   await submit('second')
   expect(contexts.at(-1)?.length).toBe(1)
   expect(contexts.at(-1)?.[0]).toContain('deepseek (max)')
-  expect(contexts.at(-1)?.[0]).toContain('mcp__modus__deepseek')
+  expect(contexts.at(-1)?.[0]).toContain('mcp__mode__deepseek')
   await submit('third')
   expect(contexts.at(-1)).toBeUndefined()
   // a slash command's prompt passes untouched and the note waits for the next real prompt
-  await modus($, 'standard')
+  await runMode($, 'standard')
   await submit('/context', { command: { name: 'context', args: '' } })
   expect(contexts.at(-1)).toBeUndefined()
   await submit('fourth')
@@ -326,7 +326,7 @@ test('the main agent hears of a mode change once, through prompt.submit context,
   // the status line is set again at every prompt (it was lost after a rewind)
   calls.status.length = 0
   await submit('sixth')
-  expect(calls.status.at(-1)).toBe('Modus: standard')
+  expect(calls.status.at(-1)).toBe('Mode: standard')
 })
 
 test('rewind: mode and note come back with the transcript state, the store never overrules it', async ($, on) => {
@@ -336,7 +336,7 @@ test('rewind: mode and note come back with the transcript state, the store never
     contexts.push(e.context)
     return { text: e.text, context: e.context }
   })
-  await modus($, 'haiku')
+  await runMode($, 'haiku')
   const afterChange = new Map(calls.state) // the state a rewind to "mode set, head not told yet" puts back
   await $.prompt.submit({ text: 'a' } as any)
   expect(contexts.at(-1)?.length).toBe(1)
@@ -346,12 +346,12 @@ test('rewind: mode and note come back with the transcript state, the store never
   calls.state.clear()
   for (const [key, value] of afterChange) calls.state.set(key, value)
   await $.prompt.submit({ text: 'b' } as any)
-  expect(calls.status.at(-1)).toBe('Modus: haiku')
+  expect(calls.status.at(-1)).toBe('Mode: haiku')
   expect(contexts.at(-1)?.[0]).toContain('"haiku"')
-  // rewind to before the first /modus: no state at all means standard, whatever the store still holds
+  // rewind to before the first /mode: no state at all means standard, whatever the store still holds
   calls.state.clear()
   await $.prompt.submit({ text: 'c' } as any)
-  expect(calls.status.at(-1)).toBe('Modus: standard')
+  expect(calls.status.at(-1)).toBe('Mode: standard')
   expect(contexts.at(-1)).toBeUndefined()
 })
 
@@ -384,12 +384,12 @@ test('afterSwap: the mode shows at once and is marked untold; no state at all me
   world.state.set('mode', { mode: 'opus', level: 'high' })
   world.state.set('announced', 'opus|high')
   await afterSwap(world.$)
-  expect(world.status.at(-1)).toBe('Modus: opus (high)')
+  expect(world.status.at(-1)).toBe('Mode: opus (high)')
   expect(world.state.get('announced')).toBe('')
-  // rewound to before the first /modus: no state at all
+  // rewound to before the first /mode: no state at all
   world.state.clear()
   await afterSwap(world.$)
-  expect(world.status.at(-1)).toBe('Modus: standard')
+  expect(world.status.at(-1)).toBe('Mode: standard')
   expect(world.state.get('announced')).toBe('')
 })
 
@@ -398,7 +398,7 @@ test('reassertStatus sets the line again (no state = standard) and leaves the an
   const world = swapWorld()
   world.state.set('announced', 'opus|high')
   await reassertStatus(world.$)
-  expect(world.status.at(-1)).toBe('Modus: standard')
+  expect(world.status.at(-1)).toBe('Mode: standard')
   expect(world.state.get('announced')).toBe('opus|high')
 })
 
@@ -406,7 +406,7 @@ test('afterSwap in a DeepSeek session shows the DeepSeek line', async () => {
   const world = swapWorld({ ANTHROPIC_BASE_URL: 'https://api.deepseek.com/anthropic' })
   forgetForeign()
   await afterSwap(world.$)
-  expect(world.status.at(-1)).toBe('Modus: DeepSeek-Sitzung')
+  expect(world.status.at(-1)).toBe('Mode: DeepSeek session')
   forgetForeign()
 })
 
@@ -417,7 +417,7 @@ test('a mode marked untold is told to the head once, standard included', async (
     contexts.push(e.context)
     return { text: e.text, context: e.context }
   })
-  await modus($, 'sonnet')
+  await runMode($, 'sonnet')
   await $.prompt.submit({ text: 'a' } as any)
   await $.prompt.submit({ text: 'b' } as any)
   expect(contexts.at(-1)).toBeUndefined()
@@ -432,7 +432,7 @@ test('a vetoed swap or compaction passes through the mod (hooks are registered o
   const calls = stubWorld(on)
   on('session.load', () => ({ skip: 'on hold' }))
   on('session.compact', () => ({ skip: 'off' }))
-  await modus($, 'sonnet')
+  await runMode($, 'sonnet')
   calls.status.length = 0
   expect(await $.session.load({ messages: [] })).toEqual({ skip: 'on hold' })
   expect(await $.session.compact({ trigger: 'manual', messages: [{ role: 'user', text: 's', toolUses: [] }] })).toEqual({ skip: 'off' })
@@ -442,16 +442,16 @@ test('a vetoed swap or compaction passes through the mod (hooks are registered o
 test('where $.state cannot answer, the store keeps the mode', async ($, on) => {
   const calls = stubWorld(on)
   calls.stateBroken = true
-  await modus($, 'opus high')
-  expect(calls.status.at(-1)).toBe('Modus: opus (high)')
+  await runMode($, 'opus high')
+  expect(calls.status.at(-1)).toBe('Mode: opus (high)')
   await $.prompt.submit({ text: 'x' } as any).catch(() => undefined)
-  expect(calls.status.at(-1)).toBe('Modus: opus (high)')
+  expect(calls.status.at(-1)).toBe('Mode: opus (high)')
 })
 
 test('two deepseek calls at once: the second is refused, not started (the engine runs calls one after the other anyway)', async ($, on) => {
   stubWorld(on)
   const worker = fakeWorkers(on, { result: 'RESULT: ok | test=skipped | steps=7', code: 0 })
-  const call = () => $.tool.run({ tool: 'mcp__modus__deepseek', project: 'C:\\p', task: 't', readonly: true, name: 'j' } as any)
+  const call = () => $.tool.run({ tool: 'mcp__mode__deepseek', project: 'C:\\p', task: 't', readonly: true, name: 'j' } as any)
   const first = call()
   const second: any = await call()
   expect(second.isError).toBe(true)
@@ -465,11 +465,11 @@ test('two deepseek calls at once: the second is refused, not started (the engine
 test('a subagent resumed after a mode change is refused', async ($, on) => {
   stubWorld(on)
   on('agent.spawn', ($: any, e: any) => ({ model: e.model ?? 'engine-default', agentId: e.resume?.agentId ?? 'a1' }))
-  await modus($, 'haiku')
+  await runMode($, 'haiku')
   await $.agent.spawn(spawnInput('implementer'))
   const same = await $.agent.spawn(spawnInput('implementer', { resume: { agentId: 'a1' } }))
   expect(same.deny).toBeUndefined()
-  await modus($, 'sonnet')
+  await runMode($, 'sonnet')
   const changed = await $.agent.spawn(spawnInput('implementer', { resume: { agentId: 'a1' } }))
   expect(changed.deny).toContain('mode is now "sonnet|"')
 })
@@ -481,20 +481,20 @@ test('a DeepSeek session: status says so, the DeepSeek modes add nothing, no too
     contexts.push(e.context)
     return { text: e.text, context: e.context }
   })
-  await modus($, 'ds-implement')
-  expect(calls.toast.at(-1)).toContain('DeepSeek-Sitzung')
-  expect(calls.status.every((line) => line === 'Modus: DeepSeek-Sitzung')).toBe(true)
+  await runMode($, 'ds-implement')
+  expect(calls.toast.at(-1)).toContain('Mode: DeepSeek session')
+  expect(calls.status.every((line) => line === 'Mode: DeepSeek session')).toBe(true)
   expect((await offerTool($)).isOffered).toBe(false)
   expect((await offerAgent($, 'Explore')).isOffered).toBe(true)
   await $.prompt.submit({ text: 'x' } as any)
   expect(contexts.at(-1)).toBeUndefined()
-  await modus($, '')
-  expect(calls.toast.at(-1)).toContain('DeepSeek-Sitzung')
+  await runMode($, '')
+  expect(calls.toast.at(-1)).toContain('Mode: DeepSeek session')
 })
 
 test('no Anthropic credential counts as a foreign session too', async ($, on) => {
   stubWorld(on, { auth: null })
-  await modus($, 'deepseek')
+  await runMode($, 'deepseek')
   expect((await offerTool($)).isOffered).toBe(false)
 })
 
@@ -502,10 +502,10 @@ test('session start writes the engine version, effort variable and surface to th
   const calls = stubWorld(on, { env: { USERPROFILE: 'C:\\Users\\x', CLAUDE_CODE_EFFORT_LEVEL: 'max' } })
   on('session.start', () => ({ cwd: 'C:\\p' }))
   await $.session.start({ cwd: 'C:\\p', source: 'startup' } as any)
-  const written = Object.entries(calls.files).find(([path]) => path.endsWith('modus-engine.txt'))
+  const written = Object.entries(calls.files).find(([path]) => path.endsWith('mode-engine.txt'))
   expect(written?.[1]).toContain('engine=2.1.335')
   expect(written?.[1]).toContain('effort_env=max')
-  expect(calls.status.at(-1)).toBe('Modus: standard')
+  expect(calls.status.at(-1)).toBe('Mode: standard')
 })
 
 test('normalizeTasks: the old single form, tasks with defaults, and the refusals', () => {
@@ -558,7 +558,7 @@ const PANE = { component: 'Pane' as const, requestId: 'deepseek-log', props: { t
 
 async function mountWhen($: any, surface: string, text: RegExp) {
   for (let i = 0; i < 200; i++) {
-    const ui = await $.ui.mount({ plugin: 'modus', surface, ...BAND })
+    const ui = await $.ui.mount({ plugin: 'mode', surface, ...BAND })
     if (await ui.find({ type: 'Text', text })) return ui
     await ui.unmount()
   }
@@ -683,7 +683,7 @@ function handMade$(fake: ReturnType<typeof makeFake>) {
   return { $, state }
 }
 
-const callTool = ($: any, input: Record<string, unknown>) => $.tool.run({ tool: 'mcp__modus__deepseek', project: 'C:\\p', ...input } as any)
+const callTool = ($: any, input: Record<string, unknown>) => $.tool.run({ tool: 'mcp__mode__deepseek', project: 'C:\\p', ...input } as any)
 const jobs = (n: number, extra: Record<string, unknown> = {}) => Array.from({ length: n }, (_, i) => ({ name: `j${i + 1}`, task: `task ${i + 1}`, readonly: true, ...extra }))
 const settle = async () => {
   for (let i = 0; i < 400; i++) await Promise.resolve()
@@ -721,7 +721,7 @@ test('one call with five read jobs starts them all at once and answers one line 
   expect(worker.cleanups.length).toBe(0)
   expect(calls.log.filter((line) => line.startsWith('DeepSeek')).length).toBe(2)
   expect(calls.log.some((line) => line.includes('Read: j'))).toBe(false)
-  const idle = await $.ui.mount({ plugin: 'modus', surface: 'desktop', ...BAND })
+  const idle = await $.ui.mount({ plugin: 'mode', surface: 'desktop', ...BAND })
   expect(await idle.find({ type: 'Text', text: /DeepSeek:/ })).toBeUndefined()
 })
 
@@ -866,7 +866,7 @@ test('the pane has one line per job and exactly one detail log, read from the lo
   const pane = async (text: RegExp) => {
     for (let i = 0; i < 100; i++) {
       await $.command.run({ command: 'deepseek-log', args: '', ...PRESENT })
-      const ui = await $.ui.mount({ plugin: 'modus', surface: 'desktop', ...PANE })
+      const ui = await $.ui.mount({ plugin: 'mode', surface: 'desktop', ...PANE })
       if (await ui.find({ type: 'Text', text })) return ui
       await ui.unmount()
     }
@@ -931,7 +931,7 @@ test('the deepseek tool takes tasks, needs only the project, and its text names 
 test('the worker gets the DeepSeek level of the mode (-Effort)', async ($, on) => {
   stubWorld(on)
   const worker = fakeWorkers(on)
-  await modus($, 'deepseek max')
+  await runMode($, 'deepseek max')
   const running = callTool($, { task: 't', readonly: true, name: 'j' })
   worker.release()
   await running

@@ -185,11 +185,16 @@ if ($files.Count -gt 0) {
         }
         if ($binaryExtensions -contains $_.Extension.ToLowerInvariant()) { $script:skippedBinary++; return }
         if ($_.Length -gt $maxBytes) { $script:skippedSize++; return }
+        # only the names that occur anywhere in the file are tried line by line
+        $lines = @(Get-Content -LiteralPath $_.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)
+        $text = $lines -join "`n"
+        $present = @(foreach ($n in $names) { if ($n.Rule.IsMatch($text)) { $n } })
+        if ($present.Count -eq 0) { return }
         $lineNo = 0
-        foreach ($line in (Get-Content -LiteralPath $_.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)) {
+        foreach ($line in $lines) {
             $lineNo++
             if ($line.Length -eq 0) { continue }
-            foreach ($n in $names) {
+            foreach ($n in $present) {
                 if ($n.Rule.IsMatch($line)) {
                     Add-Hit ($rel + ':' + $lineNo) $n.Index $n.Value.Length
                 }

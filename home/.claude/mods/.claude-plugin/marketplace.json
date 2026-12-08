@@ -3,8 +3,8 @@
   "owner": { "name": "owner" },
   "plugins": [
     {
-      "name": "modus",
-      "source": "./modus",
+      "name": "mode",
+      "source": "./mode",
       "description": "Model modes for subagents (standard, sonnet, haiku, deepseek) plus a DeepSeek worker tool."
     }
   ]

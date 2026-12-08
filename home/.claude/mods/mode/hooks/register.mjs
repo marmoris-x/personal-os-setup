@@ -1,4 +1,4 @@
-// modus: model modes for subagents (SETUP-PLAN section 15).
+// mode: model modes for subagents (SETUP-PLAN section 15).
 // Event and API names verified against claude-code.d.ts of BOTH Claude Code v2.1.335 (the engine
 // bundled in Claude Desktop 18.35363.2, measured with its own claude.exe) and v2.1.337 (CLI)
 // (anthropics/claude-code, mods/types/claude-code.d.ts). Differences that matter: v2.1.335 has no
@@ -11,8 +11,8 @@ export const LEVELS = ['low', 'medium', 'high', 'xhigh', 'max']
 // DeepSeek knows three thinking levels only (medium and xhigh would both be "high").
 export const DS_LEVELS = ['low', 'high', 'max']
 export const DS_DEFAULT = 'high'
-export const ADVISER = 'berater'
-export const DEEPSEEK_TOOL = 'mcp__modus__deepseek'
+export const ADVISER = 'consultant'
+export const DEEPSEEK_TOOL = 'mcp__mode__deepseek'
 // Modes in which the main agent may use the deepseek tool. The tool itself is always in the tool
 // list (a changing list would break the prompt cache); a call outside these modes is refused.
 export const DEEPSEEK_MODES = ['deepseek', 'ds-explore', 'ds-implement']
@@ -20,8 +20,8 @@ export const DEEPSEEK_MODES = ['deepseek', 'ds-explore', 'ds-implement']
 export const DEFERRED_TOOLS = /^mcp__(visualize|terminal)__/
 export const LOG_PANE = 'deepseek-log'
 
-const STATUS_PREFIX = 'Modus: '
-const FOREIGN_STATUS = 'Modus: DeepSeek-Sitzung'
+const STATUS_PREFIX = 'Mode: '
+const FOREIGN_STATUS = 'Mode: DeepSeek session'
 const NAME_PATTERN = /^[A-Za-z0-9_-]{1,40}$/
 const STEP_LINE = /^\[ds (\d+:\d\d)\] step\s+(\d+)\s+(.*)$/
 const CLEANUP_LINE = /^\[ds\] cleanup-info worktree=(.*?) branch=(\S*) pid=(\d+)$/
@@ -68,12 +68,12 @@ export function deepseekEffort(mode, level) {
   return DS_DEFAULT
 }
 
-// "/modus <mode> [level]" -> { mode, level } or { error }.
+// "/mode <mode> [level]" -> { mode, level } or { error }.
 export function parseModeArgs(text) {
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const [mode, level, extra] = words
   if (!MODES.includes(mode)) return { error: `Unknown mode "${oneLine(mode ?? '', 40)}". Choices: ${MODES.join(', ')}` }
-  if (extra !== undefined) return { error: 'Use: /modus <mode> [level]' }
+  if (extra !== undefined) return { error: 'Use: /mode <mode> [level]' }
   if (level === undefined) return { mode, level: '' }
   const allowed = mode === 'deepseek' ? DS_LEVELS : LEVELS
   if (!allowed.includes(level)) return { error: `Level "${oneLine(level, 20)}" is not valid for mode ${mode}. Choices: ${allowed.join(', ')}` }
@@ -87,17 +87,17 @@ export function statusLine(mode, level) {
 
 // The one-time note the main agent gets when the mode changed (added to the next prompt).
 export function modeNote(mode, level) {
-  const lines = [`[modus] The subagent mode is now "${statusLine(mode, level).slice(STATUS_PREFIX.length)}". This is a setting of the user, not a request.`]
+  const lines = [`[mode] The subagent mode is now "${statusLine(mode, level).slice(STATUS_PREFIX.length)}". This is a setting of the user, not a request.`]
   const effort = level ? ` Every helper runs at thinking level ${level}.` : ''
   if (mode === 'standard') lines.push(`Subagents use the model and level of their agent files.${effort} The deepseek tool is not to be used.`)
   else if (mode === 'sonnet') lines.push(`Every subagent runs on Sonnet.${effort || ' Thinking level medium.'} The deepseek tool is not to be used.`)
   else if (mode === 'haiku') lines.push(`Every subagent runs on Haiku.${effort || ' Thinking level medium (Explore) or high (others).'} The deepseek tool is not to be used.`)
   else if (mode === 'opus') lines.push(`Every subagent runs on Opus.${effort || ' Thinking level medium.'} The deepseek tool is not to be used.`)
-  else if (mode === 'deepseek') lines.push(`The agents Explore and implementer are not available. Use the tool mcp__modus__deepseek instead (readonly=true for searching and reading, otherwise it works in a worktree and leaves patch.diff). Its thinking level is ${deepseekEffort(mode, level)}. Use only this tool for the worker, not the Bash route.`)
-  else if (mode === 'ds-explore') lines.push(`The agent Explore is not available: use mcp__modus__deepseek with readonly=true to search and read. implementer runs on Sonnet.${effort || ' Thinking level medium.'} The DeepSeek thinking level is ${deepseekEffort(mode, level)}. Use only the tool for the DeepSeek worker, not the Bash route.`)
-  else lines.push(`The agent implementer is not available: use mcp__modus__deepseek (write mode: it works in a worktree, runs your test_command and leaves patch.diff) to build. Explore runs on Sonnet.${effort || ' Thinking level medium.'} The DeepSeek thinking level is ${deepseekEffort(mode, level)}. Use only the tool for the DeepSeek worker, not the Bash route.`)
+  else if (mode === 'deepseek') lines.push(`The agents Explore and implementer are not available. Use the tool mcp__mode__deepseek instead (readonly=true for searching and reading, otherwise it works in a worktree and leaves patch.diff). Its thinking level is ${deepseekEffort(mode, level)}. Use only this tool for the worker, not the Bash route.`)
+  else if (mode === 'ds-explore') lines.push(`The agent Explore is not available: use mcp__mode__deepseek with readonly=true to search and read. implementer runs on Sonnet.${effort || ' Thinking level medium.'} The DeepSeek thinking level is ${deepseekEffort(mode, level)}. Use only the tool for the DeepSeek worker, not the Bash route.`)
+  else lines.push(`The agent implementer is not available: use mcp__mode__deepseek (write mode: it works in a worktree, runs your test_command and leaves patch.diff) to build. Explore runs on Sonnet.${effort || ' Thinking level medium.'} The DeepSeek thinking level is ${deepseekEffort(mode, level)}. Use only the tool for the DeepSeek worker, not the Bash route.`)
   if (DEEPSEEK_MODES.includes(mode)) lines.push('Several DeepSeek jobs go into ONE call of the tool ("tasks"): they then run at the same time; separate calls run one after the other.')
-  lines.push('The agent "berater" always runs on Opus in every mode.')
+  lines.push('The agent "consultant" always runs on Opus in every mode.')
   return lines.join(' ')
 }
 
@@ -138,7 +138,7 @@ async function isForeign($) {
 async function readRecord($) {
   let saved
   try {
-    saved = (await $.state.get({ plugin: 'modus', key: 'mode' })).value
+    saved = (await $.state.get({ plugin: 'mode', key: 'mode' })).value
   } catch {
     saved = await $.store.get(`mode:${await $.session.id()}`)
   }
@@ -149,7 +149,7 @@ async function readRecord($) {
 
 async function writeRecord($, record) {
   try {
-    await $.state.set({ plugin: 'modus', key: 'mode' }, record, { lasts: 'transcript' })
+    await $.state.set({ plugin: 'mode', key: 'mode' }, record, { lasts: 'transcript' })
   } catch {
     // the store below still holds it
   }
@@ -159,7 +159,7 @@ async function writeRecord($, record) {
 async function readAnnounced($) {
   let saved
   try {
-    saved = (await $.state.get({ plugin: 'modus', key: 'announced' })).value
+    saved = (await $.state.get({ plugin: 'mode', key: 'announced' })).value
   } catch {
     saved = await $.store.get(`announced:${await $.session.id()}`)
   }
@@ -168,7 +168,7 @@ async function readAnnounced($) {
 
 async function writeAnnounced($, key) {
   try {
-    await $.state.set({ plugin: 'modus', key: 'announced' }, key, { lasts: 'transcript' })
+    await $.state.set({ plugin: 'mode', key: 'announced' }, key, { lasts: 'transcript' })
   } catch {
     // the store below still holds it
   }
@@ -420,10 +420,10 @@ async function startReaper($, script, project, names, since) {
   const argv = ['pwsh', '-NoProfile', '-File', script, '-StartReaper', `-Project:${project}`, `-NameList:${names.join(',')}`, `-Since:${since}`]
   try {
     const done = await $.process.run(argv, { timeoutMs: 30000 })
-    $.ui.log(`modus reaper: ${oneLine(done.stdout, 160)}`, { to: 'debug' })
+    $.ui.log(`mode reaper: ${oneLine(done.stdout, 160)}`, { to: 'debug' })
     return done.exitCode === 0
   } catch (err) {
-    $.ui.log(`modus reaper could not start: ${oneLine(err, 200)}`, { to: 'debug' })
+    $.ui.log(`mode reaper could not start: ${oneLine(err, 200)}`, { to: 'debug' })
     return false
   }
 }
@@ -437,7 +437,7 @@ async function writeTaskFile($, name, task) {
     await $.fs.write(path, task)
     return path
   } catch (err) {
-    $.ui.log(`modus: the order file could not be written (${oneLine(err, 120)}); the order goes through the command line`, { to: 'debug' })
+    $.ui.log(`mode: the order file could not be written (${oneLine(err, 120)}); the order goes through the command line`, { to: 'debug' })
     return ''
   }
 }
@@ -765,10 +765,10 @@ async function noteEngine($) {
     const effort = (await $.env.get('CLAUDE_CODE_EFFORT_LEVEL')) || '(unset)'
     const surface = await $.session.surface().catch(() => null)
     const line = `${new Date(await $.clock.now()).toISOString()} engine=${v.version} base=${v.base ?? ''} built=${v.builtAt ?? ''} surface=${JSON.stringify(surface)} effort_env=${effort} session=${await $.session.id()}`
-    $.ui.log(`modus engine ${v.version}`, { to: 'debug' })
-    await $.fs.write(`${await configBase($)}\\state\\modus-engine.txt`, `${line}\n`)
+    $.ui.log(`mode engine ${v.version}`, { to: 'debug' })
+    await $.fs.write(`${await configBase($)}\\state\\mode-engine.txt`, `${line}\n`)
   } catch (err) {
-    $.ui.log(`modus engine note failed: ${oneLine(err, 160)}`, { to: 'debug' })
+    $.ui.log(`mode engine note failed: ${oneLine(err, 160)}`, { to: 'debug' })
   }
 }
 
@@ -784,13 +784,13 @@ export async function afterSwap($) {
   try {
     await writeAnnounced($, '')
   } catch (err) {
-    $.ui.log(`modus: could not mark the mode as untold (${oneLine(err, 120)})`, { to: 'debug' })
+    $.ui.log(`mode: could not mark the mode as untold (${oneLine(err, 120)})`, { to: 'debug' })
   }
   $.ui.status(await statusText($))
 }
 
-// TEMPORARY measurement (Teil D point 3): with the flag file state\modus-trace.flag present at session start, the
-// names of the session events are written to state\modus-trace.txt, so a rewind in Desktop shows which event it raises.
+// TEMPORARY measurement (Teil D point 3): with the flag file state\mode-trace.flag present at session start, the
+// names of the session events are written to state\mode-trace.txt, so a rewind in Desktop shows which event it raises.
 let trace = null
 const TRACE_EVENTS = /^(session\.(start|end|load|compact|stop|state|attach|detach|receive)|prompt\.submit|command\.run|plugin\.|engine\.)/
 let traceFile = ''
@@ -802,7 +802,7 @@ export async function reassertStatus($) {
   try {
     $.ui.status((await isForeign($)) ? FOREIGN_STATUS : await statusText($))
   } catch (err) {
-    $.ui.log(`modus: status line not set (${oneLine(err, 120)})`, { to: 'debug' })
+    $.ui.log(`mode: status line not set (${oneLine(err, 120)})`, { to: 'debug' })
   }
 }
 
@@ -824,14 +824,14 @@ export function register(on) {
   on('session.start', async ($, e, next) => {
     const started = await next(e)
     try {
-      traceFile = `${await configBase($)}\\state\\modus-trace.txt`
-      if (await $.fs.exists(`${await configBase($)}\\state\\modus-trace.flag`)) trace = trace ?? []
+      traceFile = `${await configBase($)}\\state\\mode-trace.txt`
+      if (await $.fs.exists(`${await configBase($)}\\state\\mode-trace.flag`)) trace = trace ?? []
     } catch {
       trace = null
     }
     await $.command.register({
-      name: 'modus',
-      description: `Model mode and thinking level for subagents: /modus ${MODES.join('|')} [${LEVELS.join('|')}]`,
+      name: 'mode',
+      description: `Model mode and thinking level for subagents: /mode ${MODES.join('|')} [${LEVELS.join('|')}]`,
       argumentHint: `${MODES.join('|')} [${LEVELS.join('|')}]`,
       immediate: true,
     })
@@ -881,9 +881,9 @@ export function register(on) {
     return started
   })
 
-  // /modus returns {}: any text would land in the conversation and the model would read it every turn.
+  // /mode returns {}: any text would land in the conversation and the model would read it every turn.
   // The answer is the status line plus a toast; the model hears of a change once, through prompt.submit.
-  on('command.run', { command: 'modus' }, async ($, e) => {
+  on('command.run', { command: 'mode' }, async ($, e) => {
     const foreign = await isForeign($)
     if (!e.args.trim()) {
       $.ui.toast(`${await statusText($)} (choices: ${MODES.join(', ')}; level ${LEVELS.join('|')}, deepseek ${DS_LEVELS.join('|')})`, { timeoutMs: 8000 })
@@ -945,7 +945,7 @@ export function register(on) {
   on('tool.call', { tool: DEEPSEEK_TOOL }, async ($, e, next) => {
     const { mode } = await readMode($)
     if (await isForeign($)) return { deny: 'The deepseek tool is not available in a DeepSeek session.' }
-    if (!DEEPSEEK_MODES.includes(mode)) return { deny: `The deepseek tool works only in the modes ${DEEPSEEK_MODES.join(', ')}; the mode is "${mode}". Use the normal agents (or ask the user to type /modus deepseek).` }
+    if (!DEEPSEEK_MODES.includes(mode)) return { deny: `The deepseek tool works only in the modes ${DEEPSEEK_MODES.join(', ')}; the mode is "${mode}". Use the normal agents (or ask the user to type /mode deepseek).` }
     return next(e)
   })
 
@@ -983,7 +983,7 @@ export function register(on) {
     }
     // Backstop of agent.offer: a hidden agent type that is called anyway is refused here.
     if (!foreign && hiddenAgents(mode).includes(e.subagentType)) {
-      return { deny: `The agent "${e.subagentType}" is not available in mode "${mode}": use the tool mcp__modus__deepseek instead.` }
+      return { deny: `The agent "${e.subagentType}" is not available in mode "${mode}": use the tool mcp__mode__deepseek instead.` }
     }
     const model = foreign ? undefined : modelFor(mode, e.subagentType)
     const answer = await next(model ? { ...e, model } : e)

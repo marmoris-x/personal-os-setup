@@ -5,7 +5,7 @@ This file is **generated** - do not edit it by hand. The source is `setup/platfo
 regenerate with `pwsh setup/tools/generate-docs.ps1`. Acceptance check L fails when this
 file and the map disagree.
 
-- Manifest checksum: `1b63050d445364d0`
+- Manifest checksum: `6d233d817fb5c83d`
 
 ## What each system can do
 
@@ -52,7 +52,7 @@ written next to it. An agent that meets one of these skips the component and say
 | `fetch-starter-sh` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
 | `fetch-starter-cmd` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
 | `fetch-starter-ps1` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
-| `claude-mod-modus` | `files` | `unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths` | `unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths` |
+| `claude-mod-mode` | `files` | `unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths` | `unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths` |
 | `claude-repair-script` | `files` | `unsupported: the script repairs a Windows Claude Code install (winget, registry, AppData)` | `unsupported: the script repairs a Windows Claude Code install (winget, registry, AppData)` |
 | `claude-profiles-template` | `files` | `files` | `files` |
 | `claude-life-os` | `files` | `files` | `files` |

@@ -4,7 +4,7 @@ This file is **generated** - do not edit it by hand. The source is `setup/manife
 regenerate with `pwsh setup/tools/generate-docs.ps1`. `setup/tools/check.ps1` fails when this
 file no longer matches the manifest (`-Check`).
 
-- Manifest checksum: `1b63050d445364d0` (SHA256, first 16 characters)
+- Manifest checksum: `6d233d817fb5c83d` (SHA256, first 16 characters)
 - Manifest version: 1
 
 ## Core (63 of 88)
@@ -89,7 +89,7 @@ file no longer matches the manifest (`-Check`).
 | `fetch-starter-sh` | claude | optional | file/folder to `HOME/.local/bin/fetch` |
 | `fetch-starter-cmd` | claude | optional | file/folder to `HOME/.local/bin/fetch.cmd` |
 | `fetch-starter-ps1` | claude | optional | file/folder to `HOME/.local/bin/fetch.ps1` |
-| `claude-mod-modus` | claude | optional | file/folder to `HOME/.claude/mods` |
+| `claude-mod-mode` | claude | optional | file/folder to `HOME/.claude/mods` |
 | `claude-repair-script` | claude | optional | file/folder to `HOME/.claude/setup/repair-claude-code.ps1` |
 | `claude-other-harnesses` | claude | optional | file/folder to `HOME/.claude/setup/other-harnesses` |
 | `agents-skills` | research | optional | file/folder to `HOME/.agents/skills` |

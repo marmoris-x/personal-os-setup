@@ -163,7 +163,7 @@ components:
     windows: "files"
     macos: "unsupported: the fetch command is set up and tested on Windows only"
     linux: "unsupported: the fetch command is set up and tested on Windows only"
-  claude-mod-modus:
+  claude-mod-mode:
     windows: "files"
     macos: "unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths"
     linux: "unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths"

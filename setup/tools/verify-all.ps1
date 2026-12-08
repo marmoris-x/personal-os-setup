@@ -80,6 +80,9 @@ kept its text - only its letter moved, to P, so the letters of the new checks co
 task's own table.
 
 Usage: pwsh setup/tools/verify-all.ps1
+       pwsh setup/tools/verify-all.ps1 -Quick   the partial check while working: A B E I L W and, as
+       check 5, check.ps1 -Changed (only what the uncommitted changes touch)
+The console shows failures, the log path and the verdict; the log has every block and its seconds.
 Scratch goes to C:\Dev\Temp\folder-structure by default (fingerprints, test targets, red
 fixture); -WorkRoot names the folder of the task at hand, and checks 1, 9, 11 and 12 read their
 evidence - PROGRESS.md, the fingerprint scripts, review-N.md, BERICHT.md - from there. The
@@ -110,7 +113,9 @@ param(
     # check 10 reads the live wiring; a red proof points it at a throw-away home instead
     [string]$HomeRoot = $env:USERPROFILE,
     # empty = the whole acceptance run; otherwise only these check numbers ('5', 'A', ...)
-    [string[]]$Only = @()
+    [string[]]$Only = @(),
+    # the partial check while working: the fast static checks and the tests of the changed files
+    [switch]$Quick
 )
 
 $ErrorActionPreference = 'Stop'
@@ -175,16 +180,26 @@ function Get-WorkRootObjection([string]$Path) {
     return ''
 }
 $script:workRootObjection = Get-WorkRootObjection -Path $WorkRoot
-$isAcceptanceCall = ($Only.Count -eq 0) -and ($HomeRoot -eq $script:realProfile) -and
+if ($Quick -and $Only.Count -eq 0) { $Only = @('5', 'A', 'B', 'E', 'I', 'L', 'W') }
+$isAcceptanceCall = ($Only.Count -eq 0) -and (-not $Quick) -and ($HomeRoot -eq $script:realProfile) -and
                     (-not $script:workRootObjection) -and ($RepoRoot -eq $script:acceptanceRepoRoot) -and
                     ($env:USERPROFILE -eq $script:realProfile) -and ($PSCommandPath -eq $script:selfPath)
-# --- output: failures plus one line per check on the console, everything in the log ----------
-# Owner's order (agent-upgrade-task.md, Part 4.1). A green run used to print 32 blocks of command
-# lines and outputs - a wall of text with two interesting lines in it. Now the console carries one
-# line per check plus the full block of every FAILED check, and the complete output (every block,
-# this header, the tools line and the summary) goes to <WorkRoot>\verify-all.log. `-Verbose`
-# restores the old console output; it is a switch every advanced script already has, so no new
-# name has to be remembered.
+# --- output: failures, the log path and the verdict on the console, everything in the log -----
+# Owner's order (SETUP-PLAN 16.2 B). A failing run that prints a lot loses its end (and with it
+# the log path) in an agent's tool output, so a failed check prints a cut-short block and the
+# whole console stays under 8,000 characters. The complete output - every block, the header,
+# the tools line, the seconds per check and the summary - goes to <WorkRoot>\verify-all.log.
+# `-Verbose` prints everything on the console as well.
+$script:consoleBudget = 6000
+$script:clock = [Diagnostics.Stopwatch]::StartNew()
+$script:mark = 0.0
+function Get-Seconds {
+    $now = $script:clock.Elapsed.TotalSeconds
+    $took = [math]::Round($now - $script:mark, 1)
+    $script:mark = $now
+    return $took
+}
+function Write-Detail([string]$line) { Write-Log $line; if ($script:verboseOutput) { Write-Host $line } }
 $script:verboseOutput = ($VerbosePreference -ne 'SilentlyContinue')
 $script:logPath = Join-Path $WorkRoot 'verify-all.log'
 $script:log = $null
@@ -196,7 +211,7 @@ function Write-Log([string]$line) { if ($null -ne $script:log) { try { $script:l
 function Write-Both([string]$line) { Write-Log $line; Write-Host $line }
 function Close-Log { if ($null -ne $script:log) { try { $script:log.Flush(); $script:log.Close() } catch { }; $script:log = $null } }
 
-if ($isAcceptanceCall) { Write-Both ('Checks: all ' + $script:checkCount + ', live profile, repo root and the work root below (this is the acceptance run)') }
+if ($isAcceptanceCall) { Write-Detail ('Checks: all ' + $script:checkCount + ', live profile, repo root and the work root below (this is the acceptance run)') }
 else {
     $why = New-Object System.Collections.Generic.List[string]
     if ($Only.Count -gt 0) { $why.Add('only ' + ($Only -join ', ')) }
@@ -205,10 +220,10 @@ else {
     if ($RepoRoot -ne $script:acceptanceRepoRoot) { $why.Add('repo root ' + $RepoRoot) }
     if ($env:USERPROFILE -ne $script:realProfile) { $why.Add('USERPROFILE is ' + $env:USERPROFILE + ', the profile of this account is ' + $script:realProfile) }
     if ($PSCommandPath -ne $script:selfPath) { $why.Add('the script is not the repository copy (' + $PSCommandPath + ')') }
-    Write-Both ('Checks: NOT the acceptance run (' + ($why -join '; ') + ')')
+    Write-Detail ('Checks: NOT the acceptance run (' + ($why -join '; ') + ')')
 }
-Write-Both ('Home:   ' + $HomeRoot)
-Write-Both ('Work:   ' + $WorkRoot)
+Write-Detail ('Home:   ' + $HomeRoot)
+Write-Detail ('Work:   ' + $WorkRoot)
 
 # The evidence of checks 2, 3 and 4 comes from programs, and a program is found on PATH: review 9
 # put three .cmd shims in front of the PATH and the checks reported the shims' answers. The
@@ -232,7 +247,7 @@ function Get-ToolReport([string[]]$names) {
 }
 $script:tools = Get-ToolReport @('gh', 'gitleaks', 'trufflehog', 'git')
 $script:toolsOk = ($script:tools.Bad.Count -eq 0)
-Write-Both ('Tools:  ' + $script:tools.Text)
+Write-Detail ('Tools:  ' + $script:tools.Text)
 foreach ($b in $script:tools.Bad) { Write-Both ('        REFUSED: ' + $b) }
 if (-not $script:toolsOk) { Write-Both '        A check whose tool is not the system''s tool cannot certify anything: every check that calls one of them fails.' }
 
@@ -241,38 +256,28 @@ function Add-Result([string]$nr, [string]$name, [string]$cmd, [string]$out, [str
     # happens not to call one. Review 11 measured check 7 and check E passing on refused tools
     # while the header claimed the opposite; the rule lives here once instead of in every check.
     if ($ok -and (-not $script:toolsOk)) { $ok = $false; $out = $out + ' [FAIL: a tool of this run is not the system''s tool - see the Tools line above]' }
-    $script:results.Add([pscustomobject]@{ Nr = $nr; Name = $name; OK = $ok })
+    $took = Get-Seconds
+    $script:results.Add([pscustomobject]@{ Nr = $nr; Name = $name; OK = $ok; Seconds = $took })
     $verdict = if ($ok) { 'PASS' } else { 'FAIL' }
-    # The log gets the whole block, always. The console gets it for a failure, and for a passing
-    # check only when -Verbose asked for the old output.
-    Write-Log ('CHECK {0,2}: {1}' -f $nr, $name)
-    Write-Log ('  Command: ' + $cmd)
-    Write-Log ('  Output:  ' + $out)
-    Write-Log ('  Exit:    ' + $exitCode)
-    Write-Log ('  Result:  ' + $verdict)
-    Write-Log ''
-    if ($script:verboseOutput -or (-not $ok)) {
-        Write-Host ('CHECK {0,2}: {1}' -f $nr, $name)
-        Write-Host ('  Command: ' + $cmd)
-        Write-Host ('  Output:  ' + $out)
-        Write-Host ('  Exit:    ' + $exitCode)
-        Write-Host ('  Result:  ' + $verdict)
-        Write-Host ''
+    # The log (and -Verbose) gets the whole block. Without -Verbose the console shows failures
+    # only, cut short, until the budget is used up; then just the name.
+    foreach ($line in @(('CHECK {0,2}: {1}' -f $nr, $name), ('  Command: ' + $cmd), ('  Output:  ' + $out), ('  Exit:    ' + $exitCode), ('  Result:  ' + $verdict), ('  Seconds: ' + $took), '')) {
+        Write-Detail $line
     }
-    else {
-        Write-Host ('{0,2}  PASS  {1}' -f $nr, $name)
-    }
+    if ($ok -or $script:verboseOutput) { return }
+    $short = ('FAIL {0,2}: {1}' -f $nr, $name)
+    if ($script:consoleBudget -gt 0) { $short += ' | ' + $(if ($out.Length -gt 500) { $out.Substring(0, 500) + ' ...' } else { $out }) + ' | exit ' + $exitCode }
+    $script:consoleBudget -= $short.Length
+    Write-Host $short
 }
 
 # Not a pass and not a failure: the check has nothing to judge yet. Red stays for real problems.
 function Add-Skip([string]$nr, [string]$name, [string]$why) {
     if (-not $script:toolsOk) { Add-Result $nr $name 'gh run list' $why '2' $false; return }
     $script:results.Add([pscustomobject]@{ Nr = $nr; Name = $name; OK = $true; Skipped = $true })
-    Write-Log ('CHECK {0,2}: {1}' -f $nr, $name)
-    Write-Log ('  Output:  ' + $why)
-    Write-Log '  Result:  skipped - needs release run'
-    Write-Log ''
-    Write-Host ('{0,2}  SKIP  {1} (skipped - needs release run)' -f $nr, $name)
+    foreach ($line in @(('CHECK {0,2}: {1}' -f $nr, $name), ('  Output:  ' + $why), '  Result:  skipped - needs release run', ('  Seconds: ' + (Get-Seconds)), '')) {
+        Write-Detail $line
+    }
 }
 
 function Get-RunJobs($id) {
@@ -300,8 +305,47 @@ function Get-ReleaseRuns([string]$sha) {
 
 function Test-Selected([string]$nr) { return (($Only.Count -eq 0) -or ($Only -contains $nr)) }
 
-Write-Both ('== verify-all  ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  Repo: ' + $RepoRoot + ' ==')
-Write-Both ''
+# Two answers are asked for twice (checks 4 and Q, checks 10 and Q): run once, read twice.
+$script:privacyRuns = @{}
+function Get-PrivacyRun([string]$mode) {
+    if (-not $script:privacyRuns.ContainsKey($mode)) {
+        Push-Location $RepoRoot
+        try {
+            $more = @(if ($mode -eq 'history') { '-History' })
+            $out = (& pwsh -NoProfile -File setup/tools/privacy-scan.ps1 @more 2>&1 | Out-String)
+            $script:privacyRuns[$mode] = [pscustomobject]@{ Out = $out; Exit = $LASTEXITCODE }
+        }
+        finally { Pop-Location }
+    }
+    return $script:privacyRuns[$mode]
+}
+$script:archiveSuiteRun = $null
+function Get-ArchiveSuiteRun([string]$suite) {
+    if ($null -eq $script:archiveSuiteRun) {
+        $out = (& pwsh -NoProfile -File $suite 2>&1 | Out-String)
+        $script:archiveSuiteRun = [pscustomobject]@{ Out = $out; Exit = $LASTEXITCODE }
+    }
+    return $script:archiveSuiteRun
+}
+
+Write-Detail ('== verify-all  ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  Repo: ' + $RepoRoot + ' ==')
+Write-Detail ''
+
+# check 5 is by far the longest: it starts now, runs beside the others and is judged at the end
+$script:checkRun = $null
+if (Test-Selected '5') {
+    # a check.ps1 run of its own, with its own render folder and log, so two acceptance runs (or
+    # a reviewer and the worker) cannot delete each other's rendered tree (measured by review 5)
+    $checkWork = Join-Path $WorkRoot ('check-' + $PID)
+    $coLog = Join-Path $WorkRoot ('check-' + $PID + '.log')
+    $script:checkRun = Start-ThreadJob -ArgumentList $RepoRoot, $checkWork, $coLog, ([bool]$Quick) -ScriptBlock {
+        param($root, $work, $log, $quick)
+        Set-Location -LiteralPath $root
+        $more = @(if ($quick) { '-Changed' })
+        $out = (& pwsh -NoProfile -File setup/tools/check.ps1 -WorkDir $work -LogPath $log @more 2>&1 | Out-String)
+        [pscustomobject]@{ Out = $out; Exit = $LASTEXITCODE }
+    }
+}
 
 # ---------------------------------------------------------------- 1 PROGRESS ---
 if (Test-Selected '1') { try {
@@ -425,12 +469,9 @@ if (Test-Selected '3') { try {
 
 # ------------------------------------------------------------- 4 privacy scan ---
 if (Test-Selected '4') { try {
-    Push-Location $RepoRoot
-    $wtOut = (& pwsh -NoProfile -File setup/tools/privacy-scan.ps1 2>&1 | Out-String)
-    $wtExit = $LASTEXITCODE
-    $hiOut = (& pwsh -NoProfile -File setup/tools/privacy-scan.ps1 -History 2>&1 | Out-String)
-    $hiExit = $LASTEXITCODE
-    Pop-Location
+    $wt = Get-PrivacyRun 'tree'
+    $wtOut = $wt.Out; $wtExit = $wt.Exit
+    $hiExit = (Get-PrivacyRun 'history').Exit
     # red fixture: the scan must find seeded patterns (strings assembled at runtime so this
     # file itself carries nothing the scan would flag)
     $redDir = Join-Path $WorkRoot 'scan-red'
@@ -446,33 +487,6 @@ if (Test-Selected '4') { try {
     $ok = ($wtExit -eq 0) -and ($wtOut -match 'clean') -and ($hiExit -eq 0) -and ($redExit -eq 1)
     Add-Result 4 'privacy-scan clean + red proof' 'privacy-scan.ps1 | -History | -Path <red-fixture>' ('worktree Exit ' + $wtExit + ' (clean); history Exit ' + $hiExit + '; fixture Exit ' + $redExit + ' (' + $redFindings + ' findings expected: >=1)') ($wtExit.ToString() + '/' + $hiExit + '/' + $redExit) $ok
 } catch { Add-Result 4 'privacy-scan clean + red proof' 'privacy-scan.ps1' $_.Exception.Message '2' $false } }
-
-# -------------------------------------------------------------- 5 check.ps1 ---
-if (Test-Selected '5') { try {
-    Push-Location $RepoRoot
-    # a check.ps1 run of its own, with its own render folder: two acceptance runs (or a reviewer
-    # and the worker) would otherwise share tests\_tmp\check and delete each other's rendered tree
-    # while a guard suite is running in it (measured by review 5)
-    $checkWork = Join-Path $WorkRoot ('check-' + $PID)
-    # the log of this check.ps1 run goes NEXT TO verify-all.log into the task folder, per-run
-    # named: two runs at the same time (a reviewer and the worker) must not truncate each other's
-    # log, and the task folder is where a report looks (owner's order, Part 4.1)
-    $coLog = Join-Path $WorkRoot ('check-' + $PID + '.log')
-    $coOut = (& pwsh -NoProfile -File setup/tools/check.ps1 -WorkDir $checkWork -LogPath $coLog 2>&1 | Out-String)
-    $coExit = $LASTEXITCODE
-    Pop-Location
-    $pesterLine = ([regex]::Match($coOut, 'PESTER: [^\r\n]+')).Value
-    $ok = ($coExit -eq 0) -and ($coOut -match 'CHECK-OK') -and ($coOut -match 'PESTER: [1-9][0-9]* passed, 0 failed') -and ($coOut -match 'ANALYZER-OK')
-    # The output line carries what the run really printed. A constant '(ANALYZER-OK; CHECK-OK)'
-    # would sit under a FAIL verdict and invent evidence (review 6, finding 4) - so: on a pass the
-    # decisive lines, on a failure the first error lines and the tail of the real output.
-    $tailLines = @($coOut -split "`r?`n" | Where-Object { $_.Trim() -ne '' } | Select-Object -Last 2)
-    $shown = @()
-    if (-not $ok) { $shown += @($coOut -split "`r?`n" | Where-Object { $_ -match 'ERROR|FAIL|errors' } | Select-Object -First 3) }
-    $shown += @($pesterLine) + $tailLines
-    $shownText = (@($shown | Where-Object { $_ -and $_.Trim() -ne '' }) -join ' | ')
-    Add-Result 5 'Analyzer + Pester + guard suites' 'pwsh -File setup/tools/check.ps1 -WorkDir <per-run>' ('(real last lines) ' + $shownText) $coExit $ok
-} catch { Add-Result 5 'Analyzer + Pester + guard suites' 'pwsh -File setup/tools/check.ps1' $_.Exception.Message '2' $false } }
 
 # ------------------------------------------------------- 6 test install fresh ---
 if (Test-Selected '6') { try {
@@ -552,12 +566,12 @@ if (Test-Selected '10') { try {
     $suite = Join-Path $HomeRoot '.claude\setup\tests\test-add-to-archive.ps1'
     $sExit = 2; $sLine = '(missing)'; $sCount = 0
     if (Test-Path -LiteralPath $suite) {
-        $sOut = (& pwsh -NoProfile -File $suite 2>&1 | Out-String)
-        $sExit = $LASTEXITCODE
-        $m = [regex]::Match($sOut, '(\d+) checks, (\d+) failed')
+        $run = Get-ArchiveSuiteRun $suite
+        $sExit = $run.Exit
+        $m = [regex]::Match($run.Out, '(\d+) checks, (\d+) failed')
         if ($m.Success) { $sLine = $m.Value; $sCount = [int]$m.Groups[1].Value }
     }
-    $suiteOk = ($sExit -eq 0) -and ($sLine -match 'checks, 0 failed') -and ($sCount -ge 40)
+    $suiteOk =($sExit -eq 0) -and ($sLine -match 'checks, 0 failed') -and ($sCount -ge 40)
     # A hook only works while the file that settings.json names exists - and while the settings
     # actually name it. Counting files in the hooks folder proves nothing: renaming one to *.off
     # leaves the count at nine and the guard dead (measured by review 4). So the live settings are
@@ -1607,9 +1621,9 @@ if (Test-Selected 'J') { try {
     # with the live machine). A prefix covers only files that are NEW: a changed or missing file
     # still needs its own exact entry above.
     $intendedPrefixes = @(
-        @{ Prefix = 'HOME/.claude/mods/'; Reason = '2026-12-06: the modus mod (model modes, DeepSeek tool) joined the mirror' }
-        @{ Prefix = 'HOME/.claude/scripts/deepseek-worker'; Reason = '2026-12-06: the headless DeepSeek worker the modus mod starts, and its rules file' }
-        @{ Prefix = 'HOME/.claude/agents/'; Reason = '2026-12-06: the four agent files (Explore, berater, implementer, reviewer) joined the mirror' }
+        @{ Prefix = 'HOME/.claude/mods/'; Reason = '2026-12-06: the mode mod (model modes, DeepSeek tool) joined the mirror; renamed from its German name 2026-12-08' }
+        @{ Prefix = 'HOME/.claude/scripts/deepseek-worker'; Reason = '2026-12-06: the headless DeepSeek worker the mode mod starts, and its rules file' }
+        @{ Prefix = 'HOME/.claude/agents/'; Reason = '2026-12-06: the four agent files (Explore, consultant, implementer, reviewer) joined the mirror' }
         @{ Prefix = 'HOME/.claude/rules/'; Reason = '2026-12-06: the path-scoped rules dependencies and secure-coding joined the mirror' }
         @{ Prefix = 'HOME/.githooks/'; Reason = '2026-12-06: the three further global git hooks (post-checkout, post-commit, post-merge, pre-push) joined the mirror with the executable bit' }
         @{ Prefix = 'HOME/.claude/setup/tests/aistudio-sources/'; Reason = '2026-12-06: the tests of the aistudio-sources skill joined the mirror' }
@@ -1965,11 +1979,11 @@ if (Test-Selected 'P') { try {
 #      script from the personal layer;
 #   3. the tree really carries the invented example values where the real ones stood.
 if (Test-Selected 'Q') { try {
+    $tree = Get-PrivacyRun 'tree'
+    $qTree = $tree.Out; $qTreeExit = $tree.Exit
+    $history = Get-PrivacyRun 'history'
+    $qHist = $history.Out; $qHistExit = $history.Exit
     Push-Location $RepoRoot
-    $qTree = (& pwsh -NoProfile -File setup/tools/privacy-scan.ps1 2>&1 | Out-String)
-    $qTreeExit = $LASTEXITCODE
-    $qHist = (& pwsh -NoProfile -File setup/tools/privacy-scan.ps1 -History 2>&1 | Out-String)
-    $qHistExit = $LASTEXITCODE
     $qCommits = 0
     try { $qCommits = [int](& git rev-list --count --all 2>$null) } catch { $qCommits = 0 }
     Pop-Location
@@ -1985,9 +1999,9 @@ if (Test-Selected 'Q') { try {
     $suite = Join-Path $HomeRoot '.claude\setup\tests\test-add-to-archive.ps1'
     $sExit = 2; $sLine = '(missing)'; $sCount = 0
     if (Test-Path -LiteralPath $suite) {
-        $sOut = (& pwsh -NoProfile -File $suite 2>&1 | Out-String)
-        $sExit = $LASTEXITCODE
-        $m = [regex]::Match($sOut, '(\d+) checks, (\d+) failed')
+        $run = Get-ArchiveSuiteRun $suite
+        $sExit = $run.Exit
+        $m = [regex]::Match($run.Out, '(\d+) checks, (\d+) failed')
         if ($m.Success) { $sLine = $m.Value; $sCount = [int]$m.Groups[1].Value }
     }
     $ok = ($catTerms -ne '') -and ([int]$catTerms -ge 1) -and ($qTreeExit -eq 0) -and ($qHistExit -eq 0) -and
@@ -2122,28 +2136,39 @@ if (Test-Selected 'W') { try {
     Add-Result 'W' 'CI starts only by hand' 'Get-WorkflowTriggerFindings .github/workflows' $detail '0' ($found.Count -eq 0)
 } catch { Add-Result 'W' 'CI starts only by hand' 'read the workflow files' $_.Exception.Message '2' $false } }
 
+# -------------------------------------------------------------- 5 check.ps1 ---
+if ($script:checkRun) { try {
+    $done = Receive-Job -Job $script:checkRun -Wait -AutoRemoveJob -ErrorAction Stop
+    $coOut = $done.Out; $coExit = $done.Exit
+    $pesterLine = ([regex]::Match($coOut, 'PESTER: [^\r\n]+')).Value
+    $ok = ($coExit -eq 0) -and ($coOut -match 'CHECK-OK')
+    # the full run demands that analyzer and tests really ran; -Quick runs only what changed
+    if (-not $Quick) { $ok = $ok -and ($coOut -match 'PESTER: [1-9][0-9]* passed, 0 failed') -and ($coOut -match 'ANALYZER-OK') }
+    # The output line carries what the run really printed (review 6, finding 4): on a pass the
+    # decisive lines, on a failure the first error lines and the tail of the real output.
+    $tailLines = @($coOut -split "`r?`n" | Where-Object { $_.Trim() -ne '' } | Select-Object -Last 2)
+    $shown = @()
+    if (-not $ok) { $shown += @($coOut -split "`r?`n" | Where-Object { $_ -match 'ERROR|FAIL|errors' } | Select-Object -First 3) }
+    $shown += @($pesterLine) + $tailLines
+    $shownText = (@($shown | Where-Object { $_ -and $_.Trim() -ne '' }) -join ' | ')
+    Add-Result 5 'Analyzer + Pester + guard suites' 'pwsh -File setup/tools/check.ps1 -WorkDir <per-run> [-Changed]' ('(real last lines) ' + $shownText) $coExit $ok
+} catch { Add-Result 5 'Analyzer + Pester + guard suites' 'pwsh -File setup/tools/check.ps1' $_.Exception.Message '2' $false } }
+
 # ----------------------------------------------------------------- summary ---
-Write-Both '== Result =='
+Write-Detail '== Result =='
 $bad = @($script:results | Where-Object { -not $_.OK }).Count
 $skipped = @($script:results | Where-Object { $_.Skipped }).Count
 $passed = $script:results.Count - $bad - $skipped
 $skipNote = if ($skipped -gt 0) { ', ' + $skipped + ' skipped - needs release run' } else { '' }
 function Get-Verdict($r) { if ($r.Skipped) { 'skipped - needs release run' } elseif ($r.OK) { 'PASS' } else { 'FAIL' } }
-if ($bad -eq 0) {
-    # A green run prints the count and the one line that is not a list of names; the names are in
-    # the log. A failed run prints the table, because a reader has to see which check turned red.
-    Write-Both (('{0} of {1} checks passed' -f $passed, $script:checkCount) + $skipNote + '.')
-    foreach ($r in $script:results) { Write-Log ('{0,2}  {1,-46} {2}' -f $r.Nr, $r.Name, (Get-Verdict $r)) }
-}
-else {
-    foreach ($r in $script:results) { Write-Both ('{0,2}  {1,-46} {2}' -f $r.Nr, $r.Name, (Get-Verdict $r)) }
-}
+# the table goes to the log (and -Verbose); the seconds are the time between two results
+foreach ($r in $script:results) { Write-Detail ('{0,2}  {1,-46} {2}' -f $r.Nr, $r.Name, (Get-Verdict $r)) }
+Write-Detail (('{0} of {1} checks passed' -f $passed, $script:checkCount) + $skipNote + '; ' + [int]$script:clock.Elapsed.TotalSeconds + ' s')
 # A filtered run must not be able to print the acceptance line: -Only, -HomeRoot or a work root
 # of one's own are tools for red proofs, not a way to a green result (review 6 and review 7 both
 # showed what a green claim without the work behind it is worth).
 # The log line goes BEFORE the verdict: the last line the run prints is the verdict, and the
 # acceptance run's last line stays exactly "VERIFY-ALL: ALL CHECKS PASSED".
-Write-Both ''
 Write-Both ('full output: ' + $script:logPath)
 if ($bad -eq 0) {
     if ($isAcceptanceCall -and ($script:results.Count -eq $script:checkCount)) {

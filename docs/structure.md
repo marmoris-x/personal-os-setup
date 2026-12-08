@@ -233,7 +233,7 @@ home/.agents/skills/quick-research-portable/SKILL.md
 home/.agents/skills/video-portable/agents/openai.yaml
 home/.agents/skills/video-portable/SKILL.md
 home/.agents/skills/web-research/SKILL.md
-home/.claude/agents/berater.md
+home/.claude/agents/consultant.md
 home/.claude/agents/Explore.md
 home/.claude/agents/implementer.md
 home/.claude/agents/reviewer.md
@@ -274,13 +274,13 @@ home/.claude/life-os/requirements.txt
 home/.claude/life-os/transcribe_worker.py
 home/.claude/life-os/transcribe.ps1
 home/.claude/mods/.claude-plugin/marketplace.json
-home/.claude/mods/modus/.claude-plugin/plugin.json
-home/.claude/mods/modus/hooks/hooks.json
-home/.claude/mods/modus/hooks/register.mjs
-home/.claude/mods/modus/tests/engine-brake.check.mjs
-home/.claude/mods/modus/tests/modus.test.ts
-home/.claude/mods/modus/tests/worker-status.test.ps1
-home/.claude/mods/modus/types/modus.d.ts
+home/.claude/mods/mode/.claude-plugin/plugin.json
+home/.claude/mods/mode/hooks/hooks.json
+home/.claude/mods/mode/hooks/register.mjs
+home/.claude/mods/mode/tests/engine-brake.check.mjs
+home/.claude/mods/mode/tests/mode.test.ts
+home/.claude/mods/mode/tests/worker-status.test.ps1
+home/.claude/mods/mode/types/mode.d.ts
 home/.claude/orientation/deepseek.md
 home/.claude/profiles-template/deepseek.json
 home/.claude/profiles-template/openrouter.json
@@ -457,6 +457,7 @@ setup/tools/install-fingerprint.ps1
 setup/tools/old-paths.txt
 setup/tools/privacy-allow.txt
 setup/tools/privacy-scan.ps1
+setup/tools/run-test-file.ps1
 setup/tools/verify-all.ps1
 setup/verify.ps1
 tests/AgentFileBudget.Tests.ps1

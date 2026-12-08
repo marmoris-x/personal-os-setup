@@ -29,7 +29,7 @@
   refused commands, RESULT says how many), 2 stopped by the watchdog (idle or step limit, killed),
   3 setup error. Secrets are never printed.
 
-  Cleanup mode (-Cleanup, used by the modus mod after Esc or when the worker process was killed
+  Cleanup mode (-Cleanup, used by the mode mod after Esc or when the worker process was killed
   from outside): kills what is left of the tree under -ParentPid (only claude, pwsh, bash, git,
   node, sh started since -Since), then unlocks and removes -Worktree (only below -WorktreeRoot)
   and deletes -Branch (only ds/...). The worker prints the values in its "cleanup-info" line.
@@ -81,12 +81,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-# Piped to the modus mod (or a log file), the output must be UTF-8: without this the OEM code page
+# Piped to the mode mod (or a log file), the output must be UTF-8: without this the OEM code page
 # turns umlauts in the worker's message into replacement characters (measured 2026-12-05).
 try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-# Memory brake of the modus mod: prints the available physical memory in MB (free plus the standby cache, what
+# Memory brake of the mode mod: prints the available physical memory in MB (free plus the standby cache, what
 # GlobalMemoryStatusEx calls ullAvailPhys; Get-Counter does not work on this PC) and ends.
 if ($MemFree) {
   if ($SleepMs -gt 0) { Start-Sleep -Milliseconds ([Math]::Min($SleepMs, 15000)) }
@@ -224,7 +224,7 @@ function Stop-JobTree($job) {
 # git worktree add/remove/prune and branch delete all write in the same .git: one at a time, across all
 # parallel workers, through a named mutex. The 180 s limit keeps a crashed holder from blocking forever.
 function Invoke-Locked([scriptblock]$Block) {
-  $m = New-Object Threading.Mutex($false, 'Local\modus-ds-worktree')
+  $m = New-Object Threading.Mutex($false, 'Local\mode-ds-worktree')
   $got = $false
   try {
     try { $got = $m.WaitOne(180000) } catch [Threading.AbandonedMutexException] { $got = $true }
@@ -288,7 +288,7 @@ function Remove-RunConfig([string]$dir) {
   }
 }
 
-# ---------------------------------------------------------------- cleanup (modus mod: Esc, killed worker)
+# ---------------------------------------------------------------- cleanup (mode mod: Esc, killed worker)
 if ($Cleanup) {
   if (-not $Project) { Fail 'missing -Project' }
   $notes = @()
@@ -317,7 +317,7 @@ if ($Cleanup) {
   exit 0
 }
 
-# ---------------------------------------------------------------- reaper (modus mod, parallel runs)
+# ---------------------------------------------------------------- reaper (mode mod, parallel runs)
 # After Esc the engine abandons every $ call of the tool call, so a cleanup started then never runs (measured
 # 2026-12-06: "$.process.run(pwsh) aborted"). So the mod starts ONE detached reaper per batch before the work
 # begins: -StartReaper only launches it and returns at once; -Reap is the reaper itself. It watches the run
@@ -445,7 +445,7 @@ function Say([string]$m) {
   Write-Host $m
   try { [IO.File]::AppendAllText($script:StepsLog, $m + "`n", $script:Utf8NoBom) } catch { }
 }
-# Read by the modus mod: where this job's log is (and what its cleanup removes with the run's config copy).
+# Read by the mode mod: where this job's log is (and what its cleanup removes with the run's config copy).
 Write-Host "[ds] rundir $runDir"
 # The reaper (see -Reap) cleans up a run whose worker was ended from outside (Esc): it needs the worker's pid.
 [IO.File]::WriteAllText((Join-Path $runDir 'worker.pid'), [string]$PID, $script:Utf8NoBom)
@@ -465,7 +465,7 @@ else {
   Invoke-Locked { & git -C $Project worktree add -b $branch $wt HEAD *> (Join-Path $runDir 'worktree.txt') }
   if (-not (Test-Path -LiteralPath $wt)) { Fail "git worktree add failed (see $runDir\worktree.txt)" }
 }
-# Read by the modus mod and by the reaper: what is removed when this process is killed from outside.
+# Read by the mode mod and by the reaper: what is removed when this process is killed from outside.
 if (-not $ReadOnly) { [IO.File]::WriteAllText((Join-Path $runDir 'worktree.info'), ((@{ project = $Project; worktree = $wt; branch = $branch }) | ConvertTo-Json), $script:Utf8NoBom) }
 if ($ReadOnly) { Write-Host "[ds] cleanup-info worktree= branch= pid=$PID" }
 else { Write-Host "[ds] cleanup-info worktree=$wt branch=$branch pid=$PID" }
@@ -516,7 +516,7 @@ foreach ($k in $penv.Keys) { $ev[$k] = $penv[$k] }
 # The thinking level of this job (the profile says max for interactive sessions).
 $ev['CLAUDE_CODE_EFFORT_LEVEL'] = $Effort
 # An explicit config folder: an unset CLAUDE_CONFIG_DIR makes claude build its folders in the
-# working directory (see the interactive branch). It is also why the modus mod never loads in the
+# working directory (see the interactive branch). It is also why the mode mod never loads in the
 # worker: ~/.claude-deepseek enables no plugins (checked in the init message, see BERICHT.md).
 # Parallel runs: every job gets its own copy of that folder (.claude.json is written by claude and would be
 # locked by a second claude on the same folder). The copy is removed again when the job ends.
@@ -555,7 +555,7 @@ if ($ExtraAllowedTools) { $allowed = "$allowed,$ExtraAllowedTools" }
 if ($AllowSubagents) { $tools = "$tools,Agent"; $allowed = "$allowed,Agent" }
 if ($ReadOnly) { $tools = 'Read,Glob,Grep'; $allowed = 'Read,Glob,Grep' }
 # No --bare for write jobs (it lacks the write tools and the hooks, measured in phase 5). -Bare exists for read-only
-# jobs but the modus mod does NOT pass it: measured 2026-12-06, a bare job has only the Read tool (no Glob, no Grep),
+# jobs but the mode mod does NOT pass it: measured 2026-12-06, a bare job has only the Read tool (no Glob, no Grep),
 # so a search job cannot run (it answers ok without a search). Simple read jobs were about twice as fast (3.1 s
 # against 6.8 s median), search jobs 5.8-16 s against 46-128 s but with no result. BERICHT.md has the table.
 # --strict-mcp-config and --no-session-persistence: official CLI reference (cli-reference page).

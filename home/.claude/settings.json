@@ -101,7 +101,7 @@
     "pyright-lsp@claude-plugins-official": true,
     "codeguard-security@project-codeguard": false,
     "context7@claude-plugins-official": false,
-    "modus@local-mods": true
+    "mode@local-mods": true
   },
   "extraKnownMarketplaces": {
     "project-codeguard": {

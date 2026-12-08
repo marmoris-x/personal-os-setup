@@ -70,7 +70,9 @@ pwsh setup/tools/privacy-scan.ps1         # denylist + general patterns; exit 1 
 pwsh setup/tools/archive-name-scan.ps1    # vault folder names in tree + commit messages; exit 1 on findings
 pwsh setup/tools/check-structure.ps1      # repo tree vs the block in docs/structure.md
 pwsh setup/tools/check-language.ps1       # every tracked file must be in English
-pwsh setup/tools/verify-all.ps1           # the acceptance run (twelve points plus A-P)
+pwsh setup/tools/verify-all.ps1           # the acceptance run (twelve points plus A-W)
+pwsh setup/tools/verify-all.ps1 -Quick    # partial check while working: static checks + tests of the changed files
+pwsh setup/tools/check.ps1 -TestFile Fetch.Tests.ps1 -SkipAnalyzer -SkipHooks   # one test file
 ```
 
 The acceptance run ends with a **live** `install.ps1 -WhatIf` (check P). The test install covers
@@ -80,6 +82,10 @@ survived in `install.ps1` for months. The cross-platform checks H to O sit befor
 platform map and every file it promises, no Windows literals in the portable engine, a Windows
 install byte-identical to v2.1.2, the hook wiring, the agent instructions, the two bootstrap
 files, and the CI run itself.
+
+While working, run only `-Quick` or the test files of what changed. The full acceptance run is
+done once at the end of a session, in the background, after the local commit (check 8 needs a
+clean tree) and before the push.
 
 ## CI and the two kinds of upload
 

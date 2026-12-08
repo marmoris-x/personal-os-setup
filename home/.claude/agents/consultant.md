@@ -1,5 +1,5 @@
 ---
-name: berater
+name: consultant
 description: >
   Senior adviser (Opus) for one hard question: a design choice, a risky step, a puzzling failure. It does NOT see
   this conversation. Hand it ONE thorough question plus a short summary of the context it needs (goal, what was

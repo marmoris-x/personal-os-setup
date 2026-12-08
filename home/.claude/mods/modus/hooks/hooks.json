@@ -1,6 +1,0 @@
-{
-  "description": "Model modes: /modus command, status line, agent.spawn model, deepseek tool, deferred desktop tools",
-  "modules": [
-    "./register.mjs"
-  ]
-}
