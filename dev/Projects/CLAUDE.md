@@ -19,6 +19,5 @@ After PROGRESS.md and before your final reply, update `{{VAULT}}\200-projects\<r
    `git -C {{VAULT}} pull --rebase --autostash`, then push again.
 5. The repository has no hub: say so in the final reply and create nothing.
 
-This is the only write into the vault that a session here may make. If you forget it, the Stop
-hook `hub-reminder.ps1` blocks the end of the turn once, and the morning run catches up what is
-still missing.
+This is the only write into the vault that a session here may make. No hook reminds you; if
+you forget it, only the morning run catches up what is still missing.

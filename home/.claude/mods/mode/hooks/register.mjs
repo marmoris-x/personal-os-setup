@@ -20,8 +20,10 @@ export const DEEPSEEK_MODES = ['deepseek', 'ds-explore', 'ds-implement']
 export const DEFERRED_TOOLS = /^mcp__(visualize|terminal)__/
 export const LOG_PANE = 'deepseek-log'
 
-const STATUS_PREFIX = 'Mode: '
-const FOREIGN_STATUS = 'Mode: DeepSeek session'
+// No "Mode:" prefix: the app already labels the line with the mod's name ("mode"), and ui.status
+// takes the text only, so the label cannot be switched off.
+const STATUS_PREFIX = ''
+const FOREIGN_STATUS = 'DeepSeek session'
 const NAME_PATTERN = /^[A-Za-z0-9_-]{1,40}$/
 const STEP_LINE = /^\[ds (\d+:\d\d)\] step\s+(\d+)\s+(.*)$/
 const CLEANUP_LINE = /^\[ds\] cleanup-info worktree=(.*?) branch=(\S*) pid=(\d+)$/

@@ -94,28 +94,28 @@ test('/mode returns nothing (no text in the conversation), sets the status line 
   const calls = stubWorld(on)
   const set = await runMode($, 'haiku')
   expect(set.text).toBeUndefined()
-  expect(calls.status.at(-1)).toBe('Mode: haiku')
-  expect(calls.toast.at(-1)).toBe('Mode: haiku')
+  expect(calls.status.at(-1)).toBe('haiku')
+  expect(calls.toast.at(-1)).toBe('haiku')
   await runMode($, '')
-  expect(calls.toast.at(-1)).toContain('Mode: haiku')
+  expect(calls.toast.at(-1)).toContain('haiku')
   expect((await runMode($, 'turbo')).text).toBeUndefined()
   expect(calls.toast.at(-1)).toContain('Unknown mode')
-  expect(calls.status.at(-1)).toBe('Mode: haiku')
+  expect(calls.status.at(-1)).toBe('haiku')
   await runMode($, 'opus')
-  expect(calls.status.at(-1)).toBe('Mode: opus')
+  expect(calls.status.at(-1)).toBe('opus')
 })
 
 test('levels: Claude modes take low..max, deepseek only low|high|max with high as default', async ($, on) => {
   const calls = stubWorld(on)
   await runMode($, 'sonnet xhigh')
-  expect(calls.status.at(-1)).toBe('Mode: sonnet (xhigh)')
+  expect(calls.status.at(-1)).toBe('sonnet (xhigh)')
   await runMode($, 'deepseek')
-  expect(calls.status.at(-1)).toBe('Mode: deepseek (high)')
+  expect(calls.status.at(-1)).toBe('deepseek (high)')
   await runMode($, 'deepseek max')
-  expect(calls.status.at(-1)).toBe('Mode: deepseek (max)')
+  expect(calls.status.at(-1)).toBe('deepseek (max)')
   await runMode($, 'deepseek xhigh')
   expect(calls.toast.at(-1)).toContain('not valid for mode deepseek')
-  expect(calls.status.at(-1)).toBe('Mode: deepseek (max)')
+  expect(calls.status.at(-1)).toBe('deepseek (max)')
   await runMode($, 'standard bogus')
   expect(calls.toast.at(-1)).toContain('not valid')
   expect(parseModeArgs('ds-explore low')).toEqual({ mode: 'ds-explore', level: 'low' })
@@ -326,7 +326,7 @@ test('the main agent hears of a mode change once, through prompt.submit context,
   // the status line is set again at every prompt (it was lost after a rewind)
   calls.status.length = 0
   await submit('sixth')
-  expect(calls.status.at(-1)).toBe('Mode: standard')
+  expect(calls.status.at(-1)).toBe('standard')
 })
 
 test('rewind: mode and note come back with the transcript state, the store never overrules it', async ($, on) => {
@@ -346,12 +346,12 @@ test('rewind: mode and note come back with the transcript state, the store never
   calls.state.clear()
   for (const [key, value] of afterChange) calls.state.set(key, value)
   await $.prompt.submit({ text: 'b' } as any)
-  expect(calls.status.at(-1)).toBe('Mode: haiku')
+  expect(calls.status.at(-1)).toBe('haiku')
   expect(contexts.at(-1)?.[0]).toContain('"haiku"')
   // rewind to before the first /mode: no state at all means standard, whatever the store still holds
   calls.state.clear()
   await $.prompt.submit({ text: 'c' } as any)
-  expect(calls.status.at(-1)).toBe('Mode: standard')
+  expect(calls.status.at(-1)).toBe('standard')
   expect(contexts.at(-1)).toBeUndefined()
 })
 
@@ -384,12 +384,12 @@ test('afterSwap: the mode shows at once and is marked untold; no state at all me
   world.state.set('mode', { mode: 'opus', level: 'high' })
   world.state.set('announced', 'opus|high')
   await afterSwap(world.$)
-  expect(world.status.at(-1)).toBe('Mode: opus (high)')
+  expect(world.status.at(-1)).toBe('opus (high)')
   expect(world.state.get('announced')).toBe('')
   // rewound to before the first /mode: no state at all
   world.state.clear()
   await afterSwap(world.$)
-  expect(world.status.at(-1)).toBe('Mode: standard')
+  expect(world.status.at(-1)).toBe('standard')
   expect(world.state.get('announced')).toBe('')
 })
 
@@ -398,7 +398,7 @@ test('reassertStatus sets the line again (no state = standard) and leaves the an
   const world = swapWorld()
   world.state.set('announced', 'opus|high')
   await reassertStatus(world.$)
-  expect(world.status.at(-1)).toBe('Mode: standard')
+  expect(world.status.at(-1)).toBe('standard')
   expect(world.state.get('announced')).toBe('opus|high')
 })
 
@@ -406,7 +406,7 @@ test('afterSwap in a DeepSeek session shows the DeepSeek line', async () => {
   const world = swapWorld({ ANTHROPIC_BASE_URL: 'https://api.deepseek.com/anthropic' })
   forgetForeign()
   await afterSwap(world.$)
-  expect(world.status.at(-1)).toBe('Mode: DeepSeek session')
+  expect(world.status.at(-1)).toBe('DeepSeek session')
   forgetForeign()
 })
 
@@ -443,9 +443,9 @@ test('where $.state cannot answer, the store keeps the mode', async ($, on) => {
   const calls = stubWorld(on)
   calls.stateBroken = true
   await runMode($, 'opus high')
-  expect(calls.status.at(-1)).toBe('Mode: opus (high)')
+  expect(calls.status.at(-1)).toBe('opus (high)')
   await $.prompt.submit({ text: 'x' } as any).catch(() => undefined)
-  expect(calls.status.at(-1)).toBe('Mode: opus (high)')
+  expect(calls.status.at(-1)).toBe('opus (high)')
 })
 
 test('two deepseek calls at once: the second is refused, not started (the engine runs calls one after the other anyway)', async ($, on) => {
@@ -482,14 +482,14 @@ test('a DeepSeek session: status says so, the DeepSeek modes add nothing, no too
     return { text: e.text, context: e.context }
   })
   await runMode($, 'ds-implement')
-  expect(calls.toast.at(-1)).toContain('Mode: DeepSeek session')
-  expect(calls.status.every((line) => line === 'Mode: DeepSeek session')).toBe(true)
+  expect(calls.toast.at(-1)).toContain('DeepSeek session')
+  expect(calls.status.every((line) => line === 'DeepSeek session')).toBe(true)
   expect((await offerTool($)).isOffered).toBe(false)
   expect((await offerAgent($, 'Explore')).isOffered).toBe(true)
   await $.prompt.submit({ text: 'x' } as any)
   expect(contexts.at(-1)).toBeUndefined()
   await runMode($, '')
-  expect(calls.toast.at(-1)).toContain('Mode: DeepSeek session')
+  expect(calls.toast.at(-1)).toContain('DeepSeek session')
 })
 
 test('no Anthropic credential counts as a foreign session too', async ($, on) => {
@@ -505,7 +505,7 @@ test('session start writes the engine version, effort variable and surface to th
   const written = Object.entries(calls.files).find(([path]) => path.endsWith('mode-engine.txt'))
   expect(written?.[1]).toContain('engine=2.1.335')
   expect(written?.[1]).toContain('effort_env=max')
-  expect(calls.status.at(-1)).toBe('Mode: standard')
+  expect(calls.status.at(-1)).toBe('standard')
 })
 
 test('normalizeTasks: the old single form, tasks with defaults, and the refusals', () => {

@@ -130,7 +130,7 @@ is more specific and wins where the two differ. My explicit request in the chat 
 - Planning (medium and large tasks):
   - Take stock before every plan: what exists (files, installs, projects, earlier attempts), looked up, not
     assumed. A baseline measurement only as speed rule 2 says.
-  - Write `SPEC.md` by the template under "Project files", with its risk preview and the default decisions.
+  - Write `SPEC.md` by the template under "Project files", with its pre-mortem and the default decisions.
   - An order for an agent states its default decisions and exactly two stop reasons that fit the task (usual
     pair: a key or personal data would land in something public; deleting outside `{{DEV}}\Temp`). Everything
     else the agent decides by the defaults and reports; the "Safety" rules stay in force anyway.
@@ -198,7 +198,7 @@ is more specific and wins where the two differ. My explicit request in the chat 
   attempts ("do not try again"). Written as a statement of state, not as commands.
 - `SPEC.md`: the frozen order after grill-me: goal, return format, warnings, context, what is not part of
   the task, steps, test command, acceptance criteria (one acceptance command per part), default decisions, two
-  stop reasons, and from medium size a risk preview (2-3 ways this could fail, and what prevents each). Only with
+  stop reasons, and from medium size a pre-mortem (2-3 ways this could fail, and what prevents each). Only with
   my yes (exception: speed rule 3). Workers never change it;
   objections go into `DECISIONS.md` (marked "objection, unconfirmed"), then they stop. A question a
   headless worker needs answered is settled in `SPEC.md` before the start.

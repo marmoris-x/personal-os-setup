@@ -1419,6 +1419,7 @@ if (Test-Selected 'J') { try {
         @{ Path = 'HOME/.claude/setup/tests/test-trifecta-guard.ps1'; Reason = 'v3.0.0: personal fixture names replaced by invented ones' }
         @{ Path = 'HOME/.claude/CLAUDE.md'; Reason = 'v3.0.1: the size budget replaced the line count, and the copy rule names the source URL' }
         @{ Path = 'VAULT/AGENTS.md'; Reason = 'v3.0.1: the size budget replaced the line count, and the copy rule joined the hard rules' }
+        @{ Path = 'VAULT/CLAUDE.md'; Reason = '2026-12-08: no guard hooks are active, so the line naming the downloads guard says the rule is the agent''s job' }
         @{ Path = 'HOME/.claude/docs/CHANGELOG.md'; Reason = 'v3.0.0: the vault skeleton note says "the repository" where it said "the private repository" - the sentence is untrue once the repository is public' }
         @{ Path = 'VAULT/README.md'; Reason = 'v3.0.0: the bullet that pointed at a blueprint repository nobody can open names this kit its own README instead; review 22 (F8) found the dead pointer' }
         @{ Path = 'HOME/.claude/skills/research/scripts/ai_patterns.py'; Reason = 'v3.0.1: the German lists are the source''s own lists again, restored verbatim from the pinned commit' }
