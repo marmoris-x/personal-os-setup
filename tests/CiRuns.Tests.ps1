@@ -15,6 +15,28 @@ BeforeAll {
     }
 }
 
+Describe 'how verify-all loads ci-runs.ps1' {
+    # A dot-source inside a function ends with that function: check N then did not know
+    # Select-CiRunWithMacOs and crashed as soon as a release run existed (2026-12-08).
+    It 'loads it at script level, so every check sees its functions' {
+        $file = Join-Path (Split-Path -Parent $PSScriptRoot) 'setup/tools/verify-all.ps1'
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$null, [ref]$null)
+        $loads = @($ast.FindAll({
+                    param($n)
+                    $n -is [System.Management.Automation.Language.CommandAst] -and
+                    $n.InvocationOperator -eq 'Dot' -and $n.Extent.Text -like '*ci-runs.ps1*'
+                }, $true))
+        $loads.Count | Should -BeGreaterOrEqual 1
+        $atScriptLevel = @($loads | Where-Object {
+                $p = $_.Parent
+                while ($p -and $p -isnot [System.Management.Automation.Language.FunctionDefinitionAst] -and
+                    $p -isnot [System.Management.Automation.Language.ScriptBlockExpressionAst]) { $p = $p.Parent }
+                -not $p
+            })
+        $atScriptLevel.Count | Should -BeGreaterOrEqual 1
+    }
+}
+
 Describe 'Select-CiRunWithMacOs' {
     It 'takes the manual run with the macOS job when a push run without it starts in the same second' {
         $r = Select-From 'same-second'

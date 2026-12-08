@@ -290,9 +290,12 @@ function Get-RunJobs($id) {
     return @(($json | ConvertFrom-Json).jobs)
 }
 
+# At script level on purpose: check N calls Select-CiRunWithMacOs itself, and a dot-source inside a
+# function ends with that function. A tree without the file turns the CI checks red, not the run.
+if (Test-Path -LiteralPath (Join-Path $RepoRoot 'setup/lib/ci-runs.ps1')) { . (Join-Path $RepoRoot 'setup/lib/ci-runs.ps1') }
+
 # The release runs that cover the code commit $sha; a gh that fails throws, so its check turns red.
 function Get-ReleaseRuns([string]$sha) {
-    . (Join-Path $RepoRoot 'setup/lib/ci-runs.ps1')
     Push-Location $RepoRoot
     try {
         $shas = @($sha) + @(& git rev-list ($sha + '..HEAD'))
