@@ -296,7 +296,8 @@ Describe 'install -> verify -> reinstall -> restore (test target)' {
         # 201 expected 2026-12-08: Crawl4AI left, three core files (self-test, repair, helper)
         # became one, fetch-selftest.ps1.
         # 203 measured 2026-12-08: the /pickup skill adds two core files (SKILL.md, pickup.py).
-        $files.Count | Should -BeLessThan 204 -Because 'the intended core files were added since 2026-10-25'
+        # 206 expected 2026-12-08: the new-project skill adds three core files (SKILL.md, script, test).
+        $files.Count | Should -BeLessThan 207 -Because 'the intended core files were added since 2026-10-25'
     }
 
     It '-DryRun on a fresh target exits 0, writes no tree file, keeps previews in .install-state' {

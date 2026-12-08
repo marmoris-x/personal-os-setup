@@ -44,7 +44,7 @@ function Write-Utf8File {
 function Format-Template {
     param([string]$Template, [hashtable]$Values)
     foreach ($key in $Values.Keys) {
-        $Template = $Template.Replace("{{$key}}", [string]$Values[$key])
+        $Template = $Template.Replace("__$($key)__", [string]$Values[$key])
     }
     return $Template
 }
@@ -81,9 +81,9 @@ if (Test-Path -LiteralPath $hubFile) {
 }
 
 $agentsTemplate = @'
-# {{NAME}}
+# __NAME__
 
-{{PURPOSE}}
+__PURPOSE__
 
 ## Stack
 
@@ -106,7 +106,7 @@ Not chosen yet. Record the language and the main tools here once the first code 
 
 | Purpose | Command |
 | --- | --- |
-| Check | `{{CHECK_COMMAND}}` |
+| Check | `__CHECK_COMMAND__` |
 
 ## Conventions
 
@@ -135,11 +135,11 @@ $claudeTemplate = @'
 '@
 
 $readmeTemplate = @'
-# {{NAME}}
+# __NAME__
 
-{{PURPOSE}}
+__PURPOSE__
 
-Check: `{{CHECK_COMMAND}}`
+Check: `__CHECK_COMMAND__`
 '@
 
 $progressTemplate = @'
@@ -147,7 +147,7 @@ $progressTemplate = @'
 
 ## Current state
 
-{{DATE}}: Project created. Only the scaffold exists; there is no code yet.
+__DATE__: Project created. Only the scaffold exists; there is no code yet.
 
 ## Next step
 
@@ -165,7 +165,7 @@ Describe the first concrete step and then replace this line.
 
 ## Milestones and failed attempts
 
-- {{DATE}}: Project scaffold created.
+- __DATE__: Project scaffold created.
 '@
 
 $backlogTemplate = @'
@@ -186,8 +186,8 @@ $settingsTemplate = @'
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
-      "Bash({{CHECK_COMMAND}})",
-      "PowerShell({{CHECK_COMMAND}})"
+      "Bash(__CHECK_COMMAND__)",
+      "PowerShell(__CHECK_COMMAND__)"
     ]
   }
 }

@@ -983,7 +983,10 @@ if (Test-Selected 'C') { try {
     $skipOldPathFiles = @('CHANGELOG.md', 'docs/decisions/0014-final-layout.md',
                           'setup/tools/old-paths.txt', 'setup/tools/check-language.ps1',
                           'vault/.claude/skills/vault-lint/graph_health.py',
-                          'vault/.claude/skills/vault-lint/test_names.py')
+                          'vault/.claude/skills/vault-lint/test_names.py',
+                          # 2026-12-08: these name tools/check.ps1 of the NEW project they scaffold, not an old path of this repo.
+                          'home/.claude/skills/new-project/SKILL.md', 'home/.claude/skills/new-project/scripts/new-project.ps1',
+                          'home/.claude/skills/new-project/tests/new-project.test.ps1')
     # The documented scratch paths are skipped by their REPO-RELATIVE path, not by name: review 5
     # showed that a plain name match silently skipped docs/install-test/ (which is content, not
     # scratch). Junctions and symlinks are not followed - the walk stays inside the repository.
