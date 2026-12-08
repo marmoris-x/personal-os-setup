@@ -5,7 +5,7 @@ This file is **generated** - do not edit it by hand. The source is `setup/platfo
 regenerate with `pwsh setup/tools/generate-docs.ps1`. Acceptance check L fails when this
 file and the map disagree.
 
-- Manifest checksum: `956ee72ba0e3c48b`
+- Manifest checksum: `534abbafc4da2792`
 
 ## What each system can do
 
@@ -47,6 +47,11 @@ written next to it. An agent that meets one of these skips the component and say
 | `claude-setup-scripts` | `files` | `files` | `files` |
 | `claude-deepseek-worker` | `files` | `unsupported: the worker uses Windows job objects, pwsh paths and Git Bash on Windows` | `unsupported: the worker uses Windows job objects, pwsh paths and Git Bash on Windows` |
 | `claude-deepseek-worker-rules` | `files` | `unsupported: belongs to the Windows-only DeepSeek worker` | `unsupported: belongs to the Windows-only DeepSeek worker` |
+| `claude-fetch` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
+| `claude-fetch-lock` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
+| `fetch-starter-sh` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
+| `fetch-starter-cmd` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
+| `fetch-starter-ps1` | `files` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
 | `claude-mod-modus` | `files` | `unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths` | `unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths` |
 | `claude-repair-script` | `files` | `unsupported: the script repairs a Windows Claude Code install (winget, registry, AppData)` | `unsupported: the script repairs a Windows Claude Code install (winget, registry, AppData)` |
 | `claude-profiles-template` | `files` | `files` | `files` |
@@ -105,6 +110,7 @@ written next to it. An agent that meets one of these skips the component and say
 | `obsidian-plugin-tasks` | `plugin` | `plugin` | `plugin` |
 | `life-os-venv` | `generated` | `generated` | `generated` |
 | `crawl4ai` | `generated` | `generated` | `generated` |
+| `fetch-env` | `generated` | `unsupported: the fetch command is set up and tested on Windows only` | `unsupported: the fetch command is set up and tested on Windows only` |
 | `comfy-cli` | `manual: uv tool install comfy-cli --python 3.13, then the ComfyUI recipe in ~/.claude/skills/image/SKILL.md and the video models in ~/.claude/skills/video/SKILL.md (about 63 GB, NVIDIA GPU)` | `unsupported: the ComfyUI recipe of this repo is written for an NVIDIA GPU on Windows` | `unsupported: the ComfyUI recipe of this repo is written for an NVIDIA GPU on Windows` |
 | `own-tools` | `generated` | `generated` | `generated` |
 | `os-sync` | `manual: start SyncTrayzor once - it carries the Syncthing service and sets up its own autostart` | `homebrew-service:syncthing` | `systemd-user:syncthing.service` |

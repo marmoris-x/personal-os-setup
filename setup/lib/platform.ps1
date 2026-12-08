@@ -225,6 +225,44 @@ function Get-PlatformCrawl4AiBrowsersDir {
     return (Join-Path $cache 'crawl4ai-browsers')
 }
 
+function Get-PlatformFetchDir {
+    # venv and browser of the fetch command (Windows only for now). Deliberately not under
+    # LOCALAPPDATA: a packaged desktop app redirects writes there into its private folder, where
+    # the browser does not start. fetch.py and the three starters spell out the same folder.
+    [CmdletBinding()]
+    param()
+    return (Join-Path (Get-PlatformHome) '.local\share\fetch')
+}
+
+function Get-PlatformFetchPython {
+    [CmdletBinding()]
+    param()
+    return (Join-Path (Get-PlatformFetchDir) 'venv\Scripts\python.exe')
+}
+
+function Invoke-FetchSelfTest {
+    # Reads one small page through fetch.py with the browser, which proves that venv and browser
+    # work. Returns @{ Ok; Line }. Exit 5 (under 80 words, file saved) is the expected answer.
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Python, [Parameter(Mandatory)][string]$ScriptPath)
+    if (-not (Test-Path -LiteralPath $Python)) { return [pscustomobject]@{ Ok = $false; Line = ('missing: ' + $Python) } }
+    if (-not (Test-Path -LiteralPath $ScriptPath)) { return [pscustomobject]@{ Ok = $false; Line = ('missing: ' + $ScriptPath) } }
+    $out = Join-Path ([IO.Path]::GetTempPath()) ('fetch-selftest-' + [guid]::NewGuid().ToString('N'))
+    try {
+        $lines = @(& $Python -I -X utf8 $ScriptPath 'https://example.com/' --out $out --browser 2>&1)
+        $code = $LASTEXITCODE
+        $last = [string]($lines | Where-Object { [string]$_ } | Select-Object -Last 1)
+        $first = [string]($lines | Where-Object { [string]$_ } | Select-Object -First 1)
+        $ok = ($code -eq 0) -or ($code -eq 5)
+        $line = if ($ok) { 'self-test ok' } else { 'self-test failed (exit ' + $code + '): ' + $first + ' | ' + $last }
+        return [pscustomobject]@{ Ok = $ok; Line = $line }
+    }
+    finally {
+        # our own scratch folder, created by this call
+        if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force -Confirm:$false -WhatIf:$false }
+    }
+}
+
 function Get-PlatformVenvDir {
     # where the Life OS python environment lives. Both the installer and the installed
     # scripts ask this, so the answer sits in one place ({{LIFEOS_*}} renders to the same

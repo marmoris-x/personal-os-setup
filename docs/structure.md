@@ -294,6 +294,8 @@ home/.claude/rules/python.md
 home/.claude/rules/secure-coding.md
 home/.claude/scripts/deepseek-worker-rules.md
 home/.claude/scripts/deepseek-worker.ps1
+home/.claude/scripts/fetch-requirements.lock.txt
+home/.claude/scripts/fetch.py
 home/.claude/settings.json
 home/.claude/setup/external/CLAUDE.md
 home/.claude/setup/external/README.md
@@ -406,6 +408,9 @@ home/.githooks/post-commit
 home/.githooks/post-merge
 home/.githooks/pre-commit
 home/.githooks/pre-push
+home/.local/bin/fetch
+home/.local/bin/fetch.cmd
+home/.local/bin/fetch.ps1
 home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1
 home/Documents/PowerShell/powershell.config.json
 home/Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1
@@ -457,6 +462,8 @@ tests/AgentFileBudget.Tests.ps1
 tests/CiRuns.Tests.ps1
 tests/Distill.Tests.ps1
 tests/Export.Tests.ps1
+tests/Fetch.Tests.ps1
+tests/fetch/test_fetch.py
 tests/fixtures/ci-runs/push-only.jobs.json
 tests/fixtures/ci-runs/push-only.runs.json
 tests/fixtures/ci-runs/same-second.jobs.json

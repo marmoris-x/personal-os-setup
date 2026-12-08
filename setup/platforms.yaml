@@ -143,6 +143,26 @@ components:
     windows: "files"
     macos: "unsupported: belongs to the Windows-only DeepSeek worker"
     linux: "unsupported: belongs to the Windows-only DeepSeek worker"
+  claude-fetch:
+    windows: "files"
+    macos: "unsupported: the fetch command is set up and tested on Windows only"
+    linux: "unsupported: the fetch command is set up and tested on Windows only"
+  claude-fetch-lock:
+    windows: "files"
+    macos: "unsupported: the fetch command is set up and tested on Windows only"
+    linux: "unsupported: the fetch command is set up and tested on Windows only"
+  fetch-starter-sh:
+    windows: "files"
+    macos: "unsupported: the fetch command is set up and tested on Windows only"
+    linux: "unsupported: the fetch command is set up and tested on Windows only"
+  fetch-starter-cmd:
+    windows: "files"
+    macos: "unsupported: the fetch command is set up and tested on Windows only"
+    linux: "unsupported: the fetch command is set up and tested on Windows only"
+  fetch-starter-ps1:
+    windows: "files"
+    macos: "unsupported: the fetch command is set up and tested on Windows only"
+    linux: "unsupported: the fetch command is set up and tested on Windows only"
   claude-mod-modus:
     windows: "files"
     macos: "unsupported: the mod starts the Windows-only DeepSeek worker with pwsh and Windows paths"
@@ -391,6 +411,10 @@ components:
     windows: "generated"
     macos: "generated"
     linux: "generated"
+  fetch-env:
+    windows: "generated"
+    macos: "unsupported: the fetch command is set up and tested on Windows only"
+    linux: "unsupported: the fetch command is set up and tested on Windows only"
   comfy-cli:
     windows: "manual: uv tool install comfy-cli --python 3.13, then the ComfyUI recipe in ~/.claude/skills/image/SKILL.md and the video models in ~/.claude/skills/video/SKILL.md (about 63 GB, NVIDIA GPU)"
     macos: "unsupported: the ComfyUI recipe of this repo is written for an NVIDIA GPU on Windows"

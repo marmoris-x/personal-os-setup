@@ -5,6 +5,14 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 `setup/export.ps1` route in this repo. The current version is the newest git tag; there is no
 `VERSION` file any more.
 
+## Unreleased (2026-12-08)
+
+| What | Why |
+|---|---|
+| New command `fetch <url> --out <folder> [--max-pages N] [--browser]`: `home/.claude/scripts/fetch.py` with a version lock, starters in `home/.local/bin/` (sh, cmd, PowerShell), install stage `fetch-env` with a self-test, verify check, Windows only. Login walls exit 7, block pages 3, HTTP errors 4; none of them is saved. The browser path checks TLS certificates (Scrapling's default does not) | One own page-to-markdown command (Scrapling plus Trafilatura) instead of the Crawl4AI deep crawl; the owner's additions: a login wall or block page is never a result |
+| The `fetch` environment lives in `~/.local/share/fetch`, not under `%LOCALAPPDATA%` | The Claude desktop app redirects writes there into its private folder, where the browser does not start |
+| `home/.claude/skills/docs-import/SKILL.md`: the crawl without a usable index uses `fetch` | The same |
+
 ## Unreleased (2026-12-07)
 
 | What | Why |

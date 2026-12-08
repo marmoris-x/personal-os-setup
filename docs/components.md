@@ -4,10 +4,10 @@ This file is **generated** - do not edit it by hand. The source is `setup/manife
 regenerate with `pwsh setup/tools/generate-docs.ps1`. `setup/tools/check.ps1` fails when this
 file no longer matches the manifest (`-Check`).
 
-- Manifest checksum: `956ee72ba0e3c48b` (SHA256, first 16 characters)
+- Manifest checksum: `534abbafc4da2792` (SHA256, first 16 characters)
 - Manifest version: 1
 
-## Core (63 of 83)
+## Core (63 of 89)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
@@ -75,7 +75,7 @@ file no longer matches the manifest (`-Check`).
 | `os-backup` | backup | core | Kopia and KopiaUI from the OS package source. Connecting the repository and typing the password stays manual (decision D8) |
 | `os-onedrive` | backup | core | The OneDrive client and the document archive beside the documents folder. Windows and macOS only - there is no official OneDrive client for Linux (decision D9) |
 
-## Optional (20)
+## Optional (26)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
@@ -84,6 +84,11 @@ file no longer matches the manifest (`-Check`).
 | `claude-docs-repositories` | research | optional | file/folder to `HOME/.claude/docs/repositories.md` |
 | `claude-deepseek-worker` | claude | optional | file/folder to `HOME/.claude/scripts/deepseek-worker.ps1` |
 | `claude-deepseek-worker-rules` | claude | optional | file/folder to `HOME/.claude/scripts/deepseek-worker-rules.md` |
+| `claude-fetch` | claude | optional | file/folder to `HOME/.claude/scripts/fetch.py` |
+| `claude-fetch-lock` | claude | optional | file/folder to `HOME/.claude/scripts/fetch-requirements.lock.txt` |
+| `fetch-starter-sh` | claude | optional | file/folder to `HOME/.local/bin/fetch` |
+| `fetch-starter-cmd` | claude | optional | file/folder to `HOME/.local/bin/fetch.cmd` |
+| `fetch-starter-ps1` | claude | optional | file/folder to `HOME/.local/bin/fetch.ps1` |
 | `claude-mod-modus` | claude | optional | file/folder to `HOME/.claude/mods` |
 | `claude-repair-script` | claude | optional | file/folder to `HOME/.claude/setup/repair-claude-code.ps1` |
 | `claude-other-harnesses` | claude | optional | file/folder to `HOME/.claude/setup/other-harnesses` |
@@ -98,6 +103,7 @@ file no longer matches the manifest (`-Check`).
 | `winget-optional` | windows | optional | programs from `windows/winget-optional.json` |
 | `plugins-claude-code` | claude | optional | Claude Code marketplaces and plugins are installed by install.ps1 from settings.json (enabledPlugins). |
 | `crawl4ai` | research | optional | uv tool install crawl4ai + crawl4ai-setup (browser), then the self-test crawl4ai-selftest.ps1 reads one page (a browser that does not start is an ERROR, not a pass); crwl lands in ~/.local/bin. docs-import uses it for deep crawls, so a missing uv or Python is reported with a manual step instead of silently skipping it |
+| `fetch-env` | research | optional | environment of the fetch command in ~/.local/share/fetch: uv venv (Python 3.13) + ~/.claude/scripts/fetch-requirements.lock.txt (Scrapling, Trafilatura) + its own Chromium, about 1 GB; the self-test reads one page through the browser. Not under AppData: a packaged desktop app redirects writes there |
 | `comfy-cli` | research | optional | Local image and video generation (/image and /video skills, ADR 0019 and ADR 0022): `uv tool install comfy-cli --python 3.13`, then ComfyUI and the models by the recipes in ~/.claude/skills/image/SKILL.md and ~/.claude/skills/video/SKILL.md (about 63 GB, NVIDIA GPU). Not installed by install.ps1: the models are re-downloadable and the owner starts it on purpose. |
 
 ## Fixed installer stages (deliberately not in the manifest, see `docs/decisions/0013-install-stages.md`)

@@ -972,6 +972,76 @@ try {
         }
     }
 
+    # ------------------------------------------------------------- fetch-env --
+    # The environment of the fetch command: pinned packages and its own browser. After own-tools,
+    # which brings uv. Only a self-test that read a page counts as done.
+    if (-not (Test-StageSelected 'fetch-env')) { Add-Result 'fetch-env' 'SKIP' 'not selected (-Components)' }
+    elseif ($platformOs -ne 'windows') { Add-Result 'fetch-env' 'SKIP' ('unsupported on ' + $platformOs + ': the fetch command is set up and tested on Windows only') }
+    elseif (Test-StageDone 'fetch-env') { Add-Result 'fetch-env' 'SKIP' 'from journal' }
+    else {
+        $lock = Join-Path $RepoRoot 'home/.claude/scripts/fetch-requirements.lock.txt'
+        $fetchDir = Get-PlatformFetchDir
+        $fetchPy = Get-PlatformFetchPython
+        $planned = ('uv venv --python 3.13 ' + (Join-Path $fetchDir 'venv') + '; uv pip install -r ' + $lock + '; patchright install chromium; self-test')
+        if ($TestMode) {
+            Save-Preview 'fetch-env.txt' ($planned + "`n")
+            Add-Result 'fetch-env' 'PREVIEW' 'preview/fetch-env.txt'
+            Save-Journal 'fetch-env'
+        }
+        elseif ($WhatIfPreference) { Add-Result 'fetch-env' 'PREVIEW' ('DryRun: ' + $planned) }
+        else {
+            try {
+                $uvCommand = Get-Command uv -ErrorAction SilentlyContinue
+                if (-not $uvCommand) {
+                    Add-Result 'fetch-env' 'WARN' 'uv is not on PATH'
+                    Add-Manual 'install uv (the package stage does), then run install.ps1 -Resume'
+                }
+                else {
+                    $failedStep = ''
+                    $stepOut = ''
+                    if (-not (Test-Path -LiteralPath $fetchPy)) {
+                        $stepOut = (& $uvCommand.Source venv --python 3.13 (Join-Path $fetchDir 'venv') 2>&1 | Out-String)
+                        if ($LASTEXITCODE -ne 0) { $failedStep = 'uv venv' }
+                    }
+                    if (-not $failedStep) {
+                        $stepOut = (& $uvCommand.Source pip install --python $fetchPy -r $lock 2>&1 | Out-String)
+                        if ($LASTEXITCODE -ne 0) { $failedStep = 'uv pip install' }
+                    }
+                    if (-not $failedStep) {
+                        $oldBrowsers = $env:PLAYWRIGHT_BROWSERS_PATH
+                        try {
+                            $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $fetchDir 'browsers'
+                            $stepOut = (& $fetchPy -m patchright install chromium 2>&1 | Out-String)
+                            if ($LASTEXITCODE -ne 0) { $failedStep = 'browser download' }
+                        }
+                        finally { $env:PLAYWRIGHT_BROWSERS_PATH = $oldBrowsers }
+                    }
+                    if ($failedStep) {
+                        $tail = (@($stepOut -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -Last 3) -join ' | ')
+                        if ($tail.Length -gt 300) { $tail = $tail.Substring(0, 300) + '...' }
+                        Add-Result 'fetch-env' 'WARN' ($failedStep + ' failed: ' + $tail)
+                        Add-Manual 'check the error of the fetch-env stage, then run install.ps1 -Resume'
+                    }
+                    else {
+                        $test = Invoke-FetchSelfTest -Python $fetchPy -ScriptPath (Join-Path (Get-PlatformHome) '.claude/scripts/fetch.py')
+                        if ($test.Ok) {
+                            Add-Result 'fetch-env' 'OK' ($fetchDir + '; ' + $test.Line)
+                            Save-Journal 'fetch-env'
+                        }
+                        else {
+                            Add-Result 'fetch-env' 'ERROR' $test.Line
+                            Add-Manual 'check the network and ~/.claude/scripts/fetch.py, then run install.ps1 -Resume'
+                        }
+                    }
+                }
+            }
+            catch {
+                Add-Result 'fetch-env' 'WARN' ('the stage threw: ' + $_.Exception.Message)
+                Add-Manual 'run install.ps1 -Resume'
+            }
+        }
+    }
+
     # --------------------------------------------------- os-extras --
     Invoke-PlatformStage 'os-extras' 'Invoke-OsExtrasStage' 'os-extras' 'os-extras'
 

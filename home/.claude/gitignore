@@ -34,6 +34,8 @@
 !scripts/playwright-chrome/*.js
 !scripts/deepseek-worker.ps1
 !scripts/deepseek-worker-rules.md
+!scripts/fetch.py
+!scripts/fetch-requirements.lock.txt
 !mods/
 !mods/**
 # never, even if matched above

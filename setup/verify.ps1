@@ -395,6 +395,17 @@ foreach ($e in @($manifest.components)) {
                         }
                     }
                 }
+                'fetch-env' {
+                    if ($TestMode) {
+                        if (Test-Path -LiteralPath (Join-Path $stateDir 'preview/fetch-env.txt')) { Add-Check $id 'OK' 'preview present' } else { Add-Check $id 'FAIL' 'preview missing' }
+                    }
+                    elseif ($SkipSystemChecks) { Add-Check $id 'SKIP' $systemSkipReason }
+                    else {
+                        $fetchPy = Get-PlatformFetchPython
+                        $test = Invoke-FetchSelfTest -Python $fetchPy -ScriptPath (Join-Path (Get-PlatformHome) '.claude/scripts/fetch.py')
+                        if ($test.Ok) { Add-Check $id 'OK' $test.Line } else { Add-Check $id 'FAIL' ($test.Line + ' - run install.ps1 -Resume') }
+                    }
+                }
                 'own-tools' {
                     if ($TestMode) {
                         if (Test-Path -LiteralPath (Join-Path $stateDir 'preview/own-tools.txt')) { Add-Check $id 'OK' 'preview present' } else { Add-Check $id 'FAIL' 'preview missing' }

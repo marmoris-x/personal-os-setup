@@ -70,6 +70,8 @@ $exemptRules = @(
     @{ pattern = '^home/\.claude/scripts/deepseek-worker\.ps1$';           reason = 'prints the owner German status wording the modus mod shows (the script stays ASCII)' },
     @{ pattern = '^home/\.claude/skills/save-run/scripts/test-save-run\.py$'; reason = 'test fixture with German sample text for the save-run script' },
     @{ pattern = '^tests/fixtures/.*';                                     reason = 'test fixture: deliberate sample content' },
+    @{ pattern = '^home/\.claude/scripts/fetch\.py$';                     reason = 'the German login-wall phrases that fetch must recognise; the words are data, not prose' },
+    @{ pattern = '^tests/fetch/test_fetch\.py$';                           reason = 'the German login wall of old.reddit as a test fixture' },
     @{ pattern = '^home/\.claude/setup/tests/research/.*\.py$';             reason = 'test fixtures with German sample text for the research scripts' },
     @{ pattern = '^vault/inbox/audio/erledigt/.*';                          reason = 'a folder name inside the owner vault (his word); renaming it would restructure his vault' },
     @{ pattern = '^home/\.claude/skills/research/scripts/(ai_patterns|check_note)\.py$'; reason = 'German AI-writing patterns: the data the detector matches on' },

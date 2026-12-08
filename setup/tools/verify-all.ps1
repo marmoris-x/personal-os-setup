@@ -1482,6 +1482,12 @@ if (Test-Selected 'J') { try {
         @{ Path = 'VAULT/.claude/skills/vault-lint/project_sync.py'; Reason = '2026-10-25 (Life OS inbox task): also reports a hub with status done whose repo: path does not exist' }
         @{ Path = 'HOME/.claude/setup/tests/research/test_store_results.py'; Reason = '2026-10-25 (search tuning, Part 4): a copied page keeps its frontmatter on the first line although a saved page now opens with the untrusted marker line' }
         @{ Path = 'HOME/.claude/skills/research/scripts/common.py'; Reason = '2026-10-25 (search tuning, Part 4): read_page skips the untrusted marker line that save_pages.py writes on top of every saved page' }
+        @{ Path = 'HOME/.claude/scripts/fetch.py'; Reason = '2026-12-08: the fetch command, web page to markdown (DECISIONS option C)' }
+        @{ Path = 'HOME/.claude/scripts/fetch-requirements.lock.txt'; Reason = '2026-12-08: pinned versions of the fetch environment' }
+        @{ Path = 'HOME/.local/bin/fetch'; Reason = '2026-12-08: Git Bash starter of the fetch command' }
+        @{ Path = 'HOME/.local/bin/fetch.cmd'; Reason = '2026-12-08: cmd.exe starter of the fetch command' }
+        @{ Path = 'HOME/.local/bin/fetch.ps1'; Reason = '2026-12-08: PowerShell starter of the fetch command, keeps an address with an ampersand in one piece' }
+        @{ Path = 'HOME/.claude/skills/docs-import/SKILL.md'; Reason = '2026-12-08: the crawl without a usable index uses fetch instead of the Crawl4AI deep crawl' }
         @{ Path = 'HOME/.claude/life-os/crawl4ai_check.py'; Reason = '2026-12-07: the self-test and repair helper of Crawl4AI; its predecessor was parked with research-v8, so the install stage failed on a missing file' }
         @{ Path = 'HOME/.claude/life-os/crawl4ai-selftest.ps1'; Reason = '2026-10-26 (crawl4ai-watch, Part 3): the token-free Crawl4AI self-test - one small page through crawl4ai_fetch.py with a 60 s limit, prints crawl4ai=ok or crawl4ai=fail: <reason>; morning.ps1, install.ps1 and verify.ps1 call it. On 2026-10-25 the browser folder had been empty for two days and nothing said so' }
         @{ Path = 'HOME/.claude/skills/research/scripts/build_references.py'; Reason = '2026-10-26 (crawl4ai-watch, Part 2): page_types reads pages/index.json through common.load_index, so the new object form {crawl4ai_ok, crawl4ai_reason, pages} and the old list both work' }

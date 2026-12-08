@@ -243,6 +243,42 @@ components:
     source: "{HOME}/.claude/scripts/deepseek-worker-rules.md"
     target: "HOME/.claude/scripts/deepseek-worker-rules.md"
 
+  - id: claude-fetch
+    area: claude
+    type: copy
+    core: false
+    # The fetch command: web page -> markdown (script, version lock, starters for sh, cmd and PowerShell).
+    source: "{HOME}/.claude/scripts/fetch.py"
+    target: "HOME/.claude/scripts/fetch.py"
+
+  - id: claude-fetch-lock
+    area: claude
+    type: copy
+    core: false
+    source: "{HOME}/.claude/scripts/fetch-requirements.lock.txt"
+    target: "HOME/.claude/scripts/fetch-requirements.lock.txt"
+
+  - id: fetch-starter-sh
+    area: claude
+    type: copy
+    core: false
+    source: "{HOME}/.local/bin/fetch"
+    target: "HOME/.local/bin/fetch"
+
+  - id: fetch-starter-cmd
+    area: claude
+    type: copy
+    core: false
+    source: "{HOME}/.local/bin/fetch.cmd"
+    target: "HOME/.local/bin/fetch.cmd"
+
+  - id: fetch-starter-ps1
+    area: claude
+    type: copy
+    core: false
+    source: "{HOME}/.local/bin/fetch.ps1"
+    target: "HOME/.local/bin/fetch.ps1"
+
   - id: claude-mod-modus
     area: claude
     type: copy
@@ -771,6 +807,12 @@ components:
     type: generated
     core: false
     note: "uv tool install crawl4ai + crawl4ai-setup (browser), then the self-test crawl4ai-selftest.ps1 reads one page (a browser that does not start is an ERROR, not a pass); crwl lands in ~/.local/bin. docs-import uses it for deep crawls, so a missing uv or Python is reported with a manual step instead of silently skipping it"
+
+  - id: fetch-env
+    area: research
+    type: generated
+    core: false
+    note: "environment of the fetch command in ~/.local/share/fetch: uv venv (Python 3.13) + ~/.claude/scripts/fetch-requirements.lock.txt (Scrapling, Trafilatura) + its own Chromium, about 1 GB; the self-test reads one page through the browser. Not under AppData: a packaged desktop app redirects writes there"
 
   - id: comfy-cli
     area: research
