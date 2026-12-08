@@ -36,7 +36,7 @@ is more specific and wins where the two differ. My explicit request in the chat 
 
 ## Media, transcription and the vault boundary
 
-- A session in `{{DEV}}\Projects` never writes in the vault; the morning tracker brings project changes to the vault. A vault session never changes project code. Exceptions: when I run /distill, it writes its one page, its link line in an index and the log line, nothing else; at the end of every task in a project, you write that project's hub `200-projects/<repo>.md` yourself (rule in `{{DEV}}\Projects\CLAUDE.md`) and commit only that file.
+- A session in `{{DEV}}\Projects` never writes in the vault; the morning tracker brings project changes to the vault. A vault session never changes project code. Exceptions: when I run /distill, it writes its one page, its link line in an index and the log line, nothing else; at the end of every task in a project, you write that project's hub `200-projects/<repo>.md` yourself (rule in `{{DEV}}\Projects\CLAUDE.md`) and commit only that file; the skill `new-project` creates the hub of the new project and commits only that file.
 - Before writing anything in the vault from another folder, read the vault AGENTS.md first.
 - Downloads, conversions, media, archives, documents and transcription: skill `media-tools`
   (ffmpeg, yt-dlp, deno, `uvx`, `~/.claude/life-os/transcribe.ps1`). Install nothing new before it is
@@ -127,6 +127,15 @@ is more specific and wins where the two differ. My explicit request in the chat 
   - large (system-wide, irreversible, publishing, or a task file says so): `/grill-me`, then `SPEC.md`, then everything,
     including the full acceptance run and a review subagent.
   A higher tier is never a reason for longer reports.
+- Planning (medium and large tasks):
+  - Take stock before every plan: what exists (files, installs, projects, earlier attempts), looked up, not
+    assumed. A baseline measurement only as speed rule 2 says.
+  - Write `SPEC.md` by the template under "Project files", with its risk preview and the default decisions.
+  - An order for an agent states its default decisions and exactly two stop reasons that fit the task (usual
+    pair: a key or personal data would land in something public; deleting outside `{{DEV}}\Temp`). Everything
+    else the agent decides by the defaults and reports; the "Safety" rules stay in force anyway.
+  - DeepSeek never plans: it gets an order whose decisions are already made.
+  - When a review runs, it checks the result against `SPEC.md`; tell the reviewer "skip style".
 - Speed rules (they win over older ceremony):
   1. While working, run only the checks of the changed files (one test file, a partial check); the full
      acceptance run exactly once at the end, in the background, while PROGRESS and hub are written.
@@ -188,7 +197,9 @@ is more specific and wins where the two differ. My explicit request in the chat 
   open questions (from grill-me), active files. Below a `---` line: finished milestones and failed
   attempts ("do not try again"). Written as a statement of state, not as commands.
 - `SPEC.md`: the frozen order after grill-me: goal, return format, warnings, context, what is not part of
-  the task, steps, test command, acceptance criteria. Only with my yes. Workers never change it;
+  the task, steps, test command, acceptance criteria (one acceptance command per part), default decisions, two
+  stop reasons, and from medium size a risk preview (2-3 ways this could fail, and what prevents each). Only with
+  my yes (exception: speed rule 3). Workers never change it;
   objections go into `DECISIONS.md` (marked "objection, unconfirmed"), then they stop. A question a
   headless worker needs answered is settled in `SPEC.md` before the start.
 - `DECISIONS.md`: date, decision, why, rejected alternatives. Append only; decisions only after my

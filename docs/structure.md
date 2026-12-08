@@ -375,6 +375,9 @@ home/.claude/skills/life-os-morning/SKILL.md
 home/.claude/skills/look/scripts/look.ps1
 home/.claude/skills/look/SKILL.md
 home/.claude/skills/media-tools/SKILL.md
+home/.claude/skills/new-project/scripts/new-project.ps1
+home/.claude/skills/new-project/SKILL.md
+home/.claude/skills/new-project/tests/new-project.test.ps1
 home/.claude/skills/omnisearch/SKILL.md
 home/.claude/skills/pickup/SKILL.md
 home/.claude/skills/playwright-cli/references/element-attributes.md

@@ -89,6 +89,82 @@ else {
   # the settings copy is deleted when the job ends; the dump proves where it was, its content is derived from the profile only
   if ($sf -like "$userCfg*") { $fail++; Write-Host 'FAIL effort isolation: the worker settings file lies in the user config folder' }
 }
+# Fix round (SPEC F): the first write run keeps its session, a -Resume run continues it in the SAME worktree
+# path and its patch is cumulative against the first run's base commit. The fake claude dumps args and cwd.
+$projr = Join-Path $root 'projr'
+New-Item -ItemType Directory -Force -Path $projr, (Join-Path $root 'fix1'), (Join-Path $root 'fix2'), (Join-Path $root 'roargs') | Out-Null
+& git -C $projr init -q 2>&1 | Out-Null
+& git -C $projr config user.email 't@example.com'; & git -C $projr config user.name 'status test'
+& git -C $projr config core.autocrlf false
+[IO.File]::WriteAllText((Join-Path $projr 'a.txt'), "one`n", $utf8)
+& git -C $projr add -A 2>&1 | Out-Null
+& git -C $projr commit -q -m init 2>&1 | Out-Null
+$fixInit = J @{ type = 'system'; subtype = 'init'; model = 'fake'; session_id = 'sess-fix-1'; tools = @('Read', 'Glob', 'Grep'); plugins = @() }
+[IO.File]::WriteAllText((Join-Path $root 'fix1\fixture.jsonl'), ((@($fixInit, $grep, (& $res 'edited a.txt' $false))) -join "`r`n") + "`r`n", $utf8)
+[IO.File]::WriteAllText((Join-Path $root 'fix2\fixture.jsonl'), ((@($fixInit, $grep, (& $res 'edited a.txt again' $false))) -join "`r`n") + "`r`n", $utf8)
+$cmd1 = "@echo off`r`nmore >nul`r`necho args=%*>> `"%~dp0dump.txt`"`r`necho cwd=%CD%>> `"%~dp0dump.txt`"`r`nif not exist `"%CLAUDE_CONFIG_DIR%\projects`" mkdir `"%CLAUDE_CONFIG_DIR%\projects`"`r`necho session> `"%CLAUDE_CONFIG_DIR%\projects\sess-fix-1.jsonl`"`r`necho first>>a.txt`r`ntype `"%~dp0fixture.jsonl`"`r`n"
+$cmd2 = "@echo off`r`nmore >nul`r`necho args=%*>> `"%~dp0dump.txt`"`r`necho cwd=%CD%>> `"%~dp0dump.txt`"`r`nif exist `"%CLAUDE_CONFIG_DIR%\projects\sess-fix-1.jsonl`" echo session=present>> `"%~dp0dump.txt`"`r`necho second>>a.txt`r`ntype `"%~dp0fixture.jsonl`"`r`n"
+[IO.File]::WriteAllText((Join-Path $root 'fix1\fake-claude.cmd'), $cmd1, [Text.Encoding]::ASCII)
+[IO.File]::WriteAllText((Join-Path $root 'fix2\fake-claude.cmd'), $cmd2, [Text.Encoding]::ASCII)
+$logs = Join-Path $root 'logs'; $wtr = Join-Path $root 'wt'
+$outF1 = & pwsh -NoProfile -File $Script -Project $projr -TestCommand 'true' -Task 'edit a.txt' -Name 't-firstfix' `
+  -LogRoot $logs -WorktreeRoot $wtr -ProfilePath $prof -ClaudeExe (Join-Path $root 'fix1\fake-claude.cmd') 2>&1 | Out-String
+$codeF1 = $LASTEXITCODE
+$run1 = Get-ChildItem -LiteralPath $logs -Directory | Where-Object { $_.Name -like '*-t-firstfix' } | Select-Object -Last 1
+$d1 = if (Test-Path -LiteralPath (Join-Path $root 'fix1\dump.txt')) { Get-Content -LiteralPath (Join-Path $root 'fix1\dump.txt') -Raw } else { '' }
+$checks++
+if ($codeF1 -ne 0 -or -not $run1) { $fail++; Write-Host "FAIL fix round: the first write run failed (exit $codeF1)" }
+else {
+  $sum1 = Get-Content -LiteralPath (Join-Path $run1.FullName 'summary.json') -Raw | ConvertFrom-Json
+  $checks++; if ($d1 -match '--no-session-persistence') { $fail++; Write-Host 'FAIL fix round: the write run still carries --no-session-persistence' }
+  $checks++; if ($sum1.session_id -ne 'sess-fix-1') { $fail++; Write-Host "FAIL fix round: summary.json session_id is '$($sum1.session_id)'" }
+  $checks++; if (-not $sum1.base_commit) { $fail++; Write-Host 'FAIL fix round: summary.json has no base_commit' }
+  $checks++; if ([int]$sum1.round -ne 1) { $fail++; Write-Host "FAIL fix round: the first run is round $($sum1.round), want 1" }
+  $checks++; if ($outF1 -notmatch [regex]::Escape('[ds] resume: -Resume "' + $run1.FullName + '"')) { $fail++; Write-Host 'FAIL fix round: the resume line is missing from the first run' }
+}
+$outF2 = if ($run1) { & pwsh -NoProfile -File $Script -Resume $run1.FullName -Task 'add the second line' -Name 't-fix2' `
+    -LogRoot $logs -WorktreeRoot $wtr -ProfilePath $prof -ClaudeExe (Join-Path $root 'fix2\fake-claude.cmd') 2>&1 | Out-String } else { '' }
+$codeF2 = $LASTEXITCODE
+$run2 = Get-ChildItem -LiteralPath $logs -Directory | Where-Object { $_.Name -like '*-t-fix2' } | Select-Object -Last 1
+$d2 = if (Test-Path -LiteralPath (Join-Path $root 'fix2\dump.txt')) { Get-Content -LiteralPath (Join-Path $root 'fix2\dump.txt') -Raw } else { '' }
+$checks++
+if (-not $run1 -or $codeF2 -ne 0 -or -not $run2) { $fail++; Write-Host "FAIL fix round: the resume run failed (exit $codeF2)" }
+else {
+  $checks++; if ($d2 -notmatch '--resume\s+sess-fix-1') { $fail++; Write-Host "FAIL fix round: no --resume sess-fix-1 in the resumed run's args" }
+  $c1 = [regex]::Match($d1, '(?m)^cwd=(.+)$').Groups[1].Value.Trim()
+  $c2 = [regex]::Match($d2, '(?m)^cwd=(.+)$').Groups[1].Value.Trim()
+  $checks++; if (-not $c1 -or $c1 -ne $c2) { $fail++; Write-Host "FAIL fix round: the worktree path changed ('$c1' then '$c2')" }
+  $checks++; if ($d2 -notmatch '(?m)^session=present\s*$') { $fail++; Write-Host 'FAIL fix round: the saved session file was not in the resumed config folder' }
+  $pt = if (Test-Path -LiteralPath (Join-Path $run2.FullName 'patch.diff')) { Get-Content -LiteralPath (Join-Path $run2.FullName 'patch.diff') -Raw } else { '' }
+  $checks++; if ($pt -notmatch '(?m)^\+first' -or $pt -notmatch '(?m)^\+second') { $fail++; Write-Host 'FAIL fix round: the new patch.diff is not cumulative (first and second are not both in it)' }
+  $sum2 = Get-Content -LiteralPath (Join-Path $run2.FullName 'summary.json') -Raw | ConvertFrom-Json
+  $checks++; if ([int]$sum2.round -ne 2) { $fail++; Write-Host "FAIL fix round: the resumed run is round $($sum2.round), want 2" }
+}
+# A fix round that changed nothing is partial: its patch equals the previous one.
+New-Item -ItemType Directory -Force -Path (Join-Path $root 'fix3') | Out-Null
+[IO.File]::WriteAllText((Join-Path $root 'fix3\fixture.jsonl'), ((@($fixInit, $grep, (& $res 'looked, changed nothing' $false))) -join "`r`n") + "`r`n", $utf8)
+[IO.File]::WriteAllText((Join-Path $root 'fix3\fake-claude.cmd'), "@echo off`r`nmore >nul`r`ntype `"%~dp0fixture.jsonl`"`r`n", [Text.Encoding]::ASCII)
+$outF3 = if ($run2) { & pwsh -NoProfile -File $Script -Resume $run2.FullName -Task 'nothing to change' -Name 't-fix3' `
+    -LogRoot $logs -WorktreeRoot $wtr -ProfilePath $prof -ClaudeExe (Join-Path $root 'fix3\fake-claude.cmd') 2>&1 | Out-String } else { '' }
+$codeF3 = $LASTEXITCODE
+$checks++; if ($codeF3 -ne 1 -or $outF3 -notmatch [regex]::Escape('RESULT: partial (' + $noChange + ')')) { $fail++; Write-Host "FAIL fix round: an unchanged fix round is not partial (exit $codeF3)" }
+# A read-only job keeps --no-session-persistence.
+[IO.File]::WriteAllText((Join-Path $root 'roargs\fixture.jsonl'), ((@($init, $grep, (& $res 'found it' $false))) -join "`r`n") + "`r`n", $utf8)
+[IO.File]::WriteAllText((Join-Path $root 'roargs\fake-claude.cmd'), "@echo off`r`nmore >nul`r`necho args=%*>> `"%~dp0dump.txt`"`r`ntype `"%~dp0fixture.jsonl`"`r`n", [Text.Encoding]::ASCII)
+$null = & pwsh -NoProfile -File $Script -Project (Join-Path $root 'proj') -ReadOnly -Task 'search' -Name 't-roargs' `
+  -LogRoot $logs -WorktreeRoot $wtr -ProfilePath $prof -ClaudeExe (Join-Path $root 'roargs\fake-claude.cmd') 2>&1
+$dRo = if (Test-Path -LiteralPath (Join-Path $root 'roargs\dump.txt')) { Get-Content -LiteralPath (Join-Path $root 'roargs\dump.txt') -Raw } else { '' }
+$checks++; if ($dRo -notmatch '--no-session-persistence') { $fail++; Write-Host 'FAIL fix round: a read-only run lost --no-session-persistence' }
+# -Resume refuses a missing run folder and a run at round 3 with exit 3.
+$outM = & pwsh -NoProfile -File $Script -Resume (Join-Path $logs 'no-such-run') -Task 'more' -LogRoot $logs 2>&1 | Out-String
+$codeM = $LASTEXITCODE
+$checks++; if ($codeM -ne 3 -or $outM -notmatch 'summary\.json') { $fail++; Write-Host "FAIL fix round: -Resume with a missing run folder did not exit 3 (exit $codeM)" }
+$r3 = Join-Path $logs 'round3'
+New-Item -ItemType Directory -Force -Path $r3, (Join-Path $r3 'session') | Out-Null
+[IO.File]::WriteAllText((Join-Path $r3 'summary.json'), (J @{ session_id = 'sess-r3'; base_commit = 'deadbeef'; worktree = (Join-Path $wtr 'projr-r3'); branch = ''; round = 3; project = $projr; test_command = 'true' }), $utf8)
+$outR3 = & pwsh -NoProfile -File $Script -Resume $r3 -Task 'more' -LogRoot $logs 2>&1 | Out-String
+$codeR3 = $LASTEXITCODE
+$checks++; if ($codeR3 -ne 3 -or $outR3 -notmatch 'round 3') { $fail++; Write-Host "FAIL fix round: -Resume at round 3 was not refused (exit $codeR3)" }
 Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host ("worker-status test: {0} of {1} failed" -f $fail, ($cases.Count + $checks))
 exit ([int]($fail -gt 0))

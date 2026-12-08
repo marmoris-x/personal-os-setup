@@ -44,6 +44,8 @@ param(
   [string]$TestCommand,
   [string]$Task,
   [string]$TaskFile,
+  # A fix round for a write job: the run folder of the previous run (below -LogRoot); continues its session.
+  [string]$Resume,
   [string]$Name = 'job',
   [ValidateRange(5, 3600)][int]$IdleSec = 720,
   [ValidateRange(1, 5000)][int]$MaxSteps = 300,
@@ -288,6 +290,22 @@ function Remove-RunConfig([string]$dir) {
   }
 }
 
+# A write job keeps claude's session files (the projects folder of its private config copy, no secrets) in
+# the run folder, so -Resume can continue the session. Called before the config copy is removed.
+function Save-RunSession([string]$cfgDir, [string]$dir) {
+  if (-not $cfgDir -or -not $dir) { return }
+  $from = Join-Path $cfgDir 'projects'
+  if (-not (Test-Path -LiteralPath $from)) { return }
+  $to = Join-Path $dir 'session'
+  try {
+    if (Test-Path -LiteralPath $to) { Remove-Item -LiteralPath $to -Recurse -Force -ErrorAction SilentlyContinue }
+    Move-Item -LiteralPath $from -Destination $to -Force -ErrorAction Stop
+  }
+  catch {
+    try { Copy-Item -LiteralPath $from -Destination $to -Recurse -Force -ErrorAction Stop } catch { }
+  }
+}
+
 # ---------------------------------------------------------------- cleanup (mode mod: Esc, killed worker)
 if ($Cleanup) {
   if (-not $Project) { Fail 'missing -Project' }
@@ -427,6 +445,35 @@ if ($Interactive) {
 }
 
 # ---------------------------------------------------------------- worker
+# -Resume (fix round): continue an earlier write run in its session. Its summary.json carries what this
+# run needs (session_id, base_commit, worktree path, round) and the defaults for -Project/-Spec/-TestCommand.
+# The first run saves it; the limit is the first run plus 2 fix rounds, so a round-3 run is refused.
+$resumeDir = ''; $resumeSession = ''; $resumeId = ''; $prevPatch = ''; $prevBranch = ''; $prevWorktree = ''
+$round = 1; $baseCommit = ''
+if ($Resume) {
+  if ($ReadOnly) { Fail '-Resume works with a write job only (no -ReadOnly)' }
+  $resumeDir = [IO.Path]::GetFullPath($Resume).TrimEnd('\')
+  $logRootFull = [IO.Path]::GetFullPath($LogRoot).TrimEnd('\')
+  if (-not $resumeDir.StartsWith($logRootFull + '\', [StringComparison]::OrdinalIgnoreCase)) { Fail "-Resume: $resumeDir is not below -LogRoot ($logRootFull)" }
+  $sumPath = Join-Path $resumeDir 'summary.json'
+  if (-not (Test-Path -LiteralPath $sumPath)) { Fail "-Resume: summary.json not found: $sumPath" }
+  try { $prev = Get-Content -LiteralPath $sumPath -Raw | ConvertFrom-Json } catch { Fail "-Resume: summary.json is not valid JSON: $sumPath" }
+  if (-not $prev.session_id) { Fail "-Resume: no session_id in $sumPath" }
+  if (-not $prev.base_commit) { Fail "-Resume: no base_commit in $sumPath" }
+  $resumeSession = Join-Path $resumeDir 'session'
+  if (-not (Test-Path -LiteralPath $resumeSession)) { Fail "-Resume: no session folder: $resumeSession" }
+  if ([int]$prev.round -ge 3) { Fail "-Resume: $resumeDir is round $([int]$prev.round); the limit is the first run plus 2 fix rounds" }
+  if (-not $prev.worktree) { Fail "-Resume: no worktree in $sumPath" }
+  $resumeId = [string]$prev.session_id
+  $prevPatch = Join-Path $resumeDir 'patch.diff'
+  $prevBranch = [string]$prev.branch
+  $prevWorktree = [string]$prev.worktree
+  $baseCommit = [string]$prev.base_commit
+  $round = [int]$prev.round + 1
+  if (-not $Project) { $Project = [string]$prev.project }
+  if (-not $Spec) { $Spec = [string]$prev.spec }
+  if (-not $TestCommand) { $TestCommand = [string]$prev.test_command }
+}
 if (-not $Project) { Fail 'missing -Project' }
 if (-not $TestCommand -and -not $ReadOnly) { Fail 'missing -TestCommand (not needed with -ReadOnly)' }
 if (-not $Task -and -not $TaskFile) { Fail 'missing -Task or -TaskFile' }
@@ -452,18 +499,38 @@ Write-Host "[ds] rundir $runDir"
 
 # --- worktree
 $branch = "ds/$Name-$stamp"
-$wt = Join-Path $WorktreeRoot "$(Split-Path -Leaf $Project)-$Name-$stamp"
+$wt = if ($prevWorktree) { $prevWorktree } else { Join-Path $WorktreeRoot "$(Split-Path -Leaf $Project)-$Name-$stamp" }
 New-Item -ItemType Directory -Force -Path $WorktreeRoot | Out-Null
 if ($ReadOnly) {
   # read-only job: no worktree, the worker reads the real folder (it only has Read, Glob and Grep)
   $wt = $Project
 }
 else {
+  if ($Resume) {
+    # A fix round works in the SAME path: claude finds a session by its working directory. Only below -WorktreeRoot.
+    $wtFull = [IO.Path]::GetFullPath($wt).TrimEnd('\')
+    $wtRootFull = [IO.Path]::GetFullPath($WorktreeRoot).TrimEnd('\')
+    if (-not $wtFull.StartsWith($wtRootFull + '\', [StringComparison]::OrdinalIgnoreCase)) { Fail "-Resume: worktree $wtFull is not below -WorktreeRoot ($wtRootFull)" }
+    # A leftover worktree at that path (kept with -KeepWorktree, or from a killed run) goes first.
+    [void](Remove-WorkerWorktree $Project $wtFull $prevBranch 0)
+  }
   $dirty = (& git -C $Project status --porcelain 2>$null)
   if ($dirty) { Write-Host 'note: the project has uncommitted changes; the worker starts from HEAD and does not see them' }
+  if (-not $baseCommit) { $baseCommit = (& git -C $Project rev-parse HEAD).Trim() }
   # one git worktree operation at a time across all parallel workers
-  Invoke-Locked { & git -C $Project worktree add -b $branch $wt HEAD *> (Join-Path $runDir 'worktree.txt') }
+  Invoke-Locked { & git -C $Project worktree add -b $branch $wt $baseCommit *> (Join-Path $runDir 'worktree.txt') }
   if (-not (Test-Path -LiteralPath $wt)) { Fail "git worktree add failed (see $runDir\worktree.txt)" }
+  if ($Resume) {
+    # The previous patch goes onto base_commit; the new patch.diff is then cumulative against base_commit.
+    $prevBytes = if (Test-Path -LiteralPath $prevPatch) { (Get-Item -LiteralPath $prevPatch).Length } else { 0 }
+    if ($prevBytes -gt 0) {
+      & git -C $wt apply --binary $prevPatch *> (Join-Path $runDir 'apply.txt')
+      if ($LASTEXITCODE -ne 0) {
+        [void](Remove-WorkerWorktree $Project $wt $branch 0)
+        Fail "-Resume: git apply --binary $prevPatch failed (see $runDir\apply.txt); worktree removed"
+      }
+    }
+  }
 }
 # Read by the mode mod and by the reaper: what is removed when this process is killed from outside.
 if (-not $ReadOnly) { [IO.File]::WriteAllText((Join-Path $runDir 'worktree.info'), ((@{ project = $Project; worktree = $wt; branch = $branch }) | ConvertTo-Json), $script:Utf8NoBom) }
@@ -535,6 +602,8 @@ $settingsCopy = Join-Path $cd 'worker-profile.json'
 $profileJson = Get-Content -LiteralPath $ProfilePath -Raw | ConvertFrom-Json
 [void]$profileJson.env.PSObject.Properties.Remove('ANTHROPIC_AUTH_TOKEN')
 [IO.File]::WriteAllText($settingsCopy, ($profileJson | ConvertTo-Json -Depth 32), (New-Object Text.UTF8Encoding $false))
+# Fix round: the saved session files go back into the private config copy; --resume finds the session there.
+if ($Resume) { Copy-Item -LiteralPath $resumeSession -Destination (Join-Path $cd 'projects') -Recurse -Force }
 $ev['CLAUDE_CONFIG_DIR'] = $cd
 # Both from the official env-vars page (code.claude.com/docs/en/env-vars, read 2026-12-05): no
 # replay retries after an unknown 400/422 from DeepSeek, no attribution block in the system prompt.
@@ -561,18 +630,22 @@ if ($ReadOnly) { $tools = 'Read,Glob,Grep'; $allowed = 'Read,Glob,Grep' }
 # --strict-mcp-config and --no-session-persistence: official CLI reference (cli-reference page).
 $cargs = @('-p')
 if ($Bare -and $ReadOnly) { $cargs += '--bare' }
-$cargs += @('--settings', $settingsCopy, '--model', $DeepSeekModel, '--strict-mcp-config', '--no-session-persistence',
+$cargs += @('--settings', $settingsCopy, '--model', $DeepSeekModel, '--strict-mcp-config',
   '--permission-mode', 'acceptEdits', '--permission-prompts', 'none',
   '--tools', $tools, '--allowedTools', $allowed, '--disallowedTools', $denied,
   '--append-system-prompt-file', $sysPath,
   '--output-format', 'stream-json', '--verbose')
+# A write job saves its session (no --no-session-persistence) so a fix round can resume it; a read-only
+# job keeps no session. --resume continues the session of the previous run.
+if ($ReadOnly) { $cargs += '--no-session-persistence' }
+if ($Resume) { $cargs += @('--resume', $resumeId) }
 $psi.Arguments = (($cargs | ForEach-Object { Quote-Arg $_ }) -join ' ')
 
 $streamPath = Join-Path $runDir 'stream.jsonl'
 $errPath = Join-Path $runDir 'stderr.txt'
 $sw = [Diagnostics.Stopwatch]::StartNew()
 $state = 'ok'; $steps = 0; $errs = 0; $sub = 0; $resultText = ''; $resultErr = $false
-$model = ''; $initTools = ''; $initPlugins = ''; $proc = $null; $denials = 0; $denialInfo = @()
+$model = ''; $initTools = ''; $initPlugins = ''; $proc = $null; $denials = 0; $denialInfo = @(); $sessionId = ''
 # Evidence for the verdict: read/search tool steps that ran, and why a job is "error" or "partial".
 $readSteps = 0; $errReason = ''; $partialWhy = ''
 $sw2 = New-Object IO.StreamWriter($streamPath, $false, $utf8)
@@ -621,7 +694,7 @@ try {
     if ($o.type -eq 'keep_alive') { continue }
     $t = '{0:mm\:ss}' -f $sw.Elapsed
     if ($o.type -eq 'system' -and $o.subtype -eq 'init') {
-      $model = [string]$o.model; $initTools = (@($o.tools) -join ',')
+      $model = [string]$o.model; $initTools = (@($o.tools) -join ','); $sessionId = [string]$o.session_id
       $initPlugins = (@($o.plugins | ForEach-Object { if ($_.name) { [string]$_.name } else { [string]$_ } }) -join ',')
       Say ("[ds $t] init  model=$model  tools=$initTools  plugins=$initPlugins")
     }
@@ -689,17 +762,22 @@ finally {
     $gone = Remove-WorkerWorktree $Project $wt $branch $(if ($proc) { $proc.Id } else { 0 })
     Write-Host ('[ds] interrupted - process tree killed; ' + ($gone -join '; '))
   }
-  if (-not $finished) { Remove-RunConfig $cd }
+  if (-not $finished) {
+    if (-not $ReadOnly) { Save-RunSession $cd $runDir }
+    Remove-RunConfig $cd
+  }
 }
 
 # --- results: patch, then worktree cleanup
+if (-not $ReadOnly) { Save-RunSession $cd $runDir }
 $patch = Join-Path $runDir 'patch.diff'
 $stat = ''
 $patchOk = $false
 if (-not $ReadOnly) {
   & git -C $wt add -A *> $null
-  & git -C $wt diff --cached --binary "--output=$patch" HEAD
-  $stat = (& git -C $wt diff --cached --stat HEAD) -join "`n"
+  # Cumulative against base_commit (equal to HEAD on a first run) so a fix round's patch replaces the old one.
+  & git -C $wt diff --cached --binary "--output=$patch" $baseCommit
+  $stat = (& git -C $wt diff --cached --stat $baseCommit) -join "`n"
   $patchOk = (Test-Path -LiteralPath $patch)
 }
 
@@ -757,9 +835,14 @@ if (($state -eq 'ok' -or $state -eq 'partial') -and -not $ReadOnly) {
 }
 # A write job is "ok" only with a passing test AND a non-empty diff: a test that passes on an untouched tree proves
 # nothing (Teil D, 2026-12-06). The reason text is the owner's wording ("keine Aenderung" with the umlaut; the script stays ASCII).
+# A fix round whose patch equals the previous one changed nothing either.
 if ($state -eq 'ok' -and -not $ReadOnly) {
   $diffBytes = if ($patchOk) { (Get-Item -LiteralPath $patch).Length } else { 0 }
-  if ($diffBytes -eq 0) { $state = 'partial'; $partialWhy = 'keine ' + [char]0xC4 + 'nderung' }
+  $sameAsPrev = $false
+  if ($Resume -and $diffBytes -gt 0 -and (Test-Path -LiteralPath $prevPatch) -and (Get-Item -LiteralPath $prevPatch).Length -gt 0) {
+    $sameAsPrev = ((Get-FileHash -LiteralPath $patch -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $prevPatch -Algorithm SHA256).Hash)
+  }
+  if ($diffBytes -eq 0 -or $sameAsPrev) { $state = 'partial'; $partialWhy = 'keine ' + [char]0xC4 + 'nderung' }
 }
 if ($resultText) { [IO.File]::WriteAllText((Join-Path $runDir 'result.txt'), $resultText, $utf8) }
 $summary = [ordered]@{
@@ -768,6 +851,11 @@ $summary = [ordered]@{
   subagents = $sub; model = $model; plugins = $initPlugins; tools = $initTools
   read_only = [bool]$ReadOnly; bare = [bool]($Bare -and $ReadOnly); api_retries = $retries; api_retries_429 = $retries429
   patch = $(if ($patchOk) { $patch } else { $null }); patch_bytes = $(if ($patchOk) { (Get-Item -LiteralPath $patch).Length } else { 0 }); run_dir = $runDir
+  project = $Project; spec = $Spec; test_command = $TestCommand
+  session_id = $(if (-not $ReadOnly -and $sessionId) { $sessionId } else { $null })
+  base_commit = $(if (-not $ReadOnly -and $baseCommit) { $baseCommit } else { $null })
+  worktree = $(if (-not $ReadOnly) { $wt } else { $null }); branch = $(if (-not $ReadOnly) { $branch } else { $null })
+  round = $(if (-not $ReadOnly) { $round } else { $null })
 }
 [IO.File]::WriteAllText((Join-Path $runDir 'summary.json'), ($summary | ConvertTo-Json), $utf8)
 
@@ -787,6 +875,8 @@ $where = if ($ReadOnly) { "readonly, answer in $(Join-Path $runDir 'result.txt')
 if ($denials -gt 0) {
   Say ("[ds] REFUSED commands ($denials): " + ($denialInfo -join ' || '))
 }
+# How to start the next fix round from this run folder (the correction order's file goes into -TaskFile).
+if (-not $ReadOnly) { Say ('[ds] resume: -Resume "' + $runDir + '" -TaskFile <file>') }
 $why = @()
 if ($denials -gt 0) { $why += "$denials permission denials" }
 if ($partialWhy) { $why += $partialWhy }

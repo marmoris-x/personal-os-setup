@@ -1537,6 +1537,7 @@ if (Test-Selected 'J') { try {
         @{ Path = 'HOME/.claude/skills/docs-import/SKILL.md'; Reason = '2026-12-08: the crawl without a usable index uses fetch instead of the Crawl4AI deep crawl' }
         @{ Path = 'HOME/.claude/settings.json'; Reason = '2026-12-08 (CI by hand, ADR 0024): deny rules so agents cannot start, rerun or approve a workflow run' }
         @{ Path = 'HOME/.claude/CLAUDE.md'; Reason = '2026-12-08 (CI by hand, ADR 0024): the two uploads of the setup repository, and agents never start a CI run' }
+        @{ Path = 'HOME/.claude/CLAUDE.md'; Reason = '2026-12-08 (SETUP-PLAN 16.2 E): planning procedure and the vault exception of the new-project skill' }
         @{ Path = 'HOME/.claude/skills/research/scripts/build_references.py'; Reason = '2026-10-26 (crawl4ai-watch, Part 2): page_types reads pages/index.json through common.load_index, so the new object form {crawl4ai_ok, crawl4ai_reason, pages} and the old list both work' }
         @{ Path = 'HOME/.claude/setup/tests/research/test_build_references.py'; Reason = '2026-10-26 (crawl4ai-watch, Part 2): one test - pages/index.json is read in its new object form {crawl4ai_ok, crawl4ai_reason, pages} as well as the old list' }
         @{ Path = 'HOME/.claude/skills/research/scripts/crawl4ai_fetch.py'; Reason = '2026-10-26 (small-fixes, Part 1): main() sets PLAYWRIGHT_BROWSERS_PATH to Crawl4AI''s own browser folder (browsers_path()), because Playwright''s shared ms-playwright folder loses a browser version when no other installation needs it' }

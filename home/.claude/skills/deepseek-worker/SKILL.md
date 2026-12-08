@@ -9,6 +9,8 @@ description: Use when handing a bounded task with a SPEC.md to the headless Deep
 (see `docs/setup/modes.md`), use only that tool**: it shows the progress band, stops on Esc and cleans up.
 In every other mode the tool refuses a call; then, and when the tool is not offered at all (CLI without the
 mod, a worker started from a script), the Bash route below is the way, but only when the user asked for the worker.
+One exception: the tool has no resume parameter, so a fix round always starts through the script below, also
+in the ds modes.
 
 Start it only through the script, never by typing the `claude -p` line yourself:
 
@@ -38,6 +40,10 @@ as a background command (or through the mod tool `mcp__mode__deepseek`).
   it; an objection goes into `DECISIONS.md` (marked "objection, unconfirmed"), then it stops. The
   script puts the SPEC text and `deepseek-worker-rules.md` into the system prompt (the worktree
   lacks ignored files, so no copy of SPEC.md is needed there).
+- The acceptance criteria come from `SPEC.md` (or the order) and are checked by the caller against the
+  diff; there is no tests-first requirement. The worker builds against them, runs the test command
+  until it passes and says per criterion met / not met / not verified. DeepSeek never plans: it only
+  gets an order whose decisions are already made.
 - Isolation (owner decision 2026-12-04): own config folder `~/.claude-deepseek`, no global CLAUDE.md,
   tools incl. Write, profile hooks run, project CLAUDE.md loads by itself. The mode mod does not load
   there (its `init` line lists no `mode` plugin).
@@ -50,7 +56,10 @@ as a background command (or through the mod tool `mcp__mode__deepseek`).
   to make them pass. If a test contradicts the task, stop, explain why, and report it to me
   instead of working around it." (the script appends it).
 - Never believe the result: read `patch.diff`, `git apply --check`, apply it in the project, run the
-  test yourself, then report. At most 2 rounds of fixes, then Opus takes over.
+  test yourself, then report. A fix round continues the same session:
+  `deepseek-worker.ps1 -Resume <run folder> -TaskFile <correction>`. The new `patch.diff` is
+  cumulative against the first run's base commit: apply it to the state before the first patch, not on
+  top of it. At most 2 fix rounds, then Opus takes over.
 - Interactive DeepSeek session in a terminal: `claude-ds` (same script with `-Interactive`; it strips the
   inherited Claude variables first, so it also works when started from Desktop's terminal).
 - Permissions: in the worktree the worker may run any command the order needs (pwsh, npm, python, git ...);

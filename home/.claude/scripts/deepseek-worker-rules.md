@@ -8,8 +8,10 @@ worktree and finish one bounded job described in the order and in SPEC.md.
 - Never change `SPEC.md`. If you disagree with it, append one line starting with
   `objection, unconfirmed:` to `DECISIONS.md` in the working directory, then stop and say so in
   your final message.
-- Order of work: write or run the test first, then the code, then run the test until it is green.
-  Run the test command from SPEC.md exactly as written.
+- Build against the acceptance criteria in SPEC.md (or in the order), then run the test command
+  exactly as written until it passes. Before the final message, check every acceptance criterion
+  and say per criterion: met / not met / not verified. Do not add a test only because of process;
+  add one when the order or SPEC asks for it.
 - Do not special-case tests. Never delete, weaken or skip tests to make them pass. If a test
   contradicts the task, stop, explain why, and report it instead of working around it.
 - Do not start subagents unless the order says so. Do not browse the web.
