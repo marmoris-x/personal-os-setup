@@ -201,6 +201,15 @@ if (Test-Path -LiteralPath $allowFile) {
     }
 }
 
+# A wildcard term can also catch the Latin word in "pre-mortem" and "post-mortem", ordinary
+# words of project work. Only that exact word right after one of those two prefixes, and only
+# for denylist terms: the bare word, a longer word and every general rule still report.
+function Test-OrdinaryCompound($rule, [string]$text, $match) {
+    if ($rule.Name -notlike 'denylist#*' -or $match.Value -notmatch '^mort[e]m$') { return $false }
+    $from = [Math]::Max(0, $match.Index - 6)
+    return $text.Substring($from, $match.Index - $from) -match '(?<![A-Za-z0-9])(pre|post)-$'
+}
+
 function Scan-FileLines([string]$fullPath, [string]$relPath) {
     $script:scannedFiles++
     Scan-PathString $relPath
@@ -219,6 +228,7 @@ function Scan-FileLines([string]$fullPath, [string]$relPath) {
         foreach ($rule in $hitRules) {
             foreach ($m in [regex]::Matches($line, $rule.regex)) {
                 if ($rule.skipIf -and ($m.Value -match $rule.skipIf)) { continue }
+                if (Test-OrdinaryCompound $rule $line $m) { continue }
                 if ($script:allowed.ContainsKey($rule.Name + '|' + ($relPath -replace '\\', '/') + '|' + $nr)) { continue }
                 $script:findings.Add('[' + $rule.Name + '] ' + $relPath + ':' + $nr + '  ' + (Get-Masked $m.Value))
             }
@@ -300,6 +310,7 @@ if ($History) {
     foreach ($rule in $allRules) {
         foreach ($m in [regex]::Matches($all, $rule.regex)) {
             if ($rule.skipIf -and ($m.Value -match $rule.skipIf)) { continue }
+            if (Test-OrdinaryCompound $rule $all $m) { continue }
             # history lines carry no file and line: a reviewed exception is matched by the
             # SHA-256 of the matched text (rule|history|sha256:<hash> in privacy-allow.txt)
             $sha = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($m.Value))) -replace '-', '').ToLowerInvariant()

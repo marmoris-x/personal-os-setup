@@ -296,7 +296,7 @@ Describe 'install -> verify -> reinstall -> restore (test target)' {
         # 201 expected 2026-12-08: Crawl4AI left, three core files (self-test, repair, helper)
         # became one, fetch-selftest.ps1.
         # 203 measured 2026-12-08: the /pickup skill adds two core files (SKILL.md, pickup.py).
-        # 206 expected 2026-12-08: the new-project skill adds three core files (SKILL.md, script, test).
+        # 206 measured 2026-12-08: the new-project skill adds three core files (SKILL.md, script, test).
         $files.Count | Should -BeLessThan 207 -Because 'the intended core files were added since 2026-10-25'
     }
 

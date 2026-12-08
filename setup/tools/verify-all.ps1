@@ -983,10 +983,17 @@ if (Test-Selected 'C') { try {
     $skipOldPathFiles = @('CHANGELOG.md', 'docs/decisions/0014-final-layout.md',
                           'setup/tools/old-paths.txt', 'setup/tools/check-language.ps1',
                           'vault/.claude/skills/vault-lint/graph_health.py',
-                          'vault/.claude/skills/vault-lint/test_names.py',
-                          # 2026-12-08: these name the check script of the NEW project they scaffold, not an old path of this repo.
-                          'home/.claude/skills/new-project/SKILL.md', 'home/.claude/skills/new-project/scripts/new-project.ps1',
-                          'home/.claude/skills/new-project/tests/new-project.test.ps1')
+                          'vault/.claude/skills/vault-lint/test_names.py')
+    # One pattern in one file, not the whole file: the new-project skill names the check script of
+    # the NEW project it scaffolds, which is not an old path of this repo.
+    # Every other old path in these three files is still reported.
+    $newProjectCheck = '(?<!setup[\\/])tools[\\/]check\.ps1'
+    if ($oldPatterns -notcontains $newProjectCheck) { throw 'the new-project exception names a pattern that old-paths.txt no longer has' }
+    $skipOldPattern = @{
+        'home/.claude/skills/new-project/SKILL.md'                   = $newProjectCheck
+        'home/.claude/skills/new-project/scripts/new-project.ps1'    = $newProjectCheck
+        'home/.claude/skills/new-project/tests/new-project.test.ps1' = $newProjectCheck
+    }
     # The documented scratch paths are skipped by their REPO-RELATIVE path, not by name: review 5
     # showed that a plain name match silently skipped docs/install-test/ (which is content, not
     # scratch). Junctions and symlinks are not followed - the walk stays inside the repository.
@@ -1021,7 +1028,7 @@ if (Test-Selected 'C') { try {
         $text = ''
         try { $text = [IO.File]::ReadAllText($full) } catch { $unread++; continue }
         $searched++
-        foreach ($p in $oldPatterns) { if ($text -match $p) { $repoHits.Add($rel + '  <- ' + $p); break } }
+        foreach ($p in $oldPatterns) { if ($p -ne $skipOldPattern[$rel] -and $text -match $p) { $repoHits.Add($rel + '  <- ' + $p); break } }
     }
     Pop-Location
     # the same search outside the repo: the rules that tell an agent what to run

@@ -9,6 +9,7 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 
 | What | Why |
 |---|---|
+| Privacy scan lets "pre-mortem" and "post-mortem" through for denylist terms only; a term ending in `*` now also matches the bare term; the check C exception for the new-project skill covers one pattern instead of three whole files | A false positive had been dodged by rewording; the wildcard demanded one extra character; the exception hid every other old path in those files |
 | CI starts only by hand (`workflow_dispatch`), every job waits in the GitHub environment `release`; no push, pull request, tag or schedule trigger (ADR 0024) | Pushing work in progress must not start a run |
 | verify-all: new check W (`setup/lib/ci-triggers.ps1`) red on any other trigger; checks 7, N, O and V judge release runs only and otherwise show "skipped - needs release run" | Red stays reserved for real problems |
 | Deny rules for starting, rerunning and approving workflow runs in `home/.claude/settings.json`; two upload kinds in `AGENTS.md` | Agents must not start CI themselves |

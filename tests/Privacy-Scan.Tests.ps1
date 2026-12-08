@@ -62,6 +62,39 @@ Describe 'privacy-scan worktree scope' {
     }
 }
 
+# A wildcard denylist term can also catch an ordinary Latin compound. Exactly "pre-" and
+# "post-" followed by that one word are let through; every other hit of the same term stays.
+Describe 'privacy-scan ordinary compounds' {
+    BeforeAll {
+        $utf8 = New-Object Text.UTF8Encoding($false)
+        $script:denyFile = Join-Path $script:fixtureRoot 'deny.txt'
+        [IO.File]::WriteAllText($script:denyFile, ('mo' + 'rt*' + "`n"), $utf8)
+        $script:word = 'mor' + 'tem'
+        function Invoke-CompoundScan([string]$Name, [string]$Content) {
+            $dir = Join-Path $script:fixtureRoot $Name
+            New-Item -ItemType Directory -Force -Path $dir | Out-Null
+            [IO.File]::WriteAllText((Join-Path $dir 'a.md'), $Content, (New-Object Text.UTF8Encoding($false)))
+            # its own checkout: inside the repository's ignored scratch the scan would see no file
+            & git -C $dir init --quiet 2>$null | Out-Null
+            $out = & pwsh -NoProfile -File $script:scan -Path $dir -DenylistPath $script:denyFile -PersonalPath (Join-Path $dir 'none.yaml') 2>&1 | Out-String
+            return @{ Output = $out; Exit = $LASTEXITCODE }
+        }
+    }
+    It 'lets pre- and post- compounds through' {
+        $r = Invoke-CompoundScan 'compound-ok' ("a pre-$($script:word) and a Post-$($script:word).`n")
+        $r.Exit | Should -Be 0 -Because $r.Output
+    }
+    It 'a trailing wildcard also matches the bare term' {
+        $r = Invoke-CompoundScan 'compound-bare' ('see C:/x/' + 'mo' + "rt/y`n")
+        $r.Exit | Should -Be 1 -Because $r.Output
+    }
+    It 'still reports the bare word, another prefix and a longer word' {
+        $r = Invoke-CompoundScan 'compound-bad' ("$($script:word)`nx-$($script:word)`npre-$($script:word)x`n")
+        $r.Exit | Should -Be 1
+        $r.Output | Should -Match '3 finding'
+    }
+}
+
 # The DeepSeek orientation file is public in this repository once the owner has written it
 # (ADR 0020). Two things must hold: the scan reads that path, and no ignore rule hides it.
 Describe 'privacy-scan covers the DeepSeek orientation file' {

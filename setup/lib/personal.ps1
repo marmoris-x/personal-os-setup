@@ -42,10 +42,10 @@ function ConvertTo-TermRule {
     $esc = [regex]::Escape($Term)
     $esc = $esc -replace '\\\*', '[A-Za-z0-9_-]*'          # wildcard support
     $rx = $esc
-    if ($rx.StartsWith('*')) { $rx = $rx.Substring(1) }     # leading wildcard: no left boundary
-    else { $rx = '(?<![A-Za-z0-9])' + $rx }
-    if ($rx.EndsWith('*')) { $rx = $rx.Substring(0, $rx.Length - 1) }
-    else { $rx = $rx + '(?![A-Za-z0-9])' }
+    # asked of the TERM, not of the regex: the wildcard is already replaced above, so a test on
+    # $rx cut the '*' off the character class and "abc*" demanded exactly one more character.
+    if (-not $Term.StartsWith('*')) { $rx = '(?<![A-Za-z0-9])' + $rx }   # leading wildcard: no left boundary
+    if (-not $Term.EndsWith('*')) { $rx = $rx + '(?![A-Za-z0-9])' }
     return $rx
 }
 
