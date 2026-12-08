@@ -72,6 +72,7 @@ $exemptRules = @(
     @{ pattern = '^home/\.claude/skills/save-run/scripts/test-save-run\.py$'; reason = 'test fixture with German sample text for the save-run script' },
     @{ pattern = '^tests/fixtures/.*';                                     reason = 'test fixture: deliberate sample content' },
     @{ pattern = '^home/\.claude/scripts/fetch\.py$';                     reason = 'the German login-wall phrases that fetch must recognise; the words are data, not prose' },
+    @{ pattern = '^home/\.claude/scripts/pickup\.py$';                    reason = 'the German correction words that pickup searches for in older user messages; the words are data, not prose' },
     @{ pattern = '^tests/fetch/test_fetch\.py$';                           reason = 'the German login wall of old.reddit as a test fixture' },
     @{ pattern = '^home/\.claude/setup/tests/research/.*\.py$';             reason = 'test fixtures with German sample text for the research scripts' },
     @{ pattern = '^vault/inbox/audio/erledigt/.*';                          reason = 'a folder name inside the owner vault (his word); renaming it would restructure his vault' },
