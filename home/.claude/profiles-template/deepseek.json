@@ -5,7 +5,7 @@
     "opus"
   ],
   "permissions": {
-    "defaultMode": "acceptEdits"
+    "defaultMode": "bypassPermissions"
   },
   "env": {
     "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
@@ -22,12 +22,12 @@
     "CLAUDE_CODE_SUBAGENT_MODEL": "deepseek-flash",
     "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1",
     "CLAUDE_CODE_EFFORT_LEVEL": "max",
-    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "786432",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "400000",
     "ENABLE_TOOL_SEARCH": "false",
     "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1",
     "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1",
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-    "CLAUDE_CODE_USE_POWERSHELL_TOOL": "0"
+    "CLAUDE_CODE_USE_POWERSHELL_TOOL": "1"
   },
   "hooks": {
     "SessionStart": [
@@ -75,25 +75,6 @@
               "3"
             ],
             "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Read",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PWSH_HOST}}",
-            "args": [
-              "-NoProfile",
-              "-ExecutionPolicy",
-              "Bypass",
-              "-File",
-              "{{HOME_FWD}}/.claude/hooks/gemini-second-opinion.ps1"
-            ],
-            "timeout": 70
           }
         ]
       }

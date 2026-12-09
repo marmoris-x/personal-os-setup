@@ -118,9 +118,6 @@
     },
     "claude-sonnet-5-5": {
       "effortLevel": "high"
-    },
-    "deepseek-flash": {
-      "effortLevel": "low"
     }
   },
   "autoCompactWindow": 400000,

@@ -9,6 +9,7 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 
 | What | Why |
 |---|---|
+| The mirror drops the parked Gemini second-opinion hook: script, its entry in `profiles-template/deepseek.json`, and the mentions in `agent-tooling.md`, the `look` skill and `settings.json` (`export.ps1` refresh) | The live setup no longer registers it; the mirror still carried the old registration |
 | verify-all check N no longer crashes when a release run exists (`ci-runs.ps1` is loaded at script level) | Its helper was only known inside another function |
 | The installer finds `uv` in the same run that installed it (`Find-PlatformTool`: PATH, then the tool folders) | On a fresh Windows machine the fetch environment was only set up by a second run |
 | The deny rules for workflow runs and the required reviewer of the environment `release` are removed; a text rule replaces them: start a CI run only when the user explicitly says so (ADR 0024 update) | Owner decision: no approve step |

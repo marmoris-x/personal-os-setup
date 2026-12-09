@@ -44,14 +44,6 @@ Junctions, symbolic links, 8.3 short names and trailing dots are resolved throug
 handle, so a link cannot walk around the list. A refused path is the owner's boundary: do not
 work around it.
 
-## Second opinion in DeepSeek sessions
-
-The DeepSeek profile registers a PostToolUse hook on `Read`
-(`gemini-second-opinion.ps1`): after a picture file is read, the same script asks the quick pool
-and adds the answer as `Gemini (second opinion)`. It never blocks, gives up silently after 60 s
-and skips every refused path. Pasted pictures and browser screenshots cannot be routed by a
-hook; they stay with the native eye, and `/look` stays the manual way for them.
-
 ## The rule for the answer
 
 Gemini only describes; the decision stays with the session and with me. Small print, codes and
