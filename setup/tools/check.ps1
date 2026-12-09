@@ -114,7 +114,7 @@ if (-not $SkipAnalyzer) {
     # invisible to this step (severity ParseError) and only CI on Linux noticed, because only
     # Linux loads that file. Parse errors belong in the list a check calls an error.
     # runs beside the tests; its result is judged further down
-    $analyzerJob = Start-ThreadJob -ArgumentList (, @($files.FullName)) -ScriptBlock {
+    $analyzerJob = Start-ThreadJob -ArgumentList (, @($files | ForEach-Object { $_.FullName })) -ScriptBlock {
         param($paths)
         # a file the analyzer chokes on must not read as "no findings"
         $ErrorActionPreference = 'Stop'

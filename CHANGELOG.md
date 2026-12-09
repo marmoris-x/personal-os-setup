@@ -9,6 +9,7 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 
 | What | Why |
 |---|---|
+| `check.ps1 -Changed` no longer hands the analyzer a `$null` path when the only changed `.ps1` file was deleted; new test `CheckChanged.Tests.ps1` (red on the old code, green now) | verify-all -Quick check 5 died with "Path is NULL" after a script was removed |
 | The mirror drops the parked Gemini second-opinion hook: script, its entry in `profiles-template/deepseek.json`, and the mentions in `agent-tooling.md`, the `look` skill and `settings.json` (`export.ps1` refresh) | The live setup no longer registers it; the mirror still carried the old registration |
 | verify-all check N no longer crashes when a release run exists (`ci-runs.ps1` is loaded at script level) | Its helper was only known inside another function |
 | The installer finds `uv` in the same run that installed it (`Find-PlatformTool`: PATH, then the tool folders) | On a fresh Windows machine the fetch environment was only set up by a second run |
