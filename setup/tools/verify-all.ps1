@@ -84,9 +84,10 @@ Usage: pwsh setup/tools/verify-all.ps1
        check 5, check.ps1 -Changed (only what the uncommitted changes touch)
 The console shows failures, the log path and the verdict; the log has every block and its seconds.
 Scratch goes to C:\Dev\Temp\folder-structure by default (fingerprints, test targets, red
-fixture); -WorkRoot names the folder of the task at hand, and checks 1, 9, 11 and 12 read their
-evidence - PROGRESS.md, the fingerprint scripts, review-N.md, BERICHT.md - from there. The
-report of a task therefore lives in that task's own folder.
+fixture); -WorkRoot names the folder of the task at hand, and checks 1, 11 and 12 read their
+evidence - PROGRESS.md, review-N.md, BERICHT.md - from there. The report of a task therefore
+lives in that task's own folder. Check 9 does not depend on it: its scripts and its baseline
+are versioned (setup/tools, setup/config/fingerprint-baseline.json).
 
 The acceptance run is that call with no -Only and the live profile. -Only and -HomeRoot exist so
 that a single check can be made to fail on purpose (the repo rule: every check fails once on a
@@ -535,20 +536,29 @@ if (Test-Selected '8') { try {
 
 # ----------------------------------------------------------- 9 fingerprint ---
 if (Test-Selected '9') { try {
-    $mk = Join-Path $WorkRoot 'make-fingerprint.ps1'
-    $cmp = Join-Path $WorkRoot 'compare-fingerprint.ps1'
-    if (-not (Test-Path -LiteralPath $mk) -or -not (Test-Path -LiteralPath $cmp)) { throw 'make/compare-fingerprint.ps1 missing in ' + $WorkRoot }
-    $mkOut = (& pwsh -NoProfile -File $mk -Out (Join-Path $WorkRoot 'after.json') 2>&1 | Out-String)
-    $cmpOut = (& pwsh -NoProfile -File $cmp 2>&1 | Out-String)
+    # The scripts and the baseline are versioned in the repo (setup/tools, setup/config), not in a
+    # scratch folder; only the fresh "after" fingerprint is written to the work root.
+    $mk = Join-Path $RepoRoot 'setup\tools\make-fingerprint.ps1'
+    $cmp = Join-Path $RepoRoot 'setup\tools\compare-fingerprint.ps1'
+    $cmpTest = Join-Path $RepoRoot 'setup\tools\test-compare-fingerprint.ps1'
+    $baseline = Join-Path $RepoRoot 'setup\config\fingerprint-baseline.json'
+    foreach ($need in @($mk, $cmp, $cmpTest, $baseline)) { if (-not (Test-Path -LiteralPath $need)) { throw ('missing in the repo: ' + $need) } }
+    New-Item -ItemType Directory -Force -Path $WorkRoot | Out-Null
+    $afterFp = Join-Path $WorkRoot 'after.json'
+    $mkOut = (& pwsh -NoProfile -File $mk -Out $afterFp 2>&1 | Out-String)
+    $mkExit = $LASTEXITCODE
+    $cmpOut = (& pwsh -NoProfile -File $cmp -Baseline $baseline -Current $afterFp 2>&1 | Out-String)
     $cmpExit = $LASTEXITCODE
     $cmpLine = ([regex]::Match($cmpOut, 'COMPARE: [^\r\n]+')).Value
-    $ok = ($cmpExit -eq 0) -and ($cmpLine -match 'logged live changes')
-    # The two scripts decide this check, and they live in the work root: printing their hashes
-    # puts on record which version produced the verdict (review 8, medium - the check pins the
-    # path of the work root, not the content of what it executes).
+    # the cases of the comparison itself: a loosened exemption fails here, not in the verdict above
+    $tstOut = (& pwsh -NoProfile -File $cmpTest 2>&1 | Out-String)
+    $tstExit = $LASTEXITCODE
+    $tstLine = ([regex]::Match($tstOut, 'TEST: [^\r\n]+')).Value
+    $ok = ($mkExit -eq 0) -and ($cmpExit -eq 0) -and ($cmpLine -match 'logged live changes') -and ($tstExit -eq 0) -and ($tstLine -match 'TEST: (\d+) of \1 cases passed')
+    # Print the hashes of what produced the verdict, so the record names the versions that ran.
     $mkHash = (Get-FileHash -LiteralPath $mk -Algorithm SHA256).Hash.Substring(0, 12)
     $cmpHash = (Get-FileHash -LiteralPath $cmp -Algorithm SHA256).Hash.Substring(0, 12)
-    Add-Result 9 'before/after: logged changes only' 'make-fingerprint.ps1 -Out after.json; compare-fingerprint.ps1 (both from the work root, hashes printed)' ($cmpLine + '; make-fingerprint ' + $mkHash + ', compare-fingerprint ' + $cmpHash) $cmpExit $ok
+    Add-Result 9 'before/after: logged changes only' 'make-fingerprint.ps1 -Out after.json; compare-fingerprint.ps1 against setup/config/fingerprint-baseline.json; test-compare-fingerprint.ps1 (all from the repo, hashes printed)' ($cmpLine + '; ' + $tstLine + '; make-fingerprint ' + $mkHash + ', compare-fingerprint ' + $cmpHash) ([math]::Max($cmpExit, $tstExit)) $ok
 } catch { Add-Result 9 'before/after: logged changes only' 'compare-fingerprint.ps1' $_.Exception.Message '2' $false } }
 
 # ---------------------------------------------------------------- 10 guards ---

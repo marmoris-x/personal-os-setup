@@ -427,6 +427,7 @@ macos/Brewfile
 macos/launchagents/com.personal-os.life-os-morning.plist.tmpl
 README.md
 SECURITY.md
+setup/config/fingerprint-baseline.json
 setup/config/personal.example.yaml
 setup/config/repo.yaml
 setup/config/secrets.example.md
@@ -455,13 +456,16 @@ setup/tools/check.ps1
 setup/tools/ci-full-setup.ps1
 setup/tools/ci-gitleaks.ps1
 setup/tools/ci-smoke.ps1
+setup/tools/compare-fingerprint.ps1
 setup/tools/drift-check.ps1
 setup/tools/generate-docs.ps1
 setup/tools/install-fingerprint.ps1
+setup/tools/make-fingerprint.ps1
 setup/tools/old-paths.txt
 setup/tools/privacy-allow.txt
 setup/tools/privacy-scan.ps1
 setup/tools/run-test-file.ps1
+setup/tools/test-compare-fingerprint.ps1
 setup/tools/verify-all.ps1
 setup/verify.ps1
 tests/AgentFileBudget.Tests.ps1

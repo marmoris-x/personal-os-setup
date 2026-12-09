@@ -31,5 +31,13 @@ tags = ["key", "openrouter"]
 #     The red proof that the rest of the ruleset is untouched: the same gitleaks and the same
 #     config find a seeded test key in a scratch repository under C:\Dev\Temp (see the task
 #     log), and acceptance check 3 runs gitleaks over the full history of this repo.
+#   setup/config/fingerprint-baseline.json  (added 2026-12-09, same reason)
+#     The baseline of check 9: placeholder paths and the SHA256 of live files, git values only as
+#     hashes. A digest is the hash of a file, not a key; the generic-api-key rule reads a 64-hex
+#     value next to a path segment such as "keys" as an API key (measured 2026-12-09 with the
+#     same gitleaks: 9 hits, all in this file, rule generic-api-key, no other rule).
 [allowlist]
-paths = ['''tests/fixtures/install-baseline-v2\.1\.2\.json''']
+paths = [
+  '''tests/fixtures/install-baseline-v2\.1\.2\.json''',
+  '''setup/config/fingerprint-baseline\.json''',
+]
