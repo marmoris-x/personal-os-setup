@@ -465,6 +465,7 @@ setup/tools/run-test-file.ps1
 setup/tools/verify-all.ps1
 setup/verify.ps1
 tests/AgentFileBudget.Tests.ps1
+tests/CheckChanged.Tests.ps1
 tests/CiRuns.Tests.ps1
 tests/CiTriggers.Tests.ps1
 tests/Distill.Tests.ps1
