@@ -250,7 +250,6 @@ home/.claude/hooks/archive-guard.ps1
 home/.claude/hooks/block-dangerous.ps1
 home/.claude/hooks/deepseek-orientation.ps1
 home/.claude/hooks/downloads-guard.ps1
-home/.claude/hooks/gemini-second-opinion.ps1
 home/.claude/hooks/hub-reminder.ps1
 home/.claude/hooks/no-license-files.ps1
 home/.claude/hooks/notification-events.ps1
