@@ -9,6 +9,8 @@ old Blueprint package (1.x); its `printed-vs-live.ps1` mirroring is from now on 
 
 | What | Why |
 |---|---|
+| `hub-reminder.ps1` starts no `git` when the reflog and `PROGRESS.md` are older than `hub_written`, and uses .NET file calls | The 500-ms test failed on a loaded machine; the second process start was the slow part |
+| `CheckChanged.Tests.ps1` no longer copies `fingerprint-baseline.json` into its throwaway repo | The repo has no allowlist, so a global gitleaks hook blocked the seed commit; the test never needed the file |
 | Check 9 no longer depends on `C:\Dev\Temp`: `make-fingerprint.ps1`, `compare-fingerprint.ps1` and `test-compare-fingerprint.ps1` live in `setup/tools`, the baseline is `setup/config/fingerprint-baseline.json` (placeholder paths `{HOME}` `{VAULT}` `{DEV}` `{DOCUMENTS}`, SHA256 only, git values as hashes) and check 9 also runs the 19 comparison cases; exemptions added: Python caches and vault content notes (not `.claude`, `.obsidian`, scripts); the baseline path is allowlisted in `.gitleaks.toml` (digests next to "keys" paths trip `generic-api-key`) | The check read its scripts and its baseline from a scratch folder and could not be reproduced from the repo |
 | `check.ps1 -Changed` no longer hands the analyzer a `$null` path when the only changed `.ps1` file was deleted; new test `CheckChanged.Tests.ps1` (red on the old code, green now) | verify-all -Quick check 5 died with "Path is NULL" after a script was removed |
 | The mirror drops the parked Gemini second-opinion hook: script, its entry in `profiles-template/deepseek.json`, and the mentions in `agent-tooling.md`, the `look` skill and `settings.json` (`export.ps1` refresh) | The live setup no longer registers it; the mirror still carried the old registration |

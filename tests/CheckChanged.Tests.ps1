@@ -9,6 +9,9 @@ BeforeAll {
     $script:work = Join-Path $TestDrive 'repo'
     New-Item -ItemType Directory -Force -Path $script:work | Out-Null
     Copy-Item -LiteralPath (Join-Path $script:repoRoot 'setup') -Destination (Join-Path $script:work 'setup') -Recurse
+    # The check-9 baseline (a list of file hashes) is not needed here, and this repo has no
+    # .gitleaks.toml that allows it: a global secret-scan hook would block the seed commit.
+    Remove-Item -LiteralPath (Join-Path $script:work 'setup/config/fingerprint-baseline.json') -Force
     # check.ps1 also reads docs/ (the generated components page) and lists tests/
     Copy-Item -LiteralPath (Join-Path $script:repoRoot 'docs') -Destination (Join-Path $script:work 'docs') -Recurse
     New-Item -ItemType Directory -Force -Path (Join-Path $script:work 'tests') | Out-Null

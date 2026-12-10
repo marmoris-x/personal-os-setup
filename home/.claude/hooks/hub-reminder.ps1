@@ -16,8 +16,8 @@
 #   a broken reminder must never trap the agent in a loop.
 #
 # SPEED:
-#   Idle path = reading stdin, a path check, one `git log -1` and two file reads (about 30 ms
-#   on top of the PowerShell start). The tests hold it under 500 ms.
+#   Idle path = reading stdin, a path check and three file reads, no git (about 70 ms on top
+#   of the PowerShell start). The tests hold it under 500 ms.
 #
 # The vault path is the owner's decision (personal.yaml); the defaults below are replaced by
 # the install step.
@@ -48,21 +48,14 @@ try {
     if (-not $name -or $name -notmatch '^[A-Za-z0-9._ -]+$') { exit 0 }
     $repo = $root + $name
     $hub = Join-Path $VaultPath ('200-projects\' + $name + '.md')
-    if (-not (Test-Path -LiteralPath $hub)) { exit 0 }
-    if (-not (Test-Path -LiteralPath (Join-Path $repo '.git'))) { exit 0 }
+    # .NET calls instead of Test-Path/Get-Item: no PowerShell module has to load for them
+    if (-not [IO.File]::Exists($hub)) { exit 0 }
+    $dotGit = Join-Path $repo '.git'
+    if (-not ([IO.Directory]::Exists($dotGit) -or [IO.File]::Exists($dotGit))) { exit 0 }
 
-    # newest change of the repository: last commit or PROGRESS.md, whichever is later
-    $log = @(& git --no-optional-locks -C $repo log -1 '--format=%H%n%cI' 2>$null)
-    if ($LASTEXITCODE -ne 0 -or $log.Count -lt 2) { exit 0 }
-    $hash = [string]$log[0]
-    $newest = ([datetimeoffset]::Parse([string]$log[1], [Globalization.CultureInfo]::InvariantCulture)).LocalDateTime
     $progressTicks = 0
     $progress = Join-Path $repo 'PROGRESS.md'
-    if (Test-Path -LiteralPath $progress) {
-        $pm = (Get-Item -LiteralPath $progress).LastWriteTime
-        $progressTicks = $pm.Ticks
-        if ($pm -gt $newest) { $newest = $pm }
-    }
+    if ([IO.File]::Exists($progress)) { $progressTicks = [IO.File]::GetLastWriteTime($progress).Ticks }
 
     # hub_written from the frontmatter of the hub
     $written = $null
@@ -74,6 +67,19 @@ try {
             try { $written = [datetime]::Parse($w.Groups[1].Value.Trim("'", '"'), [Globalization.CultureInfo]::InvariantCulture) } catch { $written = $null }
         }
     }
+    # Idle path without starting git: every commit appends to .git/logs/HEAD, so a reflog and a
+    # PROGRESS.md that are both older than hub_written mean there is nothing to say. A second
+    # process start is the expensive part on a loaded machine. No reflog (worktree, new repo): ask git.
+    $reflog = Join-Path $repo '.git\logs\HEAD'
+    if ($null -ne $written -and [IO.File]::Exists($reflog) -and
+        [IO.File]::GetLastWriteTime($reflog) -le $written -and $progressTicks -le $written.Ticks) { exit 0 }
+
+    # newest change of the repository: last commit or PROGRESS.md, whichever is later
+    $log = @(& git --no-optional-locks -C $repo log -1 '--format=%H%n%cI' 2>$null)
+    if ($LASTEXITCODE -ne 0 -or $log.Count -lt 2) { exit 0 }
+    $hash = [string]$log[0]
+    $newest = ([datetimeoffset]::Parse([string]$log[1], [Globalization.CultureInfo]::InvariantCulture)).LocalDateTime
+    if ($progressTicks -gt $newest.Ticks) { $newest = [datetime]$progressTicks }
     if ($null -ne $written -and $written -ge $newest) { exit 0 }
 
     # one reminder per session and state
