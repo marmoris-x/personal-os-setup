@@ -283,10 +283,7 @@ home/.claude/mods/mode/types/mode.d.ts
 home/.claude/orientation/deepseek.md
 home/.claude/profiles-template/deepseek.json
 home/.claude/profiles-template/openrouter.json
-home/.claude/rules/browser-extensions-userscripts.md
 home/.claude/rules/dependencies.md
-home/.claude/rules/dotnet-csharp.md
-home/.claude/rules/javascript-typescript.md
 home/.claude/rules/markdown-obsidian.md
 home/.claude/rules/powershell-batch.md
 home/.claude/rules/python.md
