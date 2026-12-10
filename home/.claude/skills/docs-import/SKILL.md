@@ -12,8 +12,7 @@ description: >
 
 # docs-import
 
-The rule this skill applies is written down in the global `CLAUDE.md` ("Where things go") and
-in the vault's `AGENTS.md` ("Imported documentation"). Do not ask the user anything. Decide from
+The rule this skill applies is written down in the vault's `AGENTS.md` ("Imported documentation"). Do not ask the user anything. Decide from
 what you measure, act, and report in the user's language at the end.
 
 **Why the rule is what it is.** What the agent cannot see in the repository does not exist for it
@@ -142,3 +141,5 @@ A good answer to a question about a doc becomes a knowledge page of its own, wit
 - A doc was filed in the vault although exactly one project used it, so the agent could not see it -> count the projects first; one user means `docs/vendor/` in that project, several or none means `500-sources/docs/` plus an overview.
 - A 404 redirect was believed to block imported docs, and `/DOCS/vendor/...` was still served -> a website publishes only a dedicated output folder; probe the served path in several letter cases before calling it private.
 - The skill pointed at `~/.claude/skills/vault-lint/SKILL.md`, which does not exist there -> name the vault's real path (`{{VAULT}}\.claude\skills\vault-lint\SKILL.md`) and check that the path resolves in the harness that loads the skill.
+
+Only `docs/vendor/` and `500-sources/docs/` are exempt from the gitleaks scan.

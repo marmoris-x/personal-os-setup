@@ -17,7 +17,7 @@ description: >
 
 # reuse-first
 
-The rule behind this skill stands in the global `CLAUDE.md` ("Research first, memory second"):
+The rule behind this skill (the global `CLAUDE.md`, "Work", names it):
 before writing more than a few lines yourself, look for a proven solution first. This skill is
 the procedure for it. Work in the user's language at the end; the skill itself is English.
 

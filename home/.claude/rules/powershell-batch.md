@@ -1,6 +1,6 @@
 ---
 paths:
-  - "**/*.{ps1,psm1,psd1,bat,cmd}"
+  - "**/*.{ps1,psm1,psd1,bat,cmd,sh}"
 ---
 
 # PowerShell and batch files
@@ -86,13 +86,10 @@ paths:
   a path with forward slashes (`{{DEV_FWD}}/Temp/x`), or in single quotes, or pass it in an
   environment variable.
 
-## Batch files
+## Shell traps on this PC
 
-- `%VAR%` is expanded when the line is read, not when it runs. Inside a loop that needs the
-  current value, use `setlocal enabledelayedexpansion` and `!VAR!`.
-- `if` compares strings by default and is whitespace-sensitive: `if "%1"=="x"` needs the
-  quotes on both sides, or an empty argument is a syntax error.
-- A `.bat` or `.cmd` file is always started through a shell. A path with spaces needs quotes,
-  and `&`, `^` and `|` in an argument change the command.
-- Batch has no real error handling. Check `if errorlevel 1` after every command that matters,
-  and `exit /b <code>` to pass the result on.
+- A test that commits or pushes runs only in a throwaway repo under `{{DEV}}\Temp`; the same command names it (`git -C <absolute path>`) and reads `git remote -v` first. `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` returns the shell to the project folder after every command (measured: a test push once landed in a real repository).
+- A Claude Desktop session writing under `%APPDATA%` or `%LOCALAPPDATA%` is redirected into the app's private folder (MSIX), invisible to a normal terminal. Install tools under `~/.local/share/<tool>`.
+- `.ps1` files are ASCII-only; every other text file is UTF-8 without BOM. The execution policy is separate for 5.1 and 7.
+- Environment variables do not survive between tool commands. Give external programs absolute paths and check the produced file, not the exit code alone.
+- `.git/index.lock`: another program (often Obsidian Git) is busy; retry up to three times, never delete the lock file.

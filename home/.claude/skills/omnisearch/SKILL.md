@@ -47,3 +47,5 @@ Modes: general, news, academic, code, community, forums, social, deep, people, s
 - `osearch` is not found without the full path.
 - `search -p browserless` finds nothing: browserless is a last-resort page reader (`fetch` tier), not a search engine.
 - Reddit needs a real query; the doctor's probe once failed with a 404 while a normal community search worked.
+
+Redirect output to a file and read it selectively; a page over 20,000 characters goes to a reading subagent. The harness's built-in web search is the last resort.
