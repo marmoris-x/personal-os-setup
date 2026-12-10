@@ -302,6 +302,7 @@ home/.claude/setup/other-harnesses/opencode/opencode.json
 home/.claude/setup/powershell/add-to-archive.ps1
 home/.claude/setup/powershell/batch-run.ps1
 home/.claude/setup/powershell/claude-profile-functions.ps1
+home/.claude/setup/powershell/set-opencode-go-profile.ps1
 home/.claude/setup/powershell/set-research-keys.ps1
 home/.claude/setup/repair-claude-code.ps1
 home/.claude/setup/security/githooks/pre-commit
