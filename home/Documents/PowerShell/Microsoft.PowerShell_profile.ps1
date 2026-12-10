@@ -6,7 +6,8 @@
 #   claude      = Pro plan (Anthropic), uses only ~/.claude/settings.json
 #   claude-ds   = DeepSeek
 #   claude-or   = OpenRouter
-# All three start the same everywhere, also in {{VAULT}}.
+#   claude-go   = OpenCode Go
+# All four start the same everywhere, also in {{VAULT}}.
 
 # No idle /goal check-ins: they wake a session that is waiting for nobody and resend the whole
 # context. The official switch is the environment variable below (code.claude.com/docs/en/costs).
@@ -42,6 +43,8 @@ function Import-ResearchKeys {
     }
 }
 function claude-or { claude --settings "{{HOME_ENV}}\.claude\profiles\openrouter.json" @args }
+# claude-go = OpenCode Go subscription, isolated in its own --settings file (opencode-go.json).
+function claude-go { claude --settings "{{HOME_ENV}}\.claude\profiles\opencode-go.json" @args }
 
 # claude-ds = interactive Claude Code on DeepSeek (profile ~/.claude/profiles/deepseek.json). It first
 # strips inherited Claude/Anthropic variables (Desktop, parent sessions) and sets the DeepSeek values as

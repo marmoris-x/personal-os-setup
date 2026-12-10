@@ -6,7 +6,8 @@
 #   claude      = Pro plan (Anthropic), uses only ~/.claude/settings.json
 #   claude-ds   = DeepSeek
 #   claude-or   = OpenRouter
-# All three start the same everywhere, also in {{VAULT}}.
+#   claude-go   = OpenCode Go
+# All four start the same everywhere, also in {{VAULT}}.
 
 # No idle /goal check-ins: they wake a session that is waiting for nobody and resend the whole
 # context. The official switch is the environment variable below (code.claude.com/docs/en/costs).
@@ -50,6 +51,8 @@ function claude-ds {
     & (Join-Path $HOME '.claude\scripts\deepseek-worker.ps1') -Interactive -PassThru $args
 }
 function claude-or { claude --settings "{{HOME_ENV}}\.claude\profiles\openrouter.json" @args }
+# claude-go = OpenCode Go subscription, isolated in its own --settings file (opencode-go.json).
+function claude-go { claude --settings "{{HOME_ENV}}\.claude\profiles\opencode-go.json" @args }
 # ---- End Claude Code ----
 
 # ---- The same global instructions for all agent harnesses (version 11, 2026-09-28) ----
