@@ -32,12 +32,13 @@ $ErrorActionPreference = 'SilentlyContinue'
 
 try {
     $raw = [Console]::In.ReadToEnd()
-    $data = $raw | ConvertFrom-Json
-    if ($null -eq $data) { exit 0 }
-    if ($data.stop_hook_active -eq $true) { exit 0 }
-    $cwd = [string]$data.cwd
+    # Three fields, read without ConvertFrom-Json: loading that module costs about 60 ms at every stop.
+    # A quote inside another string value is escaped, so these patterns only match real keys.
+    if ($raw -notmatch '^\s*\{') { exit 0 }
+    if ($raw -match '"stop_hook_active"\s*:\s*true') { exit 0 }
+    $cwd = [regex]::Unescape([regex]::Match($raw, '"cwd"\s*:\s*"((?:\\.|[^"\\])*)"').Groups[1].Value)
     if (-not $cwd) { exit 0 }
-    $session = ([string]$data.session_id) -replace '[^A-Za-z0-9_-]', '_'
+    $session = [regex]::Match($raw, '"session_id"\s*:\s*"([^"\\]*)"').Groups[1].Value -replace '[^A-Za-z0-9_-]', '_'
     if (-not $session) { exit 0 }
 
     # cwd must be inside <DevRoot>\<repo>; the repo is the first path component below DevRoot.
@@ -47,14 +48,14 @@ try {
     $name = $full.Substring($root.Length).Split('\')[0]
     if (-not $name -or $name -notmatch '^[A-Za-z0-9._ -]+$') { exit 0 }
     $repo = $root + $name
-    $hub = Join-Path $VaultPath ('200-projects\' + $name + '.md')
-    # .NET calls instead of Test-Path/Get-Item: no PowerShell module has to load for them
+    # .NET calls instead of Join-Path/Test-Path/Get-Item: no PowerShell module has to load for them
+    $hub = [IO.Path]::Combine($VaultPath, '200-projects\' + $name + '.md')
     if (-not [IO.File]::Exists($hub)) { exit 0 }
-    $dotGit = Join-Path $repo '.git'
+    $dotGit = [IO.Path]::Combine($repo, '.git')
     if (-not ([IO.Directory]::Exists($dotGit) -or [IO.File]::Exists($dotGit))) { exit 0 }
 
     $progressTicks = 0
-    $progress = Join-Path $repo 'PROGRESS.md'
+    $progress = [IO.Path]::Combine($repo, 'PROGRESS.md')
     if ([IO.File]::Exists($progress)) { $progressTicks = [IO.File]::GetLastWriteTime($progress).Ticks }
 
     # hub_written from the frontmatter of the hub
@@ -70,7 +71,7 @@ try {
     # Idle path without starting git: every commit appends to .git/logs/HEAD, so a reflog and a
     # PROGRESS.md that are both older than hub_written mean there is nothing to say. A second
     # process start is the expensive part on a loaded machine. No reflog (worktree, new repo): ask git.
-    $reflog = Join-Path $repo '.git\logs\HEAD'
+    $reflog = [IO.Path]::Combine($repo, '.git\logs\HEAD')
     if ($null -ne $written -and [IO.File]::Exists($reflog) -and
         [IO.File]::GetLastWriteTime($reflog) -le $written -and $progressTicks -le $written.Ticks) { exit 0 }
 
