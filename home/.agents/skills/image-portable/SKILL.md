@@ -74,7 +74,7 @@ Run `comfy launch --background`, then give the owner `http://127.0.0.1:8188` to 
 | Program (other people's code) | `{{DEV}}\External\ComfyUI` |
 | Models (about 19 GB, re-downloadable, not backed up) | `{{DEV}}\External\ComfyUI\models` |
 | Results and job copies | `{{DEV}}\Temp\media` (job copies in `.comfy-jobs\`) |
-| Template | `image_z_image_turbo.json` next to this file |
+| Template | `image_z_image_turbo.json` next to the Claude Code skill (`~/.claude/skills/image/`) |
 
 Template source: https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_z_image_turbo.json
 (commit e7cd011d4ded3411c2f481200544f0be6fdc962e, 2026-09-28; copied verbatim 2026-10-23). Model page:

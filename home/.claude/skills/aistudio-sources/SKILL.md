@@ -64,8 +64,9 @@ python -I "$HOME\.claude\skills\aistudio-sources\scripts\check_sources.py" fetch
 ```
 
 This uses the research fetcher, retries failed URLs one by one and pairs a page with a source only
-by the header URL, query included. A page without a matching header is printed as `UNMATCHED` and
-is never assigned by position; its source stays `failed`. For Reddit it loads the whole comment
+by the header URL, query included (without the query only when exactly one source has that base
+address). A page without a matching header is listed under `unmatched` in `pages.json` and is never
+assigned by position; its source stays `failed`. For Reddit it loads the whole comment
 tree from Arctic Shift (`/api/comments/tree?link_id=t3_<id>&limit=9999`, fallback `search` with
 `limit=auto`) and writes a combined page. Pages that stay unreadable are not invented.
 
