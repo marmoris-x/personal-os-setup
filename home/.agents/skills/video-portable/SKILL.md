@@ -78,7 +78,18 @@ pwsh -NoProfile -File "$HOME\.claude\skills\video\scripts\new-video.ps1" -Stop
 
 Templates: Comfy-Org/workflow_templates, tag v0.11.96 = commit
 `67984637eefcd4825dcf5c134e39034785be1682` (2026-10-22), fetched from the pinned commit and
-SHA-256 checked by the script. The hashes are in `~/.claude/skills/video/SKILL.md`.
+SHA-256 checked by the script:
+
+| File | SHA-256 |
+|---|---|
+| video_ltx2_3_t2v.json | 7A6C13E24754C2525D176F439A4E1CE230B15D13928F6C303A62C643281A2DA9 |
+| video_ltx2_3_i2v.json | 860A9CEA831E5C49E25CE91C6A4FE9E932FFA9A2A0666C911C094651F15E0528 |
+
+The models (all from pinned Hugging Face revisions, checked against size and SHA-256 on
+2026-10-28): `ltx-2.3-22b-dev-fp8.safetensors` (27.1 GiB, checkpoints), the distilled-1.1 LoRA
+(2.55 GiB), `gemma_3_12B_it_fp4_mixed.safetensors` (8.8 GiB), the abliterated Gemma LoRA (0.59 GiB),
+`ltx-2.3-spatial-upscaler-x2-1.1.safetensors` (0.93 GiB). The single
+`ltx-2.3-22b-distilled-fp8.safetensors` file is **not** loaded by these templates.
 
 Measured on 2026-10-28/29 (RTX 5060 Ti 16 GB, 31.06 GiB usable RAM): 5 s 1280x720 with sound
 86-108 s cold, 82-96 s warm, peak VRAM 15,875 MiB, ComfyUI peak 16.8 GiB working set. Two clean
@@ -87,5 +98,9 @@ the start (nothing lower has been measured).
 
 ## Reinstall and uninstall
 
-The recipe is the one in `~/.claude/skills/image/SKILL.md` ("Reinstall and uninstall"); the models
-of this skill are the five LTX files above. Never delete them without the owner's yes.
+The program recipe is the one in `~/.claude/skills/image/SKILL.md` ("Reinstall and uninstall").
+The five model files of this skill are restored by the shared script
+`~/.claude/skills/image/scripts/restore-models.ps1` (it restores all eight image and video
+files, resumable, size and SHA-256 checked, `-WhatIf` lists the missing ones); the full rebuild
+from an empty disk is `{{DEV}}\Projects\personal-os-setup\docs\restore-comfyui.md`. Never delete
+the five LTX files without the owner's yes.

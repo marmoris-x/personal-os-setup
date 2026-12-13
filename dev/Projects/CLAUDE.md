@@ -4,14 +4,13 @@
 - small (one or two files, one sentence): do it, run one relevant check, no plan, no review.
 - medium (several files or a new script): short `SPEC.md` (owner approves), the project's check command; review subagent only for security topics.
 - large (system-wide, irreversible, publishing, or a task file says so): `/grill-me`, then `SPEC.md`, full acceptance run, review subagent.
-- A higher tier is never a reason for longer reports. For medium and large tasks suggest `/grill-me` first; plan mode stays off while grilling.
+- For medium and large tasks suggest `/grill-me` first; plan mode stays off while grilling.
 
 ## Planning and running
 - Take stock before every plan (files, installs, earlier attempts): looked up, not assumed.
 - `SPEC.md` holds: goal, return format, warnings, context, what is not part of the task, steps, test command, one acceptance command per part, default decisions, exactly two stop reasons, from medium size a pre-mortem. Written only with the owner's yes. An order already written out in the setup plan counts as approved: stop only for deleting, money, publishing, a new storage place or keys. After grill-me, implement in a fresh session.
 - If a repeatable browser or shell flow succeeded, offer a Playwright or PowerShell script.
-- Everything not covered by the stop reasons is decided by the defaults and reported. All questions bundled once at the start. Nothing "for later": finish leftovers; only what waits for a future event goes into `PROGRESS.md` with a date.
-- While working run only the checks of changed files; the full acceptance run once at the end, in the background. No baseline measurement unless the task is about measuring or speed.
+- Everything not covered by the stop reasons is decided by the defaults and reported. Nothing "for later": finish leftovers; only what waits for a future event goes into `PROGRESS.md` with a date.
 - Review (only large or security-relevant): `/code-review` for a code diff, or the `reviewer` subagent checking the result against `SPEC.md`; report only what is wrong or misses the requirement.
 - Check scripts print failures plus one summary line; full output goes to a log file in the task folder. Evaluate large data with a script.
 - Reuse before writing (skill `reuse-first`). Check whether a small script is enough before starting subagents. A project without a check command gets one; every new check fails once on a broken copy before it is believed.
@@ -19,7 +18,7 @@
 - Nothing new (skill, automation) for something not yet done by hand successfully once.
 
 ## Delegation
-- Opus: planning, anything critical (data, login, core logic, architecture), final acceptance. Explore (Haiku): searching and reading, before reading many files yourself. implementer (Sonnet): clear implementation. DeepSeek worker: bounded task with a `SPEC.md` and decided choices, no keys (skill `deepseek-worker`); DeepSeek never plans. reviewer: read-only at the end. One writer per worktree. Forks (run on Opus) only when a task needs much prior context.
+- Opus: planning, anything critical (data, login, core logic, architecture), final acceptance. Explore (Haiku): searching and reading, before reading many files yourself. implementer (Sonnet): clear implementation. DeepSeek worker: bounded task with a `SPEC.md` and decided choices, no keys (skill `deepseek-worker`). reviewer: read-only at the end. One writer per worktree. Forks (run on Opus) only when a task needs much prior context.
 
 ## Project files (create only when needed)
 - `CLAUDE.md`: fixed rules; changed by an agent only with the owner's yes.

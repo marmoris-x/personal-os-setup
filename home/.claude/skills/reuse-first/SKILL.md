@@ -44,9 +44,13 @@ behaviour, not for the name you had in mind.
 4. Curated lists (`awesome-*`) for the same problem.
 5. The official documentation or example folder of the product you are working with.
 
-Stop at the first source that answers. Note the URL and the commit of everything you consider.
+Stop searching once you have a few good candidates. Note the URL and the commit of everything you consider.
 
 ## 3. Pick and say why, in one line
+
+Things to weigh, not hard rules: is it maintained, or if not, is it a finished tool that needs no
+maintenance? Stars can be faked, so look for independent user opinions (for example on Reddit).
+Compare several good candidates; downloading more than one is fine.
 
 Pick the best fit for this machine - Windows 11 with PowerShell 7 - not the best in general. One
 line: "X, because it is plain PowerShell, still maintained, and shows a toast without a module."

@@ -135,6 +135,9 @@ $unmanagedExclusions = @(
     @{ root = 'HOME/.claude';                 pattern = '^docs/_parked/';             reason = 'parked' }         # research-v8 and other parked systems: kept for the owner, never mirrored
     @{ root = 'HOME/.claude';                 pattern = '^geparkt-alter-schutz\.json$'; reason = 'parked' }     # parked old protection, holds project names
     @{ root = 'HOME/.claude';                 pattern = '^[^/]+\.bak-\d';             reason = 'runtime' }        # dated backups of CLAUDE.md, settings, .claude.json
+    @{ root = 'HOME/.claude';                 pattern = '^\.claude\.json\.backup$';   reason = 'runtime' }        # Claude Code's own backup of .claude.json
+    @{ root = 'HOME/.claude';                 pattern = '^\.claude/';                 reason = 'runtime' }        # per-machine local settings when ~/.claude is opened as a project
+    @{ root = 'HOME/.claude';                 pattern = '^pickup/';                   reason = 'runtime' }        # the pickup skill's session records: private, never exported
     @{ root = 'HOME/.claude';                 pattern = '^plans/';                    reason = 'runtime' }        # plan-mode scratch files
     @{ root = 'HOME/.claude';                 pattern = '^docs/README\.md$';          reason = 'history' }
     @{ root = 'HOME/.claude';                 pattern = '^docs/(HANDOFF-|blueprint-sync-|report-|_removed/)'; reason = 'history' }

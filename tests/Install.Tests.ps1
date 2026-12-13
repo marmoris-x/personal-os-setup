@@ -297,7 +297,10 @@ Describe 'install -> verify -> reinstall -> restore (test target)' {
         # became one, fetch-selftest.ps1.
         # 203 measured 2026-12-08: the /pickup skill adds two core files (SKILL.md, pickup.py).
         # 206 measured 2026-12-08: the new-project skill adds three core files (SKILL.md, script, test).
-        $files.Count | Should -BeLessThan 207 -Because 'the intended core files were added since 2026-10-25'
+        # 208 measured 2026-12-13: the pickup skill became a folder (guard.py and its two tests are
+        # new core files) and the pickup-reader agent is new; pickup.py moved from scripts/ into
+        # the skill folder (net zero), and aistudio-sources gained count_usage.py.
+        $files.Count | Should -BeLessThan 209 -Because 'the intended core files were added since 2026-10-25'
     }
 
     It '-DryRun on a fresh target exits 0, writes no tree file, keeps previews in .install-state' {

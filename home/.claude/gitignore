@@ -35,7 +35,6 @@
 !scripts/deepseek-worker.ps1
 !scripts/deepseek-worker-rules.md
 !scripts/fetch.py
-!scripts/pickup.py
 !scripts/fetch-requirements.lock.txt
 !mods/
 !mods/**

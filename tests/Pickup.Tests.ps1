@@ -1,5 +1,17 @@
-# The /pickup skill (home/.claude/scripts/pickup.py): which earlier session it picks, what it
-# masks, and that it always ends with exit code 0.
+# The /pickup skill (home/.claude/skills/pickup/pickup.py): which earlier session it picks,
+# what it masks, and that it always ends with exit code 0.
+#
+# Moved 2026-12-13 from home/.claude/scripts/pickup.py, which the export replaced with the
+# skill folder. Four assertions changed with the move, each because the behaviour changed:
+#   - 'Report AMBER' became 'Report OTHERMODEL': the script no longer filters by model, so a
+#     DeepSeek session is a normal session now and the newest interactive one is picked
+#   - OTHERMODEL left the "leaves out" list for the same reason; AMBER joined it, because the
+#     older session must not be merged into the picked one
+#   - the wrapper tag carries a random suffix now (<prior_session_XXXXXXXX>), so an old record
+#     cannot be mistaken for the fresh one; the old fixed <prior_session_data> is gone
+#   - the skill invokes the script through ${CLAUDE_SKILL_DIR} instead of ~/.claude/scripts
+# The fixture keeps the sdk and the own session newer than the picked one, so the test still
+# proves that both are skipped although they are newer.
 
 BeforeAll {
     $script:repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -26,22 +38,25 @@ BeforeAll {
         (Get-Item -LiteralPath $file).LastWriteTime = (Get-Date).AddMinutes($Minutes)
     }
     Save-Session 'good' 'AMBER' -Minutes -30
-    Save-Session 'headless' 'HEADLESS' -Entry 'sdk-cli' -Minutes -3
-    Save-Session 'other' 'OTHERMODEL' -Model 'deepseek-flash' -Minutes -2
+    Save-Session 'other' 'OTHERMODEL' -Model 'deepseek-flash' -Minutes -3
+    Save-Session 'headless' 'HEADLESS' -Entry 'sdk-cli' -Minutes -2
     Save-Session 'own' 'OWNSESSION' -Minutes -1
 
     function Invoke-Pickup($Folder) {
-        $saved = $env:USERPROFILE, $env:HOME
+        $saved = $env:USERPROFILE, $env:HOME, $env:CLAUDE_CONFIG_DIR
         $env:USERPROFILE = $script:box
         $env:HOME = $script:box
+        # config_dirs() prefers CLAUDE_CONFIG_DIR; clear it, or the run reads and writes the
+        # config folder of the session that started this test instead of the box
+        $env:CLAUDE_CONFIG_DIR = ''
         Push-Location -LiteralPath $Folder
         try {
-            $text = & $script:python.Source -B -X utf8 (Join-Path $script:repo 'home/.claude/scripts/pickup.py') --session own 2>&1 | Out-String
+            $text = & $script:python.Source -B -X utf8 (Join-Path $script:repo 'home/.claude/skills/pickup/pickup.py') --session own 2>&1 | Out-String
             [pscustomobject]@{ Text = $text; Code = $LASTEXITCODE }
         }
         finally {
             Pop-Location
-            $env:USERPROFILE, $env:HOME = $saved
+            $env:USERPROFILE, $env:HOME, $env:CLAUDE_CONFIG_DIR = $saved
         }
     }
     $script:found = Invoke-Pickup $work
@@ -52,13 +67,13 @@ AfterAll {
 }
 
 Describe 'pickup' {
-    It 'takes the last interactive Claude session of this folder' {
+    It 'takes the last interactive session of this folder' {
         $found.Code | Should -Be 0
-        $found.Text | Should -Match 'Report AMBER'
-        $found.Text | Should -Match '<prior_session_data>'
+        $found.Text | Should -Match 'Report OTHERMODEL'
+        $found.Text | Should -Match '<prior_session_[0-9a-f]{8}>'
     }
 
-    It 'leaves out <_>' -ForEach @('HEADLESS', 'OTHERMODEL', 'OWNSESSION', 'METATEXT') {
+    It 'leaves out <_>' -ForEach @('AMBER', 'HEADLESS', 'OWNSESSION', 'METATEXT') {
         $found.Text | Should -Not -Match $_
     }
 
@@ -76,6 +91,6 @@ Describe 'pickup' {
     It 'is a manual skill that runs the script' {
         $skill = Get-Content -LiteralPath (Join-Path $script:repo 'home/.claude/skills/pickup/SKILL.md') -Raw
         $skill | Should -Match 'disable-model-invocation: true'
-        $skill | Should -Match '!`python -X utf8 ~/\.claude/scripts/pickup\.py'
+        $skill | Should -Match '!`python -X utf8 "\$\{CLAUDE_SKILL_DIR\}/pickup\.py"'
     }
 }

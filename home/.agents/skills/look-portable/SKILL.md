@@ -1,9 +1,9 @@
 ---
 name: look-portable
-description: Read one picture or video with the Portkey quick pool (Gemini 3.5 Flash-Lite) and answer a question about it. Explicit invocation only - @look-portable in OpenCode, $look-portable in Codex.
+description: Read one picture or video with the Portkey quick pool and answer a question about it. Explicit invocation only - @look-portable in OpenCode, $look-portable in Codex.
 ---
 
-The owner wants this file read: $ARGUMENTS
+The owner wants this file read; the path and the question follow the command name.
 
 ## Use it
 
@@ -37,6 +37,5 @@ work around it.
 
 ## The rule for the answer
 
-Gemini only describes; the decision stays with the session and with me. Small print, codes and
-numbers follow Gemini's reading; layout and controls follow the session's own. When the two
-disagree, say so plainly.
+The reader only describes; the decision stays with the session and with me. When you disagree
+with its reading, say so plainly.

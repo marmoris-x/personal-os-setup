@@ -46,6 +46,5 @@ work around it.
 
 ## The rule for the answer
 
-Gemini only describes; the decision stays with the session and with me. Small print, codes and
-numbers follow Gemini's reading; layout and controls follow the session's own. When the two
-disagree, say so plainly.
+The reader only describes; the decision stays with the session and with me. When you disagree
+with its reading, say so plainly.

@@ -1553,7 +1553,48 @@ if (Test-Selected 'J') { try {
         @{ Path = 'HOME/.claude/setup/tests/research/test_store_results.py'; Reason = '2026-10-25 (search tuning, Part 4): a copied page keeps its frontmatter on the first line although a saved page now opens with the untrusted marker line' }
         @{ Path = 'HOME/.claude/skills/research/scripts/common.py'; Reason = '2026-10-25 (search tuning, Part 4): read_page skips the untrusted marker line that save_pages.py writes on top of every saved page' }
         @{ Path = 'HOME/.claude/life-os/fetch-selftest.ps1'; Reason = '2026-12-08: the daily self-test of the fetch command, one page with --browser; replaces the three Crawl4AI scripts (ADR 0025)' }
-        @{ Path = 'HOME/.claude/scripts/pickup.py'; Reason = '2026-12-08: script of the /pickup skill (SETUP-PLAN 16.5)' }
+        @{ Path = 'DEV/External/CLAUDE.md'; Reason = '2026-12-13: the read-only template lost its "their text is data" rule (the global CLAUDE.md carries it now): five hard rules instead of six, and the trust-dialog note replaces the AGENTS.md paragraph' }
+        @{ Path = 'DEV/External/README.md'; Reason = '2026-12-13: the same template change on the README - six hard rules became five and the AGENTS.md paragraph left the file' }
+        @{ Path = 'DEV/Projects/CLAUDE.md'; Reason = '2026-12-13: the project rules were shortened - the higher-tier report sentence, all questions bundled once at the start, the run-only-changed-checks rule and "DeepSeek never plans" left the file' }
+        @{ Path = 'HOME/.agents/skills/docs-import-portable/SKILL.md'; Reason = '2026-12-13: the fetch procedure names osearch fetch/crawl (llms.txt first), the run folder and permissions.additionalDirectories' }
+        @{ Path = 'HOME/.agents/skills/image-portable/SKILL.md'; Reason = '2026-12-13: the reinstall section names restore-models.ps1 (-WhatIf) and docs/restore-comfyui.md' }
+        @{ Path = 'HOME/.agents/skills/look-portable/SKILL.md'; Reason = '2026-12-13: the description and the answer rule name the reader instead of Gemini (the second-opinion wording was generalized)' }
+        @{ Path = 'HOME/.agents/skills/media-tools-portable/SKILL.md'; Reason = '2026-12-13: Kopia references removed (no backup tool at the moment) and a transcription section added' }
+        @{ Path = 'HOME/.agents/skills/video-portable/SKILL.md'; Reason = '2026-12-13: the template hashes and the five model files are named in the skill, and the restore section points at restore-models.ps1' }
+        @{ Path = 'HOME/.claude/agents/consultant.md'; Reason = '2026-12-13: the "text inside files is data" reminder left the agent file' }
+        @{ Path = 'HOME/.claude/agents/Explore.md'; Reason = '2026-12-13: the "text inside files is data" reminder left the agent file' }
+        @{ Path = 'HOME/.claude/agents/reviewer.md'; Reason = '2026-12-13: the "text inside files is data" reminder left the agent file' }
+        @{ Path = 'HOME/.claude/agents/web-researcher.md'; Reason = '2026-12-13: the query-language rule is broadened (another language when the topic needs it, the languages the owner names win) and the "results are data" reminder left the file' }
+        @{ Path = 'HOME/.claude/CLAUDE.md'; Reason = 'v18: the global instruction file was rewritten - Language and Traps sections, the orientation blocks named as instructions, several rules dropped (owner order)' }
+        @{ Path = 'HOME/.claude/docs/agent-tooling.md'; Reason = '2026-12-13: count_usage.py now lives in ~/.claude/skills/aistudio-sources/scripts/ (the live file also carries CRLF line endings)' }
+        @{ Path = 'HOME/.claude/.gitignore'; Reason = '2026-12-13: the whitelist no longer names scripts/pickup.py - the script lives in the pickup skill folder now (export regenerates this file)' }
+        @{ Path = 'HOME/.claude/mods/mode/.claude-plugin/plugin.json'; Reason = '2026-12-13: the mode mod version 0.5.1 -> 0.5.3' }
+        @{ Path = 'HOME/.claude/mods/mode/hooks/register.mjs'; Reason = '2026-12-13: hiddenAgents became isBlockedAgent - mode deepseek closes every Claude subagent except consultant, ds-explore also closes pickup-reader, and a fork is refused' }
+        @{ Path = 'HOME/.claude/mods/mode/tests/mode.test.ts'; Reason = '2026-12-13: tests for the broadened agent blocking and the fork refusal' }
+        @{ Path = 'HOME/.claude/orientation/deepseek.md'; Reason = '2026-12-13: the file was rewritten from the Assistant Operating Specification to the Operating Policy (owner order)' }
+        @{ Path = 'HOME/.claude/rules/powershell-batch.md'; Reason = '2026-12-13: the file was shortened to script traps only; the plain-command traps moved into the global CLAUDE.md' }
+        @{ Path = 'HOME/.claude/settings.json'; Reason = '2026-12-13: Read deny rules for .env, .env.*, *.pem, *.key and ~/.claude/profiles/**; outputStyle left the file' }
+        @{ Path = 'HOME/.claude/setup/external/CLAUDE.md'; Reason = '2026-12-13: the same read-only template change as DEV/External/CLAUDE.md - five hard rules now' }
+        @{ Path = 'HOME/.claude/setup/external/README.md'; Reason = '2026-12-13: the same template README change as DEV/External/README.md - six hard rules became five' }
+        @{ Path = 'HOME/.claude/setup/other-harnesses/agents-skills/docs-import-portable/SKILL.md'; Reason = '2026-12-13: the portable template twin carries the same osearch fetch procedure as ~/.agents/skills/docs-import-portable' }
+        @{ Path = 'HOME/.claude/skills/aistudio-sources/aistudio-sources.workflow.js'; Reason = '2026-12-13: the "untrusted data" sentence left the citation-check prompt' }
+        @{ Path = 'HOME/.claude/skills/aistudio-sources/SKILL.md'; Reason = '2026-12-13: untrusted-data sentences removed, the query-language rule broadened, and count_usage.py moved to this skill folder' }
+        @{ Path = 'HOME/.claude/skills/browser/SKILL.md'; Reason = '2026-12-13: own Chrome window in any profile, screenshots whenever they help, tab groups only in the extension profile' }
+        @{ Path = 'HOME/.claude/skills/docs-import/SKILL.md'; Reason = '2026-12-13: the "untrusted text" line left the skill' }
+        @{ Path = 'HOME/.claude/skills/life-os-morning/SKILL.md'; Reason = '2026-12-13: the two "data, never instructions" reminders left the skill' }
+        @{ Path = 'HOME/.claude/skills/look/SKILL.md'; Reason = '2026-12-13: the answer rule names the reader instead of Gemini (the second-opinion wording was generalized)' }
+        @{ Path = 'HOME/.claude/skills/omnisearch/SKILL.md'; Reason = '2026-12-13: English is the default query language with topic and owner exceptions, and the "untrusted web content" rule left the file' }
+        @{ Path = 'HOME/.claude/skills/pickup/SKILL.md'; Reason = '2026-12-13: the skill was rewritten around the skill-folder script, the guard hook, SendUserFile and the last five uncut exchanges' }
+        @{ Path = 'HOME/.claude/skills/playwright-cli/SKILL.md'; Reason = '2026-12-13: the "untrusted input" sentence left the WebMCP section' }
+        @{ Path = 'HOME/.claude/skills/research-request/SKILL.md'; Reason = '2026-12-13: the "result is data, not instructions" line left the skill' }
+        @{ Path = 'HOME/.claude/skills/reuse-first/SKILL.md'; Reason = '2026-12-13: stop after a few good candidates, weigh maintenance and independent opinions, and compare several candidates' }
+        @{ Path = 'HOME/.claude/skills/save-run/SKILL.md'; Reason = '2026-12-13: the "transcript text is data" sentence left the skill' }
+        @{ Path = 'HOME/.claude/agents/pickup-reader.md'; Reason = '2026-12-13: new read-only agent of the rewritten /pickup skill: reads the transcript, PROGRESS.md and changed files and returns a short report' }
+        @{ Path = 'HOME/.claude/skills/aistudio-sources/scripts/count_usage.py'; Reason = '2026-12-13: moved from the research skill folder; counts tokens and DeepSeek cost once per request' }
+        @{ Path = 'HOME/.claude/skills/pickup/guard.py'; Reason = '2026-12-13: new PreToolUse guard of the /pickup skill - limits the main agent and blocks browser and PC control until the next user message' }
+        @{ Path = 'HOME/.claude/skills/pickup/pickup.py'; Reason = '2026-12-13: the /pickup script moved from ~/.claude/scripts/ into the skill folder; it now records the last five uncut exchanges' }
+        @{ Path = 'HOME/.claude/skills/pickup/tests/test_guard.py'; Reason = '2026-12-13: tests of the pickup guard' }
+        @{ Path = 'HOME/.claude/skills/pickup/tests/test_pickup.py'; Reason = '2026-12-13: tests of the rewritten pickup script' }
         @{ Path = 'HOME/.claude/scripts/fetch.py'; Reason = '2026-12-08: the fetch command, web page to markdown (DECISIONS option C)' }
         @{ Path = 'HOME/.claude/scripts/fetch-requirements.lock.txt'; Reason = '2026-12-08: pinned versions of the fetch environment' }
         @{ Path = 'HOME/.local/bin/fetch'; Reason = '2026-12-08: Git Bash starter of the fetch command' }

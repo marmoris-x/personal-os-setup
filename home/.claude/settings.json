@@ -52,6 +52,11 @@
       "Edit(/{{HOME_BASH}}/Downloads/Videos/**)",
       "Edit(~/.claude/settings.json)",
       "Edit(~/.claude/hooks/**)",
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(//**/*.pem)",
+      "Read(//**/*.key)",
+      "Read(~/.claude/profiles/**)",
       "Bash(git push *--force*)",
       "Bash(git push -f)",
       "Bash(git push -f *)",
@@ -234,7 +239,6 @@
       }
     }
   },
-  "outputStyle": "captain-de",
   "language": "german",
   "feedbackSurveyRate": 0,
   "feedbackDrafts": "off",

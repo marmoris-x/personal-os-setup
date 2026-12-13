@@ -236,6 +236,7 @@ home/.agents/skills/web-research/SKILL.md
 home/.claude/agents/consultant.md
 home/.claude/agents/Explore.md
 home/.claude/agents/implementer.md
+home/.claude/agents/pickup-reader.md
 home/.claude/agents/reviewer.md
 home/.claude/agents/web-researcher.md
 home/.claude/CLAUDE.md
@@ -292,7 +293,6 @@ home/.claude/scripts/deepseek-worker-rules.md
 home/.claude/scripts/deepseek-worker.ps1
 home/.claude/scripts/fetch-requirements.lock.txt
 home/.claude/scripts/fetch.py
-home/.claude/scripts/pickup.py
 home/.claude/settings.json
 home/.claude/setup/external/CLAUDE.md
 home/.claude/setup/external/README.md
@@ -354,6 +354,7 @@ home/.claude/skills/aistudio-sources/scripts/check_sources.py
 home/.claude/skills/aistudio-sources/scripts/claims.py
 home/.claude/skills/aistudio-sources/scripts/common.py
 home/.claude/skills/aistudio-sources/scripts/correct_sources.py
+home/.claude/skills/aistudio-sources/scripts/count_usage.py
 home/.claude/skills/aistudio-sources/scripts/edits.py
 home/.claude/skills/aistudio-sources/scripts/embed_packs.py
 home/.claude/skills/aistudio-sources/scripts/fix_quotes.py
@@ -376,7 +377,11 @@ home/.claude/skills/new-project/scripts/new-project.ps1
 home/.claude/skills/new-project/SKILL.md
 home/.claude/skills/new-project/tests/new-project.test.ps1
 home/.claude/skills/omnisearch/SKILL.md
+home/.claude/skills/pickup/guard.py
+home/.claude/skills/pickup/pickup.py
 home/.claude/skills/pickup/SKILL.md
+home/.claude/skills/pickup/tests/test_guard.py
+home/.claude/skills/pickup/tests/test_pickup.py
 home/.claude/skills/playwright-cli/references/element-attributes.md
 home/.claude/skills/playwright-cli/references/playwright-tests.md
 home/.claude/skills/playwright-cli/references/pr-attachments.md

@@ -29,12 +29,13 @@ const STEP_LINE = /^\[ds (\d+:\d\d)\] step\s+(\d+)\s+(.*)$/
 const CLEANUP_LINE = /^\[ds\] cleanup-info worktree=(.*?) branch=(\S*) pid=(\d+)$/
 const RESULT_STATE = /^RESULT:\s*(\w+)/
 
-// Agent types the model is not offered in a mode (it uses the deepseek tool instead).
-export function hiddenAgents(mode) {
-  if (mode === 'deepseek') return ['Explore', 'implementer']
-  if (mode === 'ds-explore') return ['Explore']
-  if (mode === 'ds-implement') return ['implementer']
-  return []
+// Whether a subagent type is closed in a mode (the model uses the deepseek tool instead).
+// deepseek: every Claude subagent except the adviser, also unnamed types and forks.
+export function isBlockedAgent(mode, type) {
+  if (mode === 'deepseek') return type !== ADVISER
+  if (mode === 'ds-explore') return type === 'Explore' || type === 'pickup-reader'
+  if (mode === 'ds-implement') return type === 'implementer'
+  return false
 }
 
 // Model for a subagent type in a mode; undefined leaves the agent file's own model.
@@ -95,7 +96,7 @@ export function modeNote(mode, level) {
   else if (mode === 'sonnet') lines.push(`Every subagent runs on Sonnet.${effort || ' Thinking level medium.'} The deepseek tool is not to be used.`)
   else if (mode === 'haiku') lines.push(`Every subagent runs on Haiku.${effort || ' Thinking level medium (Explore) or high (others).'} The deepseek tool is not to be used.`)
   else if (mode === 'opus') lines.push(`Every subagent runs on Opus.${effort || ' Thinking level medium.'} The deepseek tool is not to be used.`)
-  else if (mode === 'deepseek') lines.push(`The agents Explore and implementer are not available. Use the tool mcp__mode__deepseek instead (readonly=true for searching and reading, otherwise it works in a worktree and leaves patch.diff). Its thinking level is ${deepseekEffort(mode, level)}. Use only this tool for the worker, not the Bash route.`)
+  else if (mode === 'deepseek') lines.push(`No Claude subagent is available except consultant. Use the tool mcp__mode__deepseek instead (readonly=true for searching and reading, otherwise it works in a worktree and leaves patch.diff). Its thinking level is ${deepseekEffort(mode, level)}. Use only this tool for the worker, not the Bash route.`)
   else if (mode === 'ds-explore') lines.push(`The agent Explore is not available: use mcp__mode__deepseek with readonly=true to search and read. implementer runs on Sonnet.${effort || ' Thinking level medium.'} The DeepSeek thinking level is ${deepseekEffort(mode, level)}. Use only the tool for the DeepSeek worker, not the Bash route.`)
   else lines.push(`The agent implementer is not available: use mcp__mode__deepseek (write mode: it works in a worktree, runs your test_command and leaves patch.diff) to build. Explore runs on Sonnet.${effort || ' Thinking level medium.'} The DeepSeek thinking level is ${deepseekEffort(mode, level)}. Use only the tool for the DeepSeek worker, not the Bash route.`)
   if (DEEPSEEK_MODES.includes(mode)) lines.push('Several DeepSeek jobs go into ONE call of the tool ("tasks"): they then run at the same time; separate calls run one after the other.')
@@ -951,11 +952,11 @@ export function register(on) {
     return next(e)
   })
 
-  // Explore (and in mode deepseek implementer) are hidden from the model instead of refused at the call
+  // Closed agent types are hidden from the model instead of refused at the call
   // (hiding changes the Agent tool's text, not the tool list: no cache break, measured in the report).
   on('agent.offer', async ($, e, next) => {
     if (e.agentId) return next(e)
-    if (hiddenAgents((await readMode($)).mode).includes(e.agent)) return { isOffered: false }
+    if (isBlockedAgent((await readMode($)).mode, e.agent)) return { isOffered: false }
     return next(e)
   })
 
@@ -976,16 +977,16 @@ export function register(on) {
     const foreign = await isForeign($)
     const { mode, level } = await readMode($)
     const stamp = `${mode}|${level}`
+    // Backstop of agent.offer, before the resume branch: a closed type is refused however it is called.
+    if (!foreign && (isBlockedAgent(mode, e.subagentType) || (mode === 'deepseek' && e.fork))) {
+      return { deny: `The agent "${e.subagentType ?? 'fork'}" is not available in mode "${mode}": use the tool mcp__mode__deepseek instead. Skills that need their own Claude helpers do not run in this mode; the user can type /mode standard to run them.` }
+    }
     if (e.resume) {
       const startedIn = await $.store.get(`agentmode:${e.resume.agentId}`)
       if (typeof startedIn === 'string' && startedIn !== stamp) {
         return { deny: `This agent was started in mode "${startedIn}" and the mode is now "${stamp}": resuming it would keep the old model. Start a new agent instead.` }
       }
       return next(e)
-    }
-    // Backstop of agent.offer: a hidden agent type that is called anyway is refused here.
-    if (!foreign && hiddenAgents(mode).includes(e.subagentType)) {
-      return { deny: `The agent "${e.subagentType}" is not available in mode "${mode}": use the tool mcp__mode__deepseek instead.` }
     }
     const model = foreign ? undefined : modelFor(mode, e.subagentType)
     const answer = await next(model ? { ...e, model } : e)

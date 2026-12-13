@@ -279,10 +279,16 @@ test('the DeepSeek modes hide agents; a hidden agent called anyway is denied', a
   await runMode($, 'deepseek')
   expect((await offerAgent($, 'Explore')).isOffered).toBe(false)
   expect((await offerAgent($, 'implementer')).isOffered).toBe(false)
-  expect((await offerAgent($, 'reviewer')).isOffered).toBe(true)
+  for (const type of ['reviewer', 'general-purpose', 'claude', 'pickup-reader', 'web-researcher', 'made-up-later']) {
+    expect((await offerAgent($, type)).isOffered).toBe(false)
+    expect((await $.agent.spawn(spawnInput(type))).deny).toContain('mcp__mode__deepseek')
+  }
+  expect((await $.agent.spawn(spawnInput(undefined as any))).deny).toContain('mcp__mode__deepseek')
+  expect((await offerAgent($, 'consultant')).isOffered).toBe(true)
+  expect((await $.agent.spawn(spawnInput('consultant'))).deny).toBeUndefined()
   expect((await $.agent.spawn(spawnInput('Explore'))).deny).toContain('mcp__mode__deepseek')
-  expect((await $.agent.spawn(spawnInput('reviewer'))).deny).toBeUndefined()
   await runMode($, 'ds-explore')
+  expect((await offerAgent($, 'pickup-reader')).isOffered).toBe(false)
   expect((await offerAgent($, 'Explore')).isOffered).toBe(false)
   expect((await offerAgent($, 'implementer')).isOffered).toBe(true)
   expect((await $.agent.spawn(spawnInput('implementer'))).deny).toBeUndefined()
@@ -295,6 +301,19 @@ test('the DeepSeek modes hide agents; a hidden agent called anyway is denied', a
   expect((await $.agent.spawn(spawnInput('implementer'))).deny).toContain('mcp__mode__deepseek')
   await runMode($, 'standard')
   expect((await $.agent.spawn(spawnInput('Explore'))).deny).toBeUndefined()
+})
+
+test('a fork is refused in mode deepseek, consultant included, and allowed in mode standard', async ($, on) => {
+  stubWorld(on)
+  on('agent.spawn', ($: any, e: any) => ({ model: e.model ?? 'engine-default', agentId: `a-${e.subagentType}` }))
+  await runMode($, 'standard')
+  expect((await $.agent.spawn(spawnInput('Explore', { fork: true }))).deny).toBeUndefined()
+  expect((await $.agent.spawn(spawnInput('consultant', { fork: true }))).deny).toBeUndefined()
+  await runMode($, 'deepseek')
+  expect((await $.agent.spawn(spawnInput('consultant', { fork: true }))).deny).toContain('mcp__mode__deepseek')
+  expect((await $.agent.spawn(spawnInput('Explore', { fork: true }))).deny).toContain('mcp__mode__deepseek')
+  expect((await $.agent.spawn(spawnInput('reviewer', { fork: true }))).deny).toContain('mcp__mode__deepseek')
+  expect((await $.agent.spawn(spawnInput(undefined as any, { fork: true }))).deny).toContain('mcp__mode__deepseek')
 })
 
 test('the main agent hears of a mode change once, through prompt.submit context, not at slash commands', async ($, on) => {
