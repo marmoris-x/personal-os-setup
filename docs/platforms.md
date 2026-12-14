@@ -5,7 +5,7 @@ This file is **generated** - do not edit it by hand. The source is `setup/platfo
 regenerate with `pwsh setup/tools/generate-docs.ps1`. Acceptance check L fails when this
 file and the map disagree.
 
-- Manifest checksum: `6d233d817fb5c83d`
+- Manifest checksum: `22f54cb4ee7a4540`
 
 ## What each system can do
 
@@ -39,7 +39,6 @@ written next to it. An agent that meets one of these skips the component and say
 | `claude-agents` | `files` | `files` | `files` |
 | `claude-rules` | `files` | `files` | `files` |
 | `claude-skills` | `files` | `files` | `files` |
-| `claude-docs-agent-tooling` | `files` | `files` | `files` |
 | `claude-orientation-deepseek` | `files` | `files` | `files` |
 | `claude-docs-repositories` | `files` | `files` | `files` |
 | `claude-lessons-skeleton` | `files` | `files` | `files` |

@@ -240,7 +240,6 @@ home/.claude/agents/pickup-reader.md
 home/.claude/agents/reviewer.md
 home/.claude/agents/web-researcher.md
 home/.claude/CLAUDE.md
-home/.claude/docs/agent-tooling.md
 home/.claude/docs/CHANGELOG.md
 home/.claude/docs/lessons.md
 home/.claude/docs/repositories.md

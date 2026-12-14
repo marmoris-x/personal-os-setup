@@ -1664,6 +1664,7 @@ if (Test-Selected 'J') { try {
         @{ Path = 'HOME/.claude/rules/javascript-typescript.md'; Reason = '2026-12-10 (minimal CLAUDE.md order): textbook rules files removed, the rest shortened; Obsidian scope narrowed to the vault folders' }
         @{ Path = 'HOME/.claude/rules/markdown-obsidian.md'; Reason = '2026-12-10 (minimal CLAUDE.md order): textbook rules files removed, the rest shortened; Obsidian scope narrowed to the vault folders' }
         @{ Path = 'HOME/.claude/rules/python.md'; Reason = '2026-12-10 (minimal CLAUDE.md order): textbook rules files removed, the rest shortened; Obsidian scope narrowed to the vault folders' }
+        @{ Path = 'HOME/.claude/docs/agent-tooling.md'; Reason = '2026-12-14: the live file was archived to ~/.claude/docs/_removed/ (a folder that is never mirrored), so the component left the manifest and the mirror' }
     )
     $target = Join-Path $WorkRoot ('verify-all-j-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     New-Item -ItemType Directory -Force -Path $target | Out-Null

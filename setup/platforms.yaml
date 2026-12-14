@@ -114,10 +114,6 @@ components:
     macos: "files"
     linux: "files"
   # --- area research ---
-  claude-docs-agent-tooling:
-    windows: "files"
-    macos: "files"
-    linux: "files"
   claude-docs-repositories:
     windows: "files"
     macos: "files"

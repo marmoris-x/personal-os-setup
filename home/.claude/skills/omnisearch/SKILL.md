@@ -17,6 +17,7 @@ Binary (always use the full path, it is not on PATH):
 4. Start with `osearch runs --find "<topic>"` when the topic may have been researched before.
 5. Redirect the output to a file and read it selectively (it is about 18,000 characters per run):
    `& {{HOME}}\.local\share\omnisearch\osearch.exe "query" *> {{DEV}}\Temp\<task>\q1.txt`, then Grep or Read with offset and limit.
+6. Pass `--run <run>` to `read` and `grep`: "the last run" is shared between sessions, and parallel agents change it. Always pass it when others may search.
 
 ## Commands
 
@@ -26,14 +27,19 @@ Binary (always use the full path, it is not on PATH):
 | Several questions in one run | `osearch "q1" "q2"` (prefix `community: q2` sets a mode) |
 | One mode / chosen engines | `osearch search -m code -p exa,github --fetch 0 -q "query"` |
 | Read pages | `osearch fetch <url>...` |
-| Outline / one section of the last run | `osearch read p3` / `osearch read p3#4` |
-| Search the last run's pages | `osearch grep <words>` |
+| Outline / one section of a run | `osearch read p3` / `osearch read p3#4 --run <run>` |
+| Search a run's pages | `osearch grep <words> --run <run>` |
+| Top posts of a subreddit | `osearch reddit top <subreddit> --period month --limit 50` (needs a saved Reddit login: without it a 403 also pauses Reddit listing lookups for 6 h, so use a normal community search) |
+| Refetch a Reddit thread marked INCOMPLETE COPY | `osearch fetch <url> --parent <run> --refetch` |
+| Wait for background pages or synthesis | `osearch wait <run>`, started as a background command |
 | Whole docs site | `osearch crawl <docs-url>` |
 | Past runs | `osearch runs` |
 | Keys and tools | `osearch doctor` (`--probe` test-calls every engine, billed) |
+| Tools in tested versions | `osearch update` (`--check` only lists the versions) |
 
 Modes: general, news, academic, code, community, forums, social, deep, people, scholar, patents, images, places, shopping.
 `search` needs `-q`; the quick form takes the query as a plain argument.
+Keenable and TinyFish are engines now (keyed).
 
 ## Cost notes
 
@@ -47,4 +53,4 @@ Modes: general, news, academic, code, community, forums, social, deep, people, s
 - `search -p browserless` finds nothing: browserless is a last-resort page reader (`fetch` tier), not a search engine.
 - Reddit needs a real query; the doctor's probe once failed with a 404 while a normal community search worked.
 
-Redirect output to a file and read it selectively; a page over 20,000 characters goes to a reading subagent. The harness's built-in web search is the last resort.
+Redirect output to a file and read it selectively; for a long page read its outline and one section (`osearch read p3`, `p3#4`). The harness's built-in web search is the last resort.

@@ -19,9 +19,10 @@ tool is omnisearch.
 `{{HOME}}\.local\share\omnisearch\osearch.exe` (full path, run it with the shell tool). Details: skill `omnisearch`.
 
 - Write queries in English; use another language when the topic is better covered there; if the owner names languages, follow exactly that.
-- One query: `& {{HOME}}\.local\share\omnisearch\osearch.exe "query" *> <scratch>\q1.txt`, then Grep or Read the
-  top of that file: the first lines list the top results with URL, date and a snippet.
-  Several questions can share one run: `osearch "q1" "q2"`.
+- One query: `& {{HOME}}\.local\share\omnisearch\osearch.exe "query" *> <scratch>\q1.txt`, then Grep or Read
+  that file. The output is a header, then Queries, then Top results (URL, date and a snippet); the first lines
+  alone do not list the results. Several questions can share one run: `osearch "q1" "q2"`.
+- Pass `--run <run>` to `osearch read` and `osearch grep`: "the last run" is shared, and parallel agents change it.
 - Never read or print `{{HOME}}\.local\share\omnisearch\keys.env`. Never run `osearch research` (costly).
 - Budget: at most 8 osearch runs per batch (or what your prompt says), never repeat a query.
   Stop earlier when you have enough candidates.

@@ -174,13 +174,6 @@ components:
       - { root: DEV, to: "{{DEV}}" }
 
 
-  - id: claude-docs-agent-tooling
-    area: research
-    type: copy
-    core: false
-    source: "{HOME}/.claude/docs/agent-tooling.md"
-    target: "HOME/.claude/docs/agent-tooling.md"
-
   - id: claude-orientation-deepseek
     area: claude
     type: copy
@@ -197,7 +190,7 @@ components:
     type: copy
     core: false
     # found by drift-check.ps1's unmanaged half (2026-10-16): the file sat live and in no
-    # list - the same genre as agent-tooling.md, so it is mirrored like it.
+    # list - a documentation page like the other docs pages, so it is mirrored like them.
     source: "{HOME}/.claude/docs/repositories.md"
     target: "HOME/.claude/docs/repositories.md"
 

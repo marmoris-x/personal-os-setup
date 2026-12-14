@@ -4,10 +4,10 @@ This file is **generated** - do not edit it by hand. The source is `setup/manife
 regenerate with `pwsh setup/tools/generate-docs.ps1`. `setup/tools/check.ps1` fails when this
 file no longer matches the manifest (`-Check`).
 
-- Manifest checksum: `6d233d817fb5c83d` (SHA256, first 16 characters)
+- Manifest checksum: `22f54cb4ee7a4540` (SHA256, first 16 characters)
 - Manifest version: 1
 
-## Core (63 of 88)
+## Core (63 of 87)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
@@ -75,11 +75,10 @@ file no longer matches the manifest (`-Check`).
 | `os-backup` | backup | core | Kopia and KopiaUI from the OS package source. Connecting the repository and typing the password stays manual (decision D8) |
 | `os-onedrive` | backup | core | The OneDrive client and the document archive beside the documents folder. Windows and macOS only - there is no official OneDrive client for Linux (decision D9) |
 
-## Optional (25)
+## Optional (24)
 
 | ID | Area | Scope | What happens |
 |---|---|---|---|
-| `claude-docs-agent-tooling` | research | optional | file/folder to `HOME/.claude/docs/agent-tooling.md` |
 | `claude-orientation-deepseek` | claude | optional | file/folder to `HOME/.claude/orientation/deepseek.md` |
 | `claude-docs-repositories` | research | optional | file/folder to `HOME/.claude/docs/repositories.md` |
 | `claude-deepseek-worker` | claude | optional | file/folder to `HOME/.claude/scripts/deepseek-worker.ps1` |
