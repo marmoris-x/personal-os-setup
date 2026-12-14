@@ -132,6 +132,16 @@ os.utime(progress, (now - 2400, now - 2400))
 o, _ = run([u("u1", None, "hi", timestamp=iso(now - 1200)), a("a1", "u1", "yo", timestamp=iso(now - 1200))])
 ok("PROGRESS.md within 30 minutes of the session end counts as changed after", "(changed after that session ended)" in o)
 progress.unlink()
+many_read = []
+for i in range(1, 8): many_read += [u(f"u{i}", f"r{i-1}" if i > 1 else None, f"ASK_{i}."), a(f"r{i}", f"u{i}", use(f"t{i}", "Read", file_path="C:\\x\\.claude\\read.md"), "ok")]
+many_read += [u("u8", "r7", "ASK_8."), a("r8", "u8", use("t8", "Read", file_path="C:\\gone.md"), "no"), res("x8", "r8", "t8", "missing", is_error=True)]
+title = {"type": "custom-title", "customTitle": 'Fix: "the" /pickup file?'}
+o, _ = run([title] + many_read)
+report = saved("????-??-?? *.md")
+files = [f.name for f in (base/"h/.claude/pickup").glob("????-??-?? *.md")]
+ok("record is named after date and session title", len(files) == 1 and files[0].endswith(" Fix the pickup file.md") and f"session_file: {base/'h/.claude/pickup'/files[0]}" in o)
+ok("record is newest first: loaded part, then older ones", report.index("# Loaded into the new chat") < report.index("ASK_7.") < report.index("# Older exchanges") < report.index("ASK_2."))
+ok("record lists read files once, without failed reads", "# Files read (1)" in report and "- `C:\\x\\.claude\\read.md`" in report and "gone.md" not in report)
 shutil.rmtree(base, ignore_errors=True)
 print(f"Errors: {len(failures)}")
 sys.exit(1 if failures else 0)

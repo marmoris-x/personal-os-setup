@@ -121,7 +121,7 @@ def active_records(path, left_out=None):
     return [r for r in recs if r.get("uuid") not in gone]
 
 def parse(path):
-    s = {"path": path, "cwd": None, "moved": None, "entry": None, "model": None, "title": None, "exchanges": [], "command_records": 0, "compact_summary": None, "last_prompt": "", "assistant_records": 0, "bad_cards": 0, "texts": 0, "changed": [], "notes": set(), "broke_off": False, "ts": "", "failed": set()}
+    s = {"path": path, "cwd": None, "moved": None, "entry": None, "model": None, "title": None, "exchanges": [], "command_records": 0, "compact_summary": None, "last_prompt": "", "assistant_records": 0, "bad_cards": 0, "texts": 0, "changed": [], "read": [], "notes": set(), "broke_off": False, "ts": "", "failed": set()}
     asks, seen_tools, seen_text, compacted, uses = set(), set(), {}, False, {}
     cards = []
 
@@ -201,6 +201,7 @@ def parse(path):
                     if tid and tid in seen_tools: continue
                     if tid: seen_tools.add(tid)
                     uses[tid] = (name, inp)
+                    if name == "Read" and inp.get("file_path"): s["read"].append((str(inp["file_path"]), tid))
                     if name in CHANGE_TOOLS: s["changed"] += [("changed", str(fp), tid) for fp in paths_in(inp)]
                     asks_now = isinstance(inp.get("questions"), list) and any(isinstance(q, dict) and q.get("question") for q in inp["questions"])
                     if name == "AskUserQuestion" or asks_now:
@@ -286,6 +287,38 @@ def write_history(out_dir, key, s):
     return "".join("\n" + x for x in lines)
 
 
+def report_name(s):
+    """'2026-12-13 Title of the session.md': readable, and safe as a Windows file name."""
+    try:
+        day = datetime.fromisoformat(s["ts"].replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d")
+    except (AttributeError, ValueError):
+        day = time.strftime("%Y-%m-%d", time.localtime(s["path"].stat().st_mtime))
+    title = re.sub(r'[<>:"/\\|?*\x00-\x1f\[\]()#`]+', " ", s["title"] or "Session")
+    return f"{day} {' '.join(title.split())[:60].rstrip(' .') or 'Session'}.md"
+
+
+def write_report(out_dir, s, shown, first):
+    """The file the user reads: what went into the new chat, the rest, and every file path. Newest first."""
+    for old in out_dir.glob("????-??-?? *.md"):
+        if time.time() - old.stat().st_mtime > 30 * 86400: old.unlink(missing_ok=True)
+    total = len(s["exchanges"])
+    texts = [fmt_ex(n, ex) for n, ex in enumerate(s["exchanges"], 1)]
+    loaded, older = texts[total - shown:][::-1], texts[:total - shown][::-1][:HISTORY_EXCHANGES]
+    parts = [f"# {s['title'] or 'Session'}",
+             f"Transcript: `{s['path']}`\nExchanges: {total}, newest first. The file paths are at the end."]
+    if loaded: parts += ["# Loaded into the new chat", *loaded]
+    if first: parts += ["# First request of that session (also loaded)", first]
+    if older: parts += ["# Older exchanges (not loaded)", *older]
+    for label, paths in (("Files read", [(p, t) for p, t in s["read"]]),
+                         ("Files changed", [(p, t) for k, p, t in s["changed"] if k == "changed"]),
+                         ("Files sent to the user", [(p, t) for k, p, t in s["changed"] if k == "sent"])):
+        names = list(dict.fromkeys(redact(p) for p, t in paths if t not in s["failed"]))
+        if names: parts.append(f"# {label} ({len(names)})\n\n" + "\n".join(f"- `{n}`" for n in names))
+    path = out_dir / report_name(s)
+    write_text(path, "\n\n".join(parts) + "\n")
+    return path
+
+
 def progress_line(cwd, s):
     """Head line for PROGRESS.md in the working folder, '' when there is none."""
     p = Path(cwd) / "PROGRESS.md"
@@ -322,7 +355,7 @@ def main():
         last_file = out_dir / f"last-{key}.md"
         write_text(last_file, f"# Last Exchange (Verbatim) — {s['title'] or s['path'].stem}\n\n" + fmt_ex(len(s["exchanges"]), s["exchanges"][-1]) + "\n")
         left = f" | taken-back messages left out: {s['left_out']}" if s["left_out"] else ""
-        head = f"session: {s['title'] or '(no title)'} [{s['path'].stem}] | model: {s['model'] or 'unknown'} | exchanges: {len(s['exchanges'])} | last activity (UTC): {s['ts'][:16]} {left}\ntranscript: {s['path']}\nlast_exchange_file: {last_file}" + prog + write_history(out_dir, key, s)
+        head = f"session: {s['title'] or '(no title)'} [{s['path'].stem}] | model: {s['model'] or 'unknown'} | exchanges: {len(s['exchanges'])} | last activity (UTC): {s['ts'][:16]} {left}\ntranscript: {s['path']}\nlast_exchange_file: {last_file}\nsession_file: {out_dir / report_name(s)}" + prog + write_history(out_dir, key, s)
         for kind, label in (("sent", "Files sent to the user"), ("changed", "Files changed")):
             names = list(dict.fromkeys(p for k, p, tid in reversed(s["changed"]) if k == kind and tid not in s["failed"]))[:10]
             names = [redact(n) for n in names]
@@ -332,6 +365,7 @@ def main():
         blocks = [fmt_ex(len(s["exchanges"]) - len(win) + 1 + i, ex) for i, ex in enumerate(win)]
         budget, dropped = INLINE_CAP - overhead - len(head) - 100, 0
         while len(blocks) > 1 and len("\n\n".join(blocks)) > budget: blocks.pop(0); dropped += 1
+        first = ""
         if len(blocks) == 1 and len(blocks[0]) > budget:
             body = head + f"\n\nNOTE: Newest exchange ({len(blocks[0])} chars) exceeds inline budget. Read it whole from {last_file}."
         else:
@@ -343,6 +377,8 @@ def main():
                 intro = first if whole else f"({len(first)} characters, not shown here: read it at the start of the transcript)"
                 body = head + note + "\n\n## First request of that session\n" + intro + "\n\n" + "\n\n".join(blocks)
     if s["exchanges"]:
+        shown = 0 if len(blocks) == 1 and len(blocks[0]) > budget else len(blocks)
+        write_report(out_dir, s, shown, first if "## First request of that session\n" + first in body and shown else "")
         printed = " ".join(" ".join(blocks).split())
         want = " ".join(redact(s["last_prompt"]).split()).rstrip("\u2026")[:50]
         if want and want not in printed: warnings.append("WARNING: CHECK FAILED, the newest message of that session is missing below. Read the transcript and have pickup.py repaired.")
