@@ -69,6 +69,8 @@ def count_arg(value):
 
 def is_pickup_file(path):
     path = os.path.expanduser(str(path))
+    if re.match(r"\d{4}-\d\d-\d\d ", os.path.basename(path)):
+        return False  # the long record for the user: counts like any other file
     return any(norm(path).startswith(norm(str(d / "pickup")) + os.sep) for d in config_dirs())
 
 

@@ -142,6 +142,17 @@ files = [f.name for f in (base/"h/.claude/pickup").glob("????-??-?? *.md")]
 ok("record is named after date and session title", len(files) == 1 and files[0].endswith(" Fix the pickup file.md") and f"session_file: {base/'h/.claude/pickup'/files[0]}" in o)
 ok("record is newest first: loaded part, then older ones", report.index("# Loaded into the new chat") < report.index("ASK_7.") < report.index("# Older exchanges") < report.index("ASK_2."))
 ok("record lists read files once, without failed reads", "# Files read (1)" in report and "- `C:\\x\\.claude\\read.md`" in report and "gone.md" not in report)
+many7 = []
+for i in range(1, 8): many7 += [u(f"u{i}", f"a{i-1}" if i > 1 else None, f"FIRSTQ_{i}."), a(f"a{i}", f"u{i}", "r")]
+run(many7)
+report = saved("????-??-?? *.md")
+ok("first request appears once in the record", report.count("FIRSTQ_1.") == 1)
+run([title, u("u1", None, "ONE."), a("a1", "u1", "r")])
+env_dir = base/"h/.claude/pickup"
+named = next(env_dir.glob("????-??-?? *.md"))
+named.write_text("Transcript: `other.jsonl`\n", encoding="utf-8")
+o2 = subprocess.run([sys.executable, "-I", "-X", "utf8", SCRIPT, "--session", "none"], cwd=work, env=dict(os.environ, USERPROFILE=str(base/"h"), CLAUDE_CONFIG_DIR=""), capture_output=True).stdout.decode("utf-8")
+ok("a record of another session is not overwritten", named.read_text(encoding="utf-8").startswith("Transcript: `other") and len(list(env_dir.glob("????-??-?? *.md"))) == 2 and "(s0).md" in o2)
 shutil.rmtree(base, ignore_errors=True)
 print(f"Errors: {len(failures)}")
 sys.exit(1 if failures else 0)

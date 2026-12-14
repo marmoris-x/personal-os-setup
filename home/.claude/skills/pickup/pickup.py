@@ -297,16 +297,27 @@ def report_name(s):
     return f"{day} {' '.join(title.split())[:60].rstrip(' .') or 'Session'}.md"
 
 
+def report_path(out_dir, s):
+    """Readable name; a short session id is added only when another session already has that name."""
+    path = out_dir / report_name(s)
+    if path.is_file() and f"Transcript: `{s['path']}`" not in path.read_text(encoding="utf-8", errors="replace"):
+        path = path.with_name(f"{path.stem} ({s['path'].stem[:6]}).md")
+    return path
+
+
 def write_report(out_dir, s, shown, first):
     """The file the user reads: what went into the new chat, the rest, and every file path. Newest first."""
     for old in out_dir.glob("????-??-?? *.md"):
         if time.time() - old.stat().st_mtime > 30 * 86400: old.unlink(missing_ok=True)
     total = len(s["exchanges"])
     texts = [fmt_ex(n, ex) for n, ex in enumerate(s["exchanges"], 1)]
-    loaded, older = texts[total - shown:][::-1], texts[:total - shown][::-1][:HISTORY_EXCHANGES]
+    loaded, older = texts[total - shown:][::-1], texts[1 if first else 0:total - shown][::-1][:HISTORY_EXCHANGES]
+    newest = [] if shown else older[:1]
+    older = older[len(newest):]
     parts = [f"# {s['title'] or 'Session'}",
              f"Transcript: `{s['path']}`\nExchanges: {total}, newest first. The file paths are at the end."]
     if loaded: parts += ["# Loaded into the new chat", *loaded]
+    if newest: parts += ["# Newest exchange (too large to load inline)", *newest]
     if first: parts += ["# First request of that session (also loaded)", first]
     if older: parts += ["# Older exchanges (not loaded)", *older]
     for label, paths in (("Files read", [(p, t) for p, t in s["read"]]),
@@ -314,7 +325,7 @@ def write_report(out_dir, s, shown, first):
                          ("Files sent to the user", [(p, t) for k, p, t in s["changed"] if k == "sent"])):
         names = list(dict.fromkeys(redact(p) for p, t in paths if t not in s["failed"]))
         if names: parts.append(f"# {label} ({len(names)})\n\n" + "\n".join(f"- `{n}`" for n in names))
-    path = out_dir / report_name(s)
+    path = report_path(out_dir, s)
     write_text(path, "\n\n".join(parts) + "\n")
     return path
 
@@ -355,7 +366,7 @@ def main():
         last_file = out_dir / f"last-{key}.md"
         write_text(last_file, f"# Last Exchange (Verbatim) — {s['title'] or s['path'].stem}\n\n" + fmt_ex(len(s["exchanges"]), s["exchanges"][-1]) + "\n")
         left = f" | taken-back messages left out: {s['left_out']}" if s["left_out"] else ""
-        head = f"session: {s['title'] or '(no title)'} [{s['path'].stem}] | model: {s['model'] or 'unknown'} | exchanges: {len(s['exchanges'])} | last activity (UTC): {s['ts'][:16]} {left}\ntranscript: {s['path']}\nlast_exchange_file: {last_file}\nsession_file: {out_dir / report_name(s)}" + prog + write_history(out_dir, key, s)
+        head = f"session: {s['title'] or '(no title)'} [{s['path'].stem}] | model: {s['model'] or 'unknown'} | exchanges: {len(s['exchanges'])} | last activity (UTC): {s['ts'][:16]} {left}\ntranscript: {s['path']}\nlast_exchange_file: {last_file}\nsession_file: {report_path(out_dir, s)}" + prog + write_history(out_dir, key, s)
         for kind, label in (("sent", "Files sent to the user"), ("changed", "Files changed")):
             names = list(dict.fromkeys(p for k, p, tid in reversed(s["changed"]) if k == kind and tid not in s["failed"]))[:10]
             names = [redact(n) for n in names]
