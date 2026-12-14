@@ -305,20 +305,17 @@ def report_path(out_dir, s):
     return path
 
 
-def write_report(out_dir, s, shown, first):
+def write_report(out_dir, s, shown):
     """The file the user reads: what went into the new chat, the rest, and every file path. Newest first."""
-    for old in out_dir.glob("????-??-?? *.md"):
-        if time.time() - old.stat().st_mtime > 30 * 86400: old.unlink(missing_ok=True)
     total = len(s["exchanges"])
     texts = [fmt_ex(n, ex) for n, ex in enumerate(s["exchanges"], 1)]
-    loaded, older = texts[total - shown:][::-1], texts[1 if first else 0:total - shown][::-1][:HISTORY_EXCHANGES]
+    loaded, older = texts[total - shown:][::-1], texts[:total - shown][::-1][:HISTORY_EXCHANGES]
     newest = [] if shown else older[:1]
     older = older[len(newest):]
     parts = [f"# {s['title'] or 'Session'}",
              f"Transcript: `{s['path']}`\nExchanges: {total}, newest first. The file paths are at the end."]
     if loaded: parts += ["# Loaded into the new chat", *loaded]
     if newest: parts += ["# Newest exchange (too large to load inline)", *newest]
-    if first: parts += ["# First request of that session (also loaded)", first]
     if older: parts += ["# Older exchanges (not loaded)", *older]
     for label, paths in (("Files read", [(p, t) for p, t in s["read"]]),
                          ("Files changed", [(p, t) for k, p, t in s["changed"] if k == "changed"]),
@@ -365,6 +362,8 @@ def main():
         key = hashlib.sha256(norm(cwd).encode('utf-8')).hexdigest()[:10]
         last_file = out_dir / f"last-{key}.md"
         write_text(last_file, f"# Last Exchange (Verbatim) — {s['title'] or s['path'].stem}\n\n" + fmt_ex(len(s["exchanges"]), s["exchanges"][-1]) + "\n")
+        for old in out_dir.glob("????-??-?? *.md"):  # before the name below is chosen
+            if time.time() - old.stat().st_mtime > 30 * 86400: old.unlink(missing_ok=True)
         left = f" | taken-back messages left out: {s['left_out']}" if s["left_out"] else ""
         head = f"session: {s['title'] or '(no title)'} [{s['path'].stem}] | model: {s['model'] or 'unknown'} | exchanges: {len(s['exchanges'])} | last activity (UTC): {s['ts'][:16]} {left}\ntranscript: {s['path']}\nlast_exchange_file: {last_file}\nsession_file: {report_path(out_dir, s)}" + prog + write_history(out_dir, key, s)
         for kind, label in (("sent", "Files sent to the user"), ("changed", "Files changed")):
@@ -376,7 +375,6 @@ def main():
         blocks = [fmt_ex(len(s["exchanges"]) - len(win) + 1 + i, ex) for i, ex in enumerate(win)]
         budget, dropped = INLINE_CAP - overhead - len(head) - 100, 0
         while len(blocks) > 1 and len("\n\n".join(blocks)) > budget: blocks.pop(0); dropped += 1
-        first = ""
         if len(blocks) == 1 and len(blocks[0]) > budget:
             body = head + f"\n\nNOTE: Newest exchange ({len(blocks[0])} chars) exceeds inline budget. Read it whole from {last_file}."
         else:
@@ -389,7 +387,7 @@ def main():
                 body = head + note + "\n\n## First request of that session\n" + intro + "\n\n" + "\n\n".join(blocks)
     if s["exchanges"]:
         shown = 0 if len(blocks) == 1 and len(blocks[0]) > budget else len(blocks)
-        write_report(out_dir, s, shown, first if "## First request of that session\n" + first in body and shown else "")
+        write_report(out_dir, s, shown)
         printed = " ".join(" ".join(blocks).split())
         want = " ".join(redact(s["last_prompt"]).split()).rstrip("\u2026")[:50]
         if want and want not in printed: warnings.append("WARNING: CHECK FAILED, the newest message of that session is missing below. Read the transcript and have pickup.py repaired.")

@@ -146,13 +146,17 @@ many7 = []
 for i in range(1, 8): many7 += [u(f"u{i}", f"a{i-1}" if i > 1 else None, f"FIRSTQ_{i}."), a(f"a{i}", f"u{i}", "r")]
 run(many7)
 report = saved("????-??-?? *.md")
-ok("first request appears once in the record", report.count("FIRSTQ_1.") == 1)
+ok("first request appears once in the record, with its answer", report.count("FIRSTQ_1.") == 1 and "## Exchange 1\n" in report)
 run([title, u("u1", None, "ONE."), a("a1", "u1", "r")])
 env_dir = base/"h/.claude/pickup"
 named = next(env_dir.glob("????-??-?? *.md"))
 named.write_text("Transcript: `other.jsonl`\n", encoding="utf-8")
 o2 = subprocess.run([sys.executable, "-I", "-X", "utf8", SCRIPT, "--session", "none"], cwd=work, env=dict(os.environ, USERPROFILE=str(base/"h"), CLAUDE_CONFIG_DIR=""), capture_output=True).stdout.decode("utf-8")
 ok("a record of another session is not overwritten", named.read_text(encoding="utf-8").startswith("Transcript: `other") and len(list(env_dir.glob("????-??-?? *.md"))) == 2 and "(s0).md" in o2)
+stale = next(env_dir.glob("????-??-?? * (s0).md")); plain = stale.with_name(stale.name.replace(" (s0)", ""))
+stale.unlink(); os.utime(plain, (time.time() - 40 * 86400,) * 2)
+o3 = subprocess.run([sys.executable, "-I", "-X", "utf8", SCRIPT, "--session", "none"], cwd=work, env=dict(os.environ, USERPROFILE=str(base/"h"), CLAUDE_CONFIG_DIR=""), capture_output=True).stdout.decode("utf-8")
+ok("the named record is the written one after old ones are removed", f"session_file: {plain}" in o3 and plain.is_file() and len(list(env_dir.glob("????-??-?? *.md"))) == 1)
 shutil.rmtree(base, ignore_errors=True)
 print(f"Errors: {len(failures)}")
 sys.exit(1 if failures else 0)
